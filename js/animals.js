@@ -175,6 +175,45 @@ function posSheep(s, tm) {
   s.B.rotation.z = 0.035 * w;
   s.g.position.set(s.x, 0, s.z);
   s.g.rotation.y = s.ry;
+  sheepShadow(s);
+}
+/* Cast shadow of one grazing sheep: points in the sheep frame (x forward, y up, z left), rotated by ry into world axes, projected along the sun (proj), 3 convex hulls fanned into s.sd (mesh rotated by -ry so its vertices are world offsets). Body = ellipsoid (.65, .44, .46 at y .72) + rump ball; legs = box hull; head + neck = head box + shoulder. */
+function sheepShadow(s) {
+  const co = Math.cos(s.ry),
+    si = Math.sin(s.ry),
+    W = (x, y, z) => proj([x * co + z * si, y, -x * si + z * co], s.x, s.z),
+    body = [],
+    legs = [],
+    head = [];
+  for (const f of [-0.9, 0, 0.9])
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      body.push(W(0.65 * Math.cos(f) * Math.cos(a), 0.72 + 0.44 * Math.sin(f), 0.46 * Math.cos(f) * Math.sin(a)));
+    }
+  for (const q of [-1, 1]) body.push(W(0, 0.72 + 0.44 * q * 0.98, 0));
+  for (const q of [-0.3, 0, 0.3]) body.push(W(-0.42 - 0.3, 0.8 + q, 0), W(-0.42, 0.8 + q, 0.3 * (q ? 0.8 : 1)), W(-0.42, 0.8 + q, -0.3 * (q ? 0.8 : 1)));
+  for (const a of [-0.32, 0.34])
+    for (const b of [-0.2, 0.2])
+      for (const dx of [-0.05, 0.05]) for (const dz of [-0.05, 0.05]) for (const y of [0, 0.44]) legs.push(W(a + dx, y, b + dz));
+  const hx = s.H.position.x,
+    hy = s.H.position.y;
+  for (const dx of [-0.2, 0.2]) for (const dy of [-0.15, 0.15]) for (const dz of [-0.13, 0.13]) head.push(W(hx + dx, hy + dy, dz));
+  for (const dz of [-0.08, 0.08]) for (const dy of [-0.08, 0.08]) head.push(W(0.42, 0.8 + dy, dz));
+  const P = s.sd.geometry.attributes.position,
+    A = P.array;
+  let n = 0;
+  for (const set of [body, legs, head]) {
+    const h = hull(set);
+    for (let i = 1; i < h.length - 1; i++)
+      for (const q of [h[0], h[i], h[i + 1]]) {
+        A[n++] = q[0];
+        A[n++] = 0;
+        A[n++] = q[1];
+      }
+  }
+  P.needsUpdate = true;
+  s.sd.geometry.setDrawRange(0, n / 3);
+  s.sd.rotation.y = -s.ry;
 }
 function sheepA(x, z, ry) {
   const d = 0x2e2823,
@@ -217,6 +256,25 @@ function sheepA(x, z, ry) {
   bakeFlat(H);
   bakeFlat(G);
   world.add(G);
+  /* r115 (owner): the sheep cast a real shadow (sun projection, 3 convex hulls: body+rump, legs, head+neck) in one mesh child of G; rebuilt by sheepShadow() from updSheep/posSheep, so it follows the walk, the turns and the head. Held out of mergeStatic with G. */
+  const sd = new T.Mesh(
+    new T.BufferGeometry(),
+    new T.MeshBasicMaterial({
+      color: 0x121c30,
+      transparent: true,
+      opacity: shadowOpacity,
+      depthWrite: false,
+      side: T.DoubleSide,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: T.NotEqualStencilFunc,
+      stencilZPass: T.ReplaceStencilOp
+    })
+  );
+  sd.geometry.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * 3 * 48), 3));
+  sd.frustumCulled = false;
+  sd.position.y = 0.02;
+  G.add(sd);
   const r = makeRng(Math.abs(Math.round(x * 7 + z * 3)) + 11 + sheepAnim.length * 37),
     s = {
       g: G,
@@ -235,7 +293,8 @@ function sheepA(x, z, ry) {
       dur: 1 + r() * 10,
       k: r() < 0.75 ? 1 : 0,
       tr: ry,
-      v: 0
+      v: 0,
+      sd
     };
   sheepAnim.push(s);
   posSheep(s, 0);

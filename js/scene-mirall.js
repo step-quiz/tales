@@ -477,11 +477,11 @@ function umbWalker(px, r0) {
   /* Erratic legs (random depth/along-path jitter, different speed per leg, one hesitation); the last point stays exactly B (outside the viewport) */
   /* r105 (owner): 80 % of the time they stop ONCE to chat (3.5-6 s, turned towards each other, see the tick), 20 %
      they never stop. Umbrella (walker 0): 40 % opens with it and folds it 3 s after entering the frame, 40 % no
-     umbrella, 20 % keeps it open. Own generator ur (the q sequence of the path is unchanged). */
+     umbrella (r114: the former 20 % that kept it open now folds it too: 60 % with umbrella, always folded). Own generator ur (the q sequence of the path is unchanged). */
   const ur = makeRng(ck + 71),
     chatOn = ur() < 0.8,
     uRoll = ur(),
-    UMB = uRoll < 0.4 ? "fold" : uRoll < 0.8 ? "none" : "keep",
+    UMB = uRoll >= 0.4 && uRoll < 0.8 ? "none" : "fold" /* r114 (owner): whoever carries the umbrella always folds it (the old 20 % "keep" band now folds too; same roll, same probabilities) */,
     chatT = 3.5 + 2.5 * ur();
   const mv0 = [],
     NS = 6,
@@ -577,6 +577,7 @@ function umbWalker(px, r0) {
           UM.cp.scale.set(1 - 0.88 * sf, 0.55 + 0.6 * sf, 1 - 0.88 * sf);
           UM.cp.visible = f < 0.9;
           UM.cf.visible = f >= 0.9;
+          o.cs = UM.cp.visible ? 1 : 0; /* r114: the canopy hull leaves the cast shadow once the umbrella is folded (shadowAt rebuilds it every frame from w.o) */
           u.ag[1].rotation.set(th + (0.06 - th) * a, 0, 0);
           u.eb[1].rotation.x = -(fl + (0.3 - fl) * a);
           const h = fkArm(u, 1).h;
