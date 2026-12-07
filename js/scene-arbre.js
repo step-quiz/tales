@@ -38,11 +38,11 @@ function grove(q, sh) {
     const x = t[0],
       z = t[1],
       s = t[2],
-      ms = pine(x, z, s, 0, 0.8 + r() * 0.32);
+      F = pineM(x, z, s, 0, 0.8 + r() * 0.32);
     cast(firHull(s, 12), x, z);
-    ms.forEach(m => windP(m.material));
+    F.children.forEach(m => windP(m.material));
     ao(x, z, 0, 0, 1.9 * s);
-    occluders.push({ ms, x, y: 4.5 * s, z, rho: 2.6 * s + 2.8, n: 1 });
+    occluders.push({ ms: [F], x, y: 4.5 * s, z, rho: 2.6 * s + 2.8, n: 1 });
   });
   const G = [0x3f6a32, 0x4b7536, 0x335a2c, 0x5a7a3a],
     Y = [0x8a9a4a, 0xb0aa62, 0x6f8f45];

@@ -68,6 +68,8 @@ function earth(x, z, r) {
     new T.MeshBasicMaterial({ map: eaT, transparent: true, depthWrite: false })
   );
   m.rotation.x = -Math.PI / 2;
+  /* r113: transparent decals of equal renderOrder are sorted by distance to the camera, so the brown earth patch and the cast shadow above it swapped places as the camera orbited (patch brown or black, owner, tab 1). Fixed order: earth (-3.5) < contact AO (-2) < cast shadows (0). */
+  m.renderOrder = -3.5;
   add(m, x, 0.014, z);
 }
 const WGR = new T.Color(0.72, 0.78, 0.74);

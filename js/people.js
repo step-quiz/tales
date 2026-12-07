@@ -34,6 +34,37 @@ function pine(x, z, s, y0, v) {
   });
   return o;
 }
+/* r112 (K3): the grove firs are cut-away occluders (each fades alone), so mergeStatic cannot batch them. pineM = pine() baked into ONE group at (x,0,z) with 2 meshes: trunk (bark texture) and the 6 tiers (needle texture; each tier's colour x v goes to vertex colours). Same geometry, normals, uv, texture and world-space phase for windP (modelMatrix translation = (x,0,z)) as pine(), so pixels are identical. Returns the group; its children are the 2 meshes (call windP on their materials). */
+function pineM(x, z, s, y0, v) {
+  y0 = y0 || 0;
+  v = v || 1;
+  const G = new T.Group(),
+    tr = new T.CylinderGeometry(0.25 * s, 0.38 * s, 2 * s, 7).translate(0, s + y0, 0),
+    P = [],
+    N = [],
+    U = [],
+    C = [];
+  FIR_TIERS.forEach((c, k) => {
+    const g = firTier(c[0] * s, c[1] * s, k, s).toNonIndexed().translate(0, (c[2] + c[1] / 2) * s + y0, 0),
+      col = new T.Color(c[3]).multiplyScalar(v),
+      n = g.attributes.position.count;
+    P.push(...g.attributes.position.array);
+    N.push(...g.attributes.normal.array);
+    U.push(...g.attributes.uv.array);
+    for (let i = 0; i < n; i++) C.push(col.r, col.g, col.b);
+    g.dispose();
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+  g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+  g.setAttribute("color", new T.Float32BufferAttribute(C, 3));
+  G.add(
+    new T.Mesh(tr, matT(0x8a6a4c, BK)),
+    new T.Mesh(g, new T.MeshLambertMaterial({ map: FO, vertexColors: true, side: T.DoubleSide }))
+  );
+  return add(G, x, 0, z);
+}
 /* Fir (r101, owner R7): six overlapping open tiers instead of three closed cones. Each tier's lower rim is
    ragged: radius +-8 % and every other branch tip drooping 22 cm (x s), the middle ring pulled in a little, so the
    silhouette reads as layered branches and there is no flat underside. The top apex stays EXACTLY at 9 s

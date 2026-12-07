@@ -1,7 +1,7 @@
-# index.html + style.css + js/*.js — Technical Handoff v60 (build r112)
+# index.html + style.css + js/*.js — Technical Handoff v61 (build r113)
 
 Audience: cold-start Claude. **Source of truth = the code (index.html, style.css, js/*.js)**; code wins over this document. This file
-REPLACES v59 and every earlier handoff (they described r1–r100 round by round; that history is in
+REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
 `CHANGELOG.md` and `archive/CHANGELOG-r1-r100.md`). Keep this document short and current: rewrite sections, do not append round diaries.
 
 ## 0. Owner and working rules
@@ -175,3 +175,9 @@ CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 va
 node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)
 ```
 Look at the pictures (home + every Tour stop) before delivering. `tools/shots/` is not committed.
+
+## 7. Rendering gotchas learnt in r113 (keep)
+- **Stencil shadows need a stencil buffer in EVERY render target the scene is drawn into.** Mix mode draws into `manga.rt` (depth+stencil texture, 24-bit). A new target without stencil silently turns every overlapping hull darker.
+- **Transparent decals of equal `renderOrder` are sorted by camera distance** = their stacking order changes with the view. Give every ground decal a fixed order: earth -3.5, rain decals -3..-2.5, chalk/light pools -1, contact AO -2 (`ao`, sheep/duck blobs), cast shadows 0.
+- **Cut-away occluders**: `{ms, x, z, rho, hh}` hide by distance to the view line (legacy), `n:1` by camera distance, `bx:[x0,x1,z0,z1,top]` only when the camera -> look-at segment crosses the box (`segHitsBox`, used by the factory hall). Prefer `bx` for big buildings.
+- `pineM()` (grove firs, one group of 2 meshes) must keep the group at (x,0,z): `windP` phase uses `modelMatrix` translation.

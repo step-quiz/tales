@@ -619,6 +619,28 @@ function mirrorDraw() {
   if (pinkMark) pinkMark.g.visible = pv;
 }
 /* Cut-away objects (occluders) now fade out/in over ~.45 s instead of popping. Materials are made transparent only while fading and restored afterwards; visible=false only at alpha 0. */
+/* r113: does the segment camera (c) -> target (ex,ey,ez), up to 97 % of its length, cross the box bx = [x0,x1,z0,z1,top]? (slab test; a camera inside the box counts) */
+function segHitsBox(c, ex, ey, ez, bx) {
+  let t0 = 0,
+    t1 = 0.97;
+  const lo = [bx[0], 0, bx[2]],
+    hi = [bx[1], bx[4], bx[3]],
+    p = [c.x, c.y, c.z],
+    d = [ex - c.x, ey - c.y, ez - c.z];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) {
+      if (p[i] < lo[i] || p[i] > hi[i]) return false;
+      continue;
+    }
+    let a = (lo[i] - p[i]) / d[i],
+      b = (hi[i] - p[i]) / d[i];
+    if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a);
+    t1 = Math.min(t1, b);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
 function occFade(o, tg) {
   if (o.a === undefined) o.a = 1;
   const now = performance.now();
@@ -744,6 +766,7 @@ function tick() {
       for (const o of occluders) {
         let h;
         if (o.n) h = Math.hypot(cp.x - o.x, cp.y - o.y, cp.z - o.z) < o.rho;
+        else if (o.bx) h = segHitsBox(cp, ex, ey, ez, o.bx);
         else {
           const q = ((o.x - cp.x) * dx + (o.z - cp.z) * dz) / L2;
           h =

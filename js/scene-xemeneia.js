@@ -89,7 +89,8 @@ function buildChimney() {
     g.position.set(-14.5, 0, zT - 2);
     g.userData.bake = 1;
     world.add(g);
-    occluders.push({ ms: [g], x: -14.5, z: zT - 2, rho: 11, hh: 8 });
+    /* r113: the hall hides only when the sight line camera -> chimney really crosses its box (footprint 20 x 11 + 2 m margin, 7.5 m high); the old test (within rho + 9 = 20 m of its centre) hid it far too often */
+    occluders.push({ ms: [g], x: -14.5, z: zT - 2, rho: 11, hh: 8, bx: [-14.5 - hw / 2 - 2, -14.5 + hw / 2 + 2, zT - 2 - hd / 2 - 2, zT - 2 + hd / 2 + 2, 7.5] });
   }
   /* two equal poles, the peg of the 1st sighting, the person at the 2nd sighting */
   /* Poles and the peg are animated poles entries (group + shadow group, hidden until she hammers them in, drop-in .35 s). Script = the statement: plants pole 2, then pole 1, stands behind pole 1 and backs off while looking at the chimney top, scans, steps aside and hammers the peg at E1; walks to pole 2, backs off to E2 = old static pose (0,zE2) facing -z. Clock-seeded pace/pauses (rq, never rnd()/sd); go:1 = starts at once; fin:plEnd = everything planted under reduced motion. */

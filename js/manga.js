@@ -103,11 +103,26 @@ function mgDraw() {
     const r = new T.WebGLRenderTarget(w, h, {
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
-      format: T.RGBAFormat
+      format: T.RGBAFormat,
+      stencilBuffer: true
     });
-    /* 32-bit float depth where possible (WebGL2): with less precision the depth steps on the ground showed up as
-       parallel ink lines (owner, r103) */
-    r.depthTexture = new T.DepthTexture(w, h, renderer.capabilities.isWebGL2 ? T.FloatType : T.UnsignedIntType);
+    /* r113: the scene is ALWAYS drawn into this target (Mix mode), and every cast shadow relies on the stencil test
+       (NotEqual 1 + Replace) to darken each pixel once. The target had no stencil, so overlapping hulls (legs/torso,
+       head/hat, ...) were drawn twice = darker blobs inside shadows (owner, tab 1). Depth+stencil share one texture:
+       DepthStencilFormat / UnsignedInt248Type (24-bit depth; the r103 ink lines were a lowp read, fixed by the highp
+       sampler in MANGA_FRAG). */
+    r.depthTexture = new T.DepthTexture(
+      w,
+      h,
+      T.UnsignedInt248Type,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      T.DepthStencilFormat
+    );
     manga.rt = r;
     U.tC.value = r.texture;
     U.tD.value = r.depthTexture;
