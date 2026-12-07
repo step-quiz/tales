@@ -1,8 +1,8 @@
-# 6-activitats-mesures-indirectes.html — Technical Handoff v57 (build r109)
+# index.html — Technical Handoff v58 (build r110)
 
 Audience: cold-start Claude. **Source of truth = the HTML file**; code wins over this document. This file
-REPLACES v56 and every earlier handoff (they described r1–r100 round by round; that history is in
-`CHANGELOG.md`). Keep this document short and current: rewrite sections, do not append round diaries.
+REPLACES v57 and every earlier handoff (they described r1–r100 round by round; that history is in
+`CHANGELOG.md` and `archive/CHANGELOG-r1-r100.md`). Keep this document short and current: rewrite sections, do not append round diaries.
 
 ## 0. Owner and working rules
 - Owner: secondary maths teacher (Catalonia), programs in C, tech level 6/10. Talk to him in **Catalan**.
@@ -13,7 +13,8 @@ REPLACES v56 and every earlier handoff (they described r1–r100 round by round;
   Questions: multiple-choice dialog, recommended option first.
 - Never change the owner's sentences without approval. Bump `<meta name="build">` every round.
 - **Before every delivery run the checks of §6** (static check + renders). Do not deliver unviewed changes.
-- Open question since long ago: where the canonical deployed copy lives (repo + Cloudflare Pages vs artifact).
+- Deployment (decided r110): canonical = `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo); mirror = `https://step-quiz.github.io/tales/` (GitHub Pages, same `index.html`). `<link rel="canonical">` points at the first.
+- Rules for a Claude session live in `CLAUDE.md`; this file is the technical reference.
 
 ## 1. What the page is
 Single-file Three.js r128 page (cdnjs with SRI), five indirect-measurement problems for 3r/4t ESO
@@ -47,14 +48,14 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   rest pose. `prefers-reduced-motion` = final poses, frozen water/clouds.
 - Declined, do not re-propose: breathing/idle sway, per-student variants, answer field, solution reveal,
   trigonometry scene, "fes un esquema" text, drag hint, printable statement, teacher guide, QR/link table,
-  difficulty notes, rubric in solutions.md, figurants, roof/tile changes, cloud shadows, pigeons.
+  difficulty notes, rubric in solutions.md (not in this repo), figurants, roof/tile changes, cloud shadows, pigeons.
   r101 review: B1 (river home view) was declined, then asked for in r108 (home view now fits A–D, P),
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
 ## 3. Code map (one `<script>`, formatted with Prettier since r101, ~9 000 lines)
 Top to bottom: renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
 current scene) → retro shader chunks (`retroOn`, `retroLevels`, `RETRO_GLSL`; every custom `onBeforeCompile`
-must set `uRQ`/`uRQL`) → optional `SRGB` experiment (URL `?srgb=1`, default off, undecided) → helpers (`vec3`,
+must set `uRQ`/`uRQL`) → helpers (`vec3`,
 `mat`, `matT`, `bas`, `add`, `dashLine`/`dashWidth`, `pink`, `label`, `tex`, `texRepeat`, noise `hs vn sm`) →
 canvas textures (`t…`) → sky (`skyGroup`, `tSk`, overcast `tSkR`, `clouds`, `skyFollow`) → props, houses,
 ground, decals (`ao`, `damp`, `earth`) → night (`nightSky`, moon `moonT`, `lampGlow`, `moth`) → animals,
@@ -141,15 +142,14 @@ strollers away from the puddle, new `tools/check.mjs` and `tools/shots.mjs`.
 Open:
 1. **View modes (r102)**: the owner is judging the new B/N (manga) and Híbrid looks; tune only after his
    feedback (thresholds and tone bands are in `MANGA_FRAG`).
-2. `solutions.md` (in the repo, not in the ZIP): answers unchanged; cards 3 and 4 now speak in first person.
-3. Old tools in the repo `tools/check-semafor.mjs` (board, archived) and `tools/render-stats.mjs` use pre-r101
-   names: delete or update. `tools/check.mjs` was rewritten (static only; renders → `shots.mjs`).
+2. `solutions.md` is NOT in this repo (the owner keeps it elsewhere): answers unchanged; cards 3 and 4 speak in first person.
+3. `tools/` holds only `check.mjs` (static, also run by CI) and `shots.mjs` (renders). The old `check-semafor.mjs` / `render-stats.mjs` no longer exist.
 4. Not seen on a real GPU / touch device: water look in motion, dash widths on phones, Tour on phones.
 5. Pending from earlier rounds: touch scroll-strip design; Tour stop on the chalk mark (lamp).
 
 ## 6. Verification (run before every delivery)
 ```
-npm i three@0.128.0 playwright-core pngjs
+npm i                                                  # package.json: three 0.128.0, playwright-core, pngjs
 node tools/check.mjs                                   # static: parse, 15 answers, rules
 CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 variants x (home + Tour), errors
 node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)

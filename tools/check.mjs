@@ -1,4 +1,4 @@
-// Static checks of 6-activitats-mesures-indirectes.html (no browser needed).
+// Static checks of index.html (no browser needed).
 //   node tools/check.mjs [path/to/page.html]
 // Checks: the page script parses; the 15 answers recomputed from V1_..V5_ match the table below; no identifier
 // named "claude"; no browser storage; scripts/fonts only from allowed hosts; three.js r128 with SRI; build stamp
@@ -6,7 +6,7 @@
 import fs from 'fs';
 import vm from 'vm';
 
-const file = process.argv[2] || new URL('../6-activitats-mesures-indirectes.html', import.meta.url).pathname;
+const file = process.argv[2] || new URL('../index.html', import.meta.url).pathname;
 const html = fs.readFileSync(file, 'utf8');
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); else console.log('ok  ', msg); };
@@ -39,7 +39,8 @@ for (const [k, [arr, f, exp]] of Object.entries(EXPECT)) {
 ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(js), 'no identifier named claude');
 ok(!/localStorage|sessionStorage|indexedDB|window\.storage|window\.fs\b|api\.anthropic\.com/.test(html), 'no storage / forbidden APIs');
 const hosts = [...html.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map(m => m[1]);
-const allowed = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'];
+// the 3rd host is the page's own canonical URL (<link rel="canonical">, r110), not a dependency
+const allowed = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com', 'https://tales.step-quiz.net'];
 ok(hosts.every(h => allowed.includes(h)), 'external hosts allowed: ' + [...new Set(hosts)].join(', '));
 ok(/three\.js\/r128\/three\.min\.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1\/ey98U3t2vZ0qQ=="/.test(html), 'three.js r128 with SRI');
 const bs = html.match(/<meta name="build" content="([^"]+)"/);

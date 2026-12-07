@@ -1,4 +1,4 @@
-// Visual check of 6-activitats-mesures-indirectes.html in headless Chrome (SwiftShader).
+// Visual check of index.html in headless Chrome (SwiftShader).
 //
 //   npm i three@0.128.0 playwright-core pngjs
 //   CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new [--scenes arbre,riu] [--variants abc]
@@ -46,7 +46,7 @@ if (args[0] === '--cmp') {
 
 const { chromium } = await import('playwright-core');
 const out = opt('--out') || path.join(root, 'shots', 'new');
-const page = opt('--page') || path.join(root, '..', '6-activitats-mesures-indirectes.html');
+const page = opt('--page') || path.join(root, '..', 'index.html');
 const scenes = (opt('--scenes') || 'arbre,riu,mirall,fanal,xemeneia').split(',');
 const variants = (opt('--variants') || 'abc').split('');
 fs.mkdirSync(out, { recursive: true });
