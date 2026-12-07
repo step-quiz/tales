@@ -1,0 +1,267 @@
+/* neighbours of the measured fir: placed so that their own shadows (along -x, same sun) never touch the tree, its shadow, the pole or the person */
+function grove(q, sh) {
+  const r = makeRng(301),
+    T0 = [],
+    Ls = sh / q,
+    ok = (x, z, s) => {
+      const x0 = x - Ls * s - 2.7 * s,
+        x1 = x + 2.7 * s,
+        z0 = z - 2.8 * s,
+        z1 = z + 2.8 * s;
+      if (x0 < 8 && x1 > -sh - 3.5 && z0 < 5 && z1 > -5.5) return false;
+      return T0.every(t => Math.hypot(x - t[0], z - t[1]) > 4.2);
+    },
+    put = (n, xa, xb, za, zb, sa, sb) => {
+      for (let k = 0, t = 0; k < n && t < 400; t++) {
+        const x = xa + r() * (xb - xa),
+          z = za + r() * (zb - za),
+          s = q * (sa + r() * (sb - sa));
+        if (!ok(x, z, s)) continue;
+        T0.push([x, z, s]);
+        k++;
+      }
+    };
+  put(5, -38, -15, -12, 8, 0.6, 1);
+  put(10, -28, 32, -46, -13, 0.55, 1);
+  flock(
+    4,
+    -4,
+    25,
+    -34,
+    -17,
+    931,
+    T0.map(t => [t[0], t[1], 3.2 * t[2] + 1.5]),
+    0,
+    1
+  );
+  T0.forEach(t => {
+    const x = t[0],
+      z = t[1],
+      s = t[2],
+      F = pineM(x, z, s, 0, 0.8 + r() * 0.32);
+    cast(firHull(s, 12), x, z);
+    F.children.forEach(m => windP(m.material));
+    ao(x, z, 0, 0, 1.9 * s);
+    occluders.push({ ms: [F], x, y: 4.5 * s, z, rho: 2.6 * s + 2.8, n: 1 });
+  });
+  const G = [0x3f6a32, 0x4b7536, 0x335a2c, 0x5a7a3a],
+    Y = [0x8a9a4a, 0xb0aa62, 0x6f8f45];
+  seed = 303;
+  for (let i = 0; i < 14; i++) {
+    const x = -36 + rnd() * 70,
+      z = -4 - rnd() * 36,
+      t = rnd(),
+      s = 0.9 + rnd() * 0.7;
+    if ((z > -12 && x > -14) || !T0.every(p => Math.hypot(x - p[0], z - p[1]) > (2.4 * p[2]) / q + 1.5))
+      continue;
+    t < 0.5 ? bush(x, z, s * 1.3, G) : tuft(x, z, 1.3, Y);
+  }
+  const fr = (x, z, m) =>
+      !(x > -sh - 5.5 && x < 10 && z > -7 && z < 7) && T0.every(t => Math.hypot(x - t[0], z - t[1]) > m),
+    rr = makeRng(311);
+  seed = 311;
+  for (let k = 0, t = 0; k < 5 && t < 80; t++) {
+    const x = -34 + rr() * 62,
+      z = -40 + rr() * 50,
+      rad = 0.5 + rr() * 0.9;
+    if (!fr(x, z, 3.5)) continue;
+    rock(x, z, rad, [0x8a857b, 0x7a756c, 0x9a9488][k % 3]);
+    k++;
+  }
+  /* Scene 1 has a static grass meadow with a few tiny flowers instead of the tall flower patches. Nothing in the strip of the measured shadows. */
+  const clear = (x, z) =>
+      !(x > -sh - 3.5 && x < 0.56 * sh + 3.5 && z > -5 && z < 4.5) &&
+      okz(x, z, 0.3) &&
+      T0.every(t => Math.hypot(x - t[0], z - t[1]) > 0.6),
+    G1 = [],
+    F1 = [],
+    mr = makeRng(313),
+    clumps = (L, n, per, rad, x0, x1, z0, z1, s0, s1) => {
+      for (let k = 0, t = 0; k < n && t < n * 8; t++) {
+        const cx = x0 + mr() * (x1 - x0),
+          cz = z0 + mr() * (z1 - z0);
+        if (!clear(cx, cz)) continue;
+        k++;
+        for (let j = 0; j < per; j++) {
+          const x = cx + (mr() - 0.5) * 2 * rad,
+            z = cz + (mr() - 0.5) * 2 * rad,
+            q = s0 + mr() * (s1 - s0),
+            ry = mr() * 3.14;
+          if (clear(x, z)) L.push([x, z, q, ry]);
+        }
+      }
+    };
+  clumps(G1, 85, 6, 1.5, -34, 32, -34, 20, 0.75, 1.3);
+  clumps(G1, 30, 7, 1.8, -8, 27, -36, -15, 0.8, 1.35);
+  clumps(F1, 44, 3, 0.6, -28, 28, -30, 18, 0.8, 1.2);
+  meadow(G1, tGr, 0.95, 0.4);
+  meadow(F1, tFl, 0.55, 0.33);
+}
+/* Short static meadow billboards. Lambert with up-facing normals (lit exactly like the ground); both windings instead of DoubleSide so back faces are not darkened. One mesh per texture. */
+const tGr = tex(
+  64,
+  32,
+  (x, r) => {
+    const C = ["#628a40", "#86ad58", "#587f3a", "#93b862", "#6d9446"];
+    for (let i = 0; i < 46; i++) {
+      const X = 3 + r() * 57,
+        h = 7 + r() * 22 * (1 - Math.abs(X - 32) / 44),
+        l = (r() - 0.5) * 7,
+        c = C[(r() * 5) | 0];
+      for (let k = 0; k < h; k++) dot(x, X + l * (k / h) * (k / h), 31 - k, c, k < h * 0.5 ? 2 : 1, 1);
+    }
+  },
+  67
+);
+const tFl = tex(
+  32,
+  20,
+  (x, r) => {
+    const C = ["#f6f3e4", "#f4d648", "#f6f3e4", "#c79be0", "#ee7d92"];
+    for (let i = 0; i < 5; i++) {
+      const X = 3 + i * 5.6 + r() * 2,
+        Y = 3 + r() * 9;
+      dot(x, X + 1, Y + 2, "#4f7a34", 1, 18 - Y);
+      dot(x, X, Y + 1, C[(r() * 5) | 0], 4, 2);
+      dot(x, X + 1, Y, C[0], 2, 4);
+      dot(x, X + 1, Y + 1, "#e3a52c", 2, 2);
+    }
+    for (let i = 0; i < 18; i++) {
+      const X = r() * 31,
+        h = 3 + r() * 6;
+      dot(x, X, 20 - h, "#6d9446", 1, h);
+    }
+  },
+  71
+);
+function meadow(L, t, w, h) {
+  if (!L.length) return;
+  const bp = billboardGeo.attributes.position.array,
+    bu = billboardGeo.attributes.uv.array,
+    bi = billboardGeo.index.array,
+    P = [],
+    N = [],
+    U = [],
+    I = [];
+  let nv = 0;
+  L.forEach(f => {
+    const co = Math.cos(f[3]),
+      si = Math.sin(f[3]);
+    for (let k = 0; k < 8; k++) {
+      const px = bp[k * 3] * w * f[2],
+        py = bp[k * 3 + 1] * h * f[2],
+        pz = bp[k * 3 + 2] * w * f[2];
+      P.push(f[0] + px * co + pz * si, py, f[1] - px * si + pz * co);
+      N.push(0, 1, 0);
+      U.push(bu[k * 2], bu[k * 2 + 1]);
+    }
+    for (let k = 0; k < bi.length; k += 3)
+      I.push(nv + bi[k], nv + bi[k + 1], nv + bi[k + 2], nv + bi[k], nv + bi[k + 2], nv + bi[k + 1]);
+    nv += 8;
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+  g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+  g.setIndex(I);
+  world.add(new T.Mesh(g, new T.MeshLambertMaterial({ map: t, alphaTest: 0.5 })));
+}
+function buildTree() {
+  const d = V1_[variant],
+    k = d.ps / d.po,
+    H = d.sh / k,
+    q = H / 9;
+  scene.background = new T.Color(HORIZON);
+  scene.fog = new T.Fog(HORIZON, 60, 340);
+  grass(900, 900, 0, 0, 0, 0, 0, 1);
+  hills(0, 0, 211);
+  forest(0, 0, 170, 52, 190, 223);
+  sun.position.set(d.sh, H, 0);
+  sunDir = sun.position.clone();
+  pine(0, 0, q);
+  ao(0, 0, 0, 0, 1.5 * q);
+  earth(0, 0, 2.6 * q);
+  grove(q, d.sh);
+  birds(-6, 8.5, -48, 12, 4, 941);
+  const px = 0.56 * d.sh,
+    pz = -2.2;
+  /* The narrator walks in, plants the pole (drops in, its shadow appears on landing), walks along the pole's shadow to the tip, then goes to the old static pose. Same engine as scene 2 (PEOPLE-MOTION guide): pole + shadow in groups held out of mergeStatic via poles, narrator = walker (walk:1), final pose = r41-r44 static one (px+1.5,pz+.5, facing +z) */
+  const mv = n => {
+    const g = new T.Group();
+    while (world.children.length > n) g.add(world.children[n]);
+    world.add(g);
+    return g;
+  };
+  /* She CARRIES the pole (group child of her arm U.ag[-1], grip .45 m above its foot), crouches, stands it on the ground, lets go and stands up (act:"set", see walkPose); no drop-in from the air */
+  let n0;
+  const pg = new T.Group(),
+    pm = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, d.po, 8), mat(0xb03a2e));
+  pm.position.y = d.po / 2;
+  pg.add(pm);
+  const o1 = Object.assign({}, PROT, { tape: 1, walk: 1 }),
+    np = person(px + 1.5, pz + 0.5, o1);
+  np.U.ag[-1].add(pg);
+  pg.position.set(-0.02, -1.06, 0.03);
+  cast(firHull(q, 18), 0, 0);
+  n0 = world.children.length;
+  cast([...ring(0.09, 0, 0, 0, 8), ...ring(0.09, d.po, 0, 0, 8)], px, pz);
+  poles.push({ g: pg, s: mv(n0), l: { h: 0 }, tp: null, hd: { x: px, z: pz }, ln: d.po, rd: 0.09 });
+  plStep(-9);
+  /* Clock-seeded pace/pauses/lane (rq, never rnd()/sd); go:1 = no wait for the pink mark (as r44b); fin:plEnd = pole planted under reduced motion. No castPerson: the walker rebuilds its own shadow every frame. */
+  {
+    const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
+      jt = (a, b) => a + (b - a) * rq(),
+      vs = () => jt(1.6, 2.05),
+      sp = () => jt(2, 2.9),
+      x0 = px + jt(3, 3.6),
+      z0 = pz - jt(1.5, 2.1),
+      ax = px + 0.315 + jt(-0.04, 0.04),
+      az = pz - 0.8 + jt(-0.04, 0.04),
+      tx = px - d.ps,
+      tz = pz - jt(0.5, 0.65);
+    /* r74 owner: she ends 3.1 m from the pole, facing it (was 1.6 m, back to it) */ const fx = px + 2.8,
+      fz = pz + 1.3,
+      fyw = Math.atan2(px - fx, pz - fz);
+    walker(np, 1, o1, {
+      go: 1,
+      x0,
+      z0,
+      fy: fyw,
+      fin: plEnd,
+      pole: poles[0],
+      moves: [
+        { x: ax, z: az, v: vs() },
+        { x: ax, z: az, w: jt(2.8, 3.3), face: 0, act: "set", pl: poles[0] },
+        { x: tx, z: tz, v: vs() },
+        { x: tx, z: tz, w: jt(2, 3), face: 0, act: "look" },
+        { x: px + 2.4, z: pz - 0.8, v: vs() },
+        { x: fx, z: fz, v: vs() },
+        { x: fx, z: fz, w: 0.6, face: fyw }
+      ]
+    });
+    if (!reducedMotion.matches) walkPose(0, 0.1, walk1);
+    idle(np, o1, 1).tg = [
+      { x: px, y: d.po, z: pz, wt: 3, ok: () => poles[0].s.visible },
+      { x: 0, y: 0.8 * H, z: 0, wt: 3 },
+      { hz: 1, wt: 1.5 }
+    ]; /* Pole top, tree crown, horizon */
+  }
+  pink(vec3(0, 0, 0), vec3(0, H, 0), Math.max(0.07, 0.012 * H));
+  const f = Math.max(1, d.sh / 7.23);
+  return {
+    /* Home view (r101, owner R1): oblique from the side, so the tree shadow, the pole and its shadow and the
+       narrator are all visible at once (r96 looked along the sun and hid both shadows behind their objects). */
+    az: 0.6,
+    el: 0.16,
+    r: 21 * f,
+    t: [(px + 2.8 - d.sh) / 2, 0.33 * H, -1],
+    tour: [
+      [0.5, 0.15, 3.9 * d.po + 2, px - d.ps / 2, d.po / 2, pz, 2.4, 2.6],
+      [0.5, 0.15, Math.max(16, 2.4 * H), (px - d.sh) / 2, 0.4 * H, 0, 2.4, 2.8],
+      [-1, 0.3, 1.9 * d.sh + 8, (px - d.sh) / 2, 0.2 * H, -1, 2.4, 2.6],
+      [Math.PI / 2, Math.atan2(H, d.sh), 1.7 * H, -d.sh / 2, H / 2, 0, 2.8, 3, 1],
+      /* The same ray seen from the other end: eye 1,2 m up on the ray, near the shadow tip, looking at the tree tip: the sun disc (direction sunDir) sits exactly behind it */
+      [-Math.PI / 2, -Math.atan2(H, d.sh), ((H - 1.2) / H) * Math.hypot(H, d.sh), 0, H, 0, 3.2, 3.2, 1]
+    ]
+  };
+}

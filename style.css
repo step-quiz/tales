@@ -1,0 +1,391 @@
+:root {
+  --bg: #e9e4d6;
+  --ink: #1c1c1a;
+  --card: #f5f1e5;
+  --cap: #e3c872;
+  --acc: #9c3b2e;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c;
+    --ink: #e9e4d6;
+    --card: #1e2128;
+    --acc: #e0806f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c;
+  --ink: #e9e4d6;
+  --card: #1e2128;
+  --acc: #e0806f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 14px 40px;
+}
+h1,
+h2,
+.btn {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
+}
+/* Landscape: smaller title and tighter header/footer so the whole stage fits (see fitPanel) */
+@media (min-aspect-ratio: 1/1) {
+  main {
+    padding: 10px 14px 10px;
+  }
+  h1 {
+    font-size: clamp(22px, 2.6vw, 30px);
+    margin: 0 0 6px;
+  }
+  .tabs {
+    margin: 0 0 10px;
+  }
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.btn {
+  font-size: 19px;
+  background: var(--card);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 3px 14px;
+  cursor: pointer;
+}
+.btn.on {
+  background: var(--cap);
+  color: #1c1c1a;
+}
+.panel {
+  margin: 0;
+  border: 4px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  background: #b7cbd8;
+}
+#cap {
+  background: var(--cap);
+  color: #1c1c1a;
+  border-bottom: 4px solid #1c1c1a;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.35;
+}
+#stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/10;
+  min-height: 300px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#stage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.3));
+}
+#c {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#sv {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  #c {
+    touch-action: none;
+  }
+  #sv {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 56px;
+    z-index: 1;
+    touch-action: pan-y;
+    background: linear-gradient(to left, rgba(255, 255, 255, 0.14), transparent);
+  }
+}
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.lb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #1c1c1a;
+  color: #fff;
+  border-radius: 50%;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  text-align: center;
+  line-height: 26px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.lb.qm {
+  background: none;
+  color: #ff4fa3;
+  font-size: 46px;
+  line-height: 46px;
+  height: 46px;
+  font-weight: 700;
+  -webkit-text-stroke: 5px #1c1c1a;
+  paint-order: stroke fill;
+}
+.card {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 12px 18px 14px;
+  margin-top: 24px;
+}
+.card h2 {
+  font-size: 28px;
+  margin: 0 0 6px;
+}
+.card ul {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+}
+.ask {
+  font-weight: 700;
+  color: var(--acc);
+  margin: 0;
+}
+.hyp {
+  margin: 4px 0 8px;
+  font-size: 17px;
+}
+#zm {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#zm button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font:
+    700 28px/1 "Barlow Condensed",
+    sans-serif;
+  background: #f5f1e5;
+  color: #1c1c1a;
+  border: 3px solid #1c1c1a;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #1c1c1a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#zm button:active {
+  background: #e3c872;
+}
+#tb {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  height: 42px;
+  padding: 0 14px;
+  font:
+    700 22px/1 "Barlow Condensed",
+    sans-serif;
+  background: #f5f1e5;
+  color: #1c1c1a;
+  border: 3px solid #1c1c1a;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #1c1c1a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#tb.on,
+#tb:active {
+  background: #e3c872;
+}
+#stage.mg:after {
+  display: none;
+}
+#stage.mg .lb:not(.qm) {
+  filter: grayscale(1) contrast(1.5);
+}
+/* Round pie that fills while the Tour runs (full = end of the Tour) */
+#tp {
+  position: absolute;
+  top: 10px;
+  left: 96px;
+  width: 42px;
+  height: 42px;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+}
+#tp .bg {
+  fill: #f5f1e5;
+  stroke: #1c1c1a;
+  stroke-width: 3;
+}
+#tp .fg {
+  fill: none;
+  stroke: #1c1c1a;
+  stroke-width: 16;
+  transform: rotate(-90deg);
+  transform-origin: 22px 22px;
+}
+/* Hidden read-out of the current view, key I on the canvas */
+#viewinfo {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font:
+    12px/1.3 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  background: #f5f1e5;
+  color: #1c1c1a;
+  border: 2px solid #1c1c1a;
+  border-radius: 6px;
+  padding: 5px 8px;
+  max-width: calc(100% - 90px);
+}
+#viewinfo span {
+  user-select: text;
+  word-break: break-word;
+}
+#viewinfo button {
+  font:
+    700 13px/1 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  padding: 4px 8px;
+  background: #e3c872;
+  color: #1c1c1a;
+  border: 2px solid #1c1c1a;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.pt {
+  display: inline-block;
+  min-width: 1.35em;
+  height: 1.35em;
+  line-height: 1.35em;
+  border-radius: 50%;
+  background: #1c1c1a;
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--ink);
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+#c:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: -3px;
+}
+@media (max-aspect-ratio: 1/1) {
+  #stage {
+    aspect-ratio: 4/5;
+    min-height: 0;
+  }
+}
+@media (min-width: 1200px) {
+  main {
+    max-width: 1180px;
+  }
+  body {
+    font-size: 19px;
+  }
+}
+@media (min-width: 1500px) {
+  body {
+    font-size: 21px;
+  }
+  .card h2 {
+    font-size: 34px;
+  }
+  #cap {
+    font-size: 19px;
+  }
+  .hyp {
+    font-size: 19px;
+  }
+}
+/* Statement card to the right of the stage (landscape); wraps below when it does not fit */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 30px;
+  align-items: flex-start;
+}
+.c1 {
+  flex: 0 0 auto;
+  width: var(--pw, 100%);
+  max-width: 100%;
+}
+.row #mission {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin-top: 0;
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  .row #mission {
+    font-size: 17px;
+    padding: 10px 16px 12px;
+  }
+  .row #mission h2 {
+    font-size: 26px;
+  }
+  .row #mission .hyp {
+    font-size: 16px;
+    margin: 2px 0 6px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  main {
+    max-width: none;
+  }
+}
