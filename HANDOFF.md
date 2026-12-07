@@ -1,4 +1,4 @@
-# index.html + style.css + js/*.js — Technical Handoff v61 (build r113)
+# index.html + style.css + js/*.js — Technical Handoff v61 (build r114)
 
 Audience: cold-start Claude. **Source of truth = the code (index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in

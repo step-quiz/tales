@@ -206,10 +206,10 @@ function buildChimney() {
   }
   /* r108: five mallards on the near bank and in the river instead of the far-bank cows and sheep. r111 (owner): three (a pair on the bank + a female in the river); the entries keep the seed of their old index, so their plans are the ones they had */
   [
-    [12.5, 2.2, 1, 1, 0],
-    [14.2, 3.4, 1, 0, 1],
-    [18.5, -3.2, 0, 0, 3]
-  ].forEach(p => duck(p[0], p[1] - bkE(p[0], 0), p[2], p[3], 1201 + p[4] * 97, 7, 27, AP));
+    [-6.5, 2.2, 1, 1, 0],
+    [-4.8, 3.4, 1, 0, 1],
+    [-2.2, -3.2, 0, 0, 3]
+  ].forEach(p => duck(p[0], p[1] - bkE(p[0], 0), p[2], p[3], 1201 + p[4] * 97, -10, 0, AP)); /* r114 (owner): moved from x 12..19 to x -6.5..-2 (wander band -10..0, was 7..27): the bank in front of the narrator's axis, in the left half of the home view (she stands at x = 0, z = zE2), instead of the far right edge */
   fence(-36, -14, 22);
   fence(15, 38, 19);
   hay(-20, 15, 0.3);

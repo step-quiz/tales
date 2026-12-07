@@ -24,7 +24,7 @@ function grove(q, sh) {
   put(5, -38, -15, -12, 8, 0.6, 1);
   put(10, -28, 32, -46, -13, 0.55, 1);
   flock(
-    4,
+    3,
     -4,
     25,
     -34,
@@ -34,6 +34,8 @@ function grove(q, sh) {
     0,
     1
   );
+  /* r114 (owner): the 4th sheep grazes near the narrator (her end pose is (px + 2.8, pz + 1.3), px = .56 sh, pz = -2.2): ~1.5 m behind her right shoulder (camera right), inside the home frame, off her route (~2.6 m from her start, >= 2 m from the pole shadow), off the pole and its shadow, not between her and the camera. Fixed spot, no rnd(). */
+  sheepA(0.56 * sh + 4.1, -2.2 + 0.5, 3.6);
   T0.forEach(t => {
     const x = t[0],
       z = t[1],
