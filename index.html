@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e9e4d6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
-<meta name="build" content="r110 · 2026-12-07">
+<meta name="build" content="r111 · 2026-12-07">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
@@ -257,52 +257,6 @@ h1 {
 #tb:active {
   background: #e3c872;
 }
-/* View-mode selector (Clàssic · B/N · Híbrid), every scene; see mgDraw */
-#vm {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 2;
-  display: flex;
-  border: 3px solid #1c1c1a;
-  border-radius: 8px;
-  box-shadow: 2px 2px 0 #1c1c1a;
-  overflow: hidden;
-  background: #f5f1e5;
-}
-#vm[hidden] {
-  display: none;
-}
-#vm button {
-  height: 36px;
-  padding: 0 9px;
-  font:
-    700 19px/1 "Barlow Condensed",
-    sans-serif;
-  background: #f5f1e5;
-  color: #1c1c1a;
-  border: 0;
-  border-left: 2px solid #1c1c1a;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-@media (max-width: 460px) {
-  #vm button {
-    padding: 0 6px;
-    font-size: 17px;
-  }
-}
-#vm button:first-child {
-  border-left: 0;
-}
-#vm button[aria-checked="true"] {
-  background: #1c1c1a;
-  color: #f5f1e5;
-}
-#vm button:focus-visible {
-  outline: 3px solid #e3c872;
-  outline-offset: -3px;
-}
 #stage.mg:after {
   display: none;
 }
@@ -463,7 +417,7 @@ h1 {
 <button class="btn" role="tab" id="tab-3" aria-controls="panel" data-s="3">5 · La xemeneia</button>
 
 </nav>
-<div class="row" id="panel" role="tabpanel" aria-labelledby="tab-0"><div class="c1"><figure class="panel"><div id="cap"></div><div id="stage"><canvas id="c" role="application" tabindex="0" aria-label="Escena en 3D" aria-describedby="mission"></canvas><div id="labels" aria-hidden="true"></div><div id="sv"></div><button id="tb" type="button" aria-pressed="false" title="Visita guiada de l’escena">Tour</button><div id="vm" role="radiogroup" aria-label="Mode de dibuix"><button type="button" role="radio" aria-checked="true" data-m="0" title="Colors originals">Clàssic</button><button type="button" role="radio" aria-checked="false" data-m="1" title="Manga en blanc i negre">B/N</button><button type="button" role="radio" aria-checked="false" data-m="2" title="Colors suaus amb línia de manga">Híbrid</button><button type="button" role="radio" aria-checked="false" data-m="3" title="Clàssic amb una mica d’Híbrid">Mix</button></div><svg id="tp" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="8" stroke-dasharray="0 50.27"/></svg><div id="viewinfo"><span></span><button type="button">Copia</button></div><div id="zm"><button id="zi" aria-label="Apropa" title="Apropa">+</button><button id="zo" aria-label="Allunya" title="Allunya">−</button></div></div></figure>
+<div class="row" id="panel" role="tabpanel" aria-labelledby="tab-0"><div class="c1"><figure class="panel"><div id="cap"></div><div id="stage"><canvas id="c" role="application" tabindex="0" aria-label="Escena en 3D" aria-describedby="mission"></canvas><div id="labels" aria-hidden="true"></div><div id="sv"></div><button id="tb" type="button" aria-pressed="false" title="Visita guiada de l’escena">Tour</button><svg id="tp" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="8" stroke-dasharray="0 50.27"/></svg><div id="viewinfo"><span></span><button type="button">Copia</button></div><div id="zm"><button id="zi" aria-label="Apropa" title="Apropa">+</button><button id="zo" aria-label="Allunya" title="Allunya">−</button></div></div></figure>
 </div>
 <section class="card" id="mission"></section></div>
 
@@ -1203,65 +1157,97 @@ const tLf = tex(
   },
   23
 );
+/* r111 (X2, owner): atlas of 3 fir silhouettes, 64 px each in a 256x128 texture (slot 3 empty so the size stays a power of two). Slot 0 = the original silhouette, pixel for pixel; slot 1 = slender spruce (6 tiers), slot 2 = broad fir with a few big tiers and a bare spike on top. forest() picks the slot with hs() (never rnd()/r(): layouts do not move) and shifts the u coordinate by slot/4. */
 const tPb = tex(
-  64,
+  256,
   128,
   (x, r) => {
-    const P = ["#1c4a29", "#245a33", "#2f6d3e", "#16391f"];
-    for (let y = 3; y < 114; y++) {
-      const t = Math.min(4, Math.floor((y - 3) / 22)),
-        f = ((y - 3) % 22) / 22,
-        hw = (3 + t * 5.6) * (0.3 + 0.7 * f) + 0.6;
-      for (let X = Math.round(32 - hw); X < Math.round(32 + hw); X++) {
-        const d = (X - 32) / hw;
-        let k = d < -0.35 ? 2 : d > 0.3 ? 3 : 1;
-        if (r() < 0.22) k = (k + 1) % 4;
-        dot(x, X, y, P[k], 1, 1);
-      }
-    }
-    dot(x, 30, 112, "#4a3526", 4, 16);
+    const P = ["#1c4a29", "#245a33", "#2f6d3e", "#16391f"],
+      fir = (ox, y0, y1, pitch, tiers, w0, wk, trunkH) => {
+        for (let y = y0; y < y1; y++) {
+          const t = Math.min(tiers - 1, Math.floor((y - y0) / pitch)),
+            f = ((y - y0) % pitch) / pitch,
+            hw = (w0 + t * wk) * (0.3 + 0.7 * f) + 0.6;
+          for (let X = Math.round(32 - hw); X < Math.round(32 + hw); X++) {
+            const d = (X - 32) / hw;
+            let k = d < -0.35 ? 2 : d > 0.3 ? 3 : 1;
+            if (r() < 0.22) k = (k + 1) % 4;
+            dot(x, ox + X, y, P[k], 1, 1);
+          }
+        }
+        dot(x, ox + 30, 112, "#4a3526", 4, trunkH);
+      };
+    fir(0, 3, 114, 22, 5, 3, 5.6, 16);
+    fir(64, 3, 114, 18, 6, 2, 3.9, 16);
+    fir(128, 22, 114, 23, 4, 6, 5.4, 16);
+    dot(x, 128 + 31, 5, "#245a33", 2, 18);
   },
   29
 );
+/* r111 (X1): cloudFill paints a cloud (array of blobs [x, y, rx, ry]) on a 256x96 canvas: alpha rounded to 8 levels, white top, pale blue-grey middle, grey flat base. tCl is the original cumulus, the two new textures are the other shapes of the same family a single fair-weather sky really mixes: tCl2 small compact cumulus (humilis), tCl3 flat elongated stratocumulus. */
+const cloudFill = (x, B) => {
+  for (let j = 0; j < 88; j++)
+    for (let i = 0; i < 256; i++) {
+      let d = 0,
+        ym = 0;
+      for (const b of B) {
+        const dx = (i - b[0]) / b[2],
+          dy = (j - b[1]) / b[3],
+          q = 1 - (dx * dx + dy * dy);
+        if (q > 0) {
+          d += q;
+          ym = Math.max(ym, b[1] + b[3]);
+        }
+      }
+      const a = Math.round(Math.min(1, d * 1.5) * 8) / 8;
+      if (a > 0)
+        dot(
+          x,
+          i,
+          j,
+          "rgba(" +
+            (j < ym - 24 ? "255,255,255" : j < ym - 10 ? "232,238,243" : "203,214,224") +
+            "," +
+            a +
+            ")",
+          1,
+          1
+        );
+    }
+};
 const tCl = tex(
   256,
   96,
   (x, r) => {
     const B = [];
     for (let i = 0; i < 12; i++) B.push([36 + r() * 184, 52 + r() * 10, 18 + r() * 24, 10 + r() * 14]);
-    /* 256x96, alpha rounded to 8 levels (was 4), LinearFilter: soft edges instead of stair steps */
-    for (let j = 0; j < 88; j++)
-      for (let i = 0; i < 256; i++) {
-        let d = 0,
-          ym = 0;
-        for (const b of B) {
-          const dx = (i - b[0]) / b[2],
-            dy = (j - b[1]) / b[3],
-            q = 1 - (dx * dx + dy * dy);
-          if (q > 0) {
-            d += q;
-            ym = Math.max(ym, b[1] + b[3]);
-          }
-        }
-        const a = Math.round(Math.min(1, d * 1.5) * 8) / 8;
-        if (a > 0)
-          dot(
-            x,
-            i,
-            j,
-            "rgba(" +
-              (j < ym - 24 ? "255,255,255" : j < ym - 10 ? "232,238,243" : "203,214,224") +
-              "," +
-              a +
-              ")",
-            1,
-            1
-          );
-      }
+    cloudFill(x, B);
   },
   31,
   { lin: 1 }
 );
+const tCl2 = tex(
+    256,
+    96,
+    (x, r) => {
+      const B = [];
+      for (let i = 0; i < 6; i++) B.push([76 + r() * 104, 54 + r() * 8, 15 + r() * 13, 13 + r() * 13]);
+      cloudFill(x, B);
+    },
+    32,
+    { lin: 1 }
+  ),
+  tCl3 = tex(
+    256,
+    96,
+    (x, r) => {
+      const B = [];
+      for (let i = 0; i < 15; i++) B.push([22 + r() * 212, 60 + r() * 7, 12 + r() * 12, 6 + r() * 6]);
+      cloudFill(x, B);
+    },
+    33,
+    { lin: 1 }
+  );
 /* One elongated cirrus sprite (thin bands), own material (tinted in rainSky like the other clouds) */
 const tCi = tex(
   256,
@@ -1589,6 +1575,18 @@ const tSkR = tex(
 );
 const skyGroup = new T.Group(),
   clouds = [],
+  cmV = [tCl, tCl2, tCl3].map(
+    m =>
+      new T.MeshBasicMaterial({
+        map: m,
+        transparent: true,
+        alphaTest: 0.04,
+        side: T.DoubleSide,
+        fog: false,
+        depthWrite: false,
+        depthTest: true
+      })
+  ),
   cmC = new T.MeshBasicMaterial({
     map: tCi,
     transparent: true,
@@ -1605,16 +1603,7 @@ const skyGroup = new T.Group(),
   );
   d.renderOrder = -2;
   skyGroup.add(d);
-  const cm = new T.MeshBasicMaterial({
-      map: tCl,
-      transparent: true,
-      alphaTest: 0.04,
-      side: T.DoubleSide,
-      fog: false,
-      depthWrite: false,
-      depthTest: true
-    }),
-    r =
+  const r =
       makeRng(
         41
       ); /* Clouds are transparent, so they are drawn after all opaque scenery regardless of renderOrder; with depthTest off they passed in front of the tower, trees and hills. Now depth-tested at D=560 (far plane 600, hills reach 440), the dome stays depth-less */
@@ -1623,7 +1612,8 @@ const skyGroup = new T.Group(),
       el = (7 + r() * 26) * 0.01745,
       w = (90 + r() * 70) * 1.3,
       D = 560,
-      m = new T.Mesh(new T.PlaneGeometry(w, w * 0.375), cm);
+      m = new T.Mesh(new T.PlaneGeometry(w, w * 0.375), cmV[Math.floor(hs(i * 3.7 + 1.3, 41.5) * 3)]);
+    if (hs(i * 5.1 + 2.2, 43.7) > 0.5) m.scale.x = -1;
     m.position.set(D * Math.cos(el) * Math.sin(ph), D * Math.sin(el), D * Math.cos(el) * Math.cos(ph));
     m.lookAt(0, 0, 0);
     m.renderOrder = -1;
@@ -1992,6 +1982,7 @@ function house(x, z, w, d, h, rot, wi, rc, nc, dr) {
   }
   g.position.set(x, 0, z);
   g.rotation.y = rot;
+  g.userData.bake = 1;
   world.add(g);
   occluders.push(
     nc
@@ -2199,7 +2190,7 @@ function rainSky() {
   scene.fog.color.multiply(dm);
   scene.background.copy(scene.fog.color);
   skyGroup.children[0].material.map = tSkR;
-  skyGroup.children[1].material.color.set(0xb4bfce);
+  cmV.forEach(m => m.color.set(0xb4bfce));
   cmC.color.set(0xb4bfce);
   hemi.color.set(0xc9d4de);
   hemi.groundColor.set(0x5f6a5c);
@@ -2704,6 +2695,9 @@ function sheepA(x, z, ry) {
   sh.position.y = 0.016;
   sh.renderOrder = -2;
   G.add(sh);
+  bakeFlat(B, new Set([N]), [0.3, 1.16, 0.8, 1.04]); /* V1: soft belly shade of the wool */
+  bakeFlat(H);
+  bakeFlat(G);
   world.add(G);
   const r = makeRng(Math.abs(Math.round(x * 7 + z * 3)) + 11 + sheepAnim.length * 37),
     s = {
@@ -2768,6 +2762,43 @@ function updSheep(dt, tm) {
    (sits on the grass or floats) and no longer asks for redraws (no always-on motion). Near bank: land z > edge(x),
    edge = -bkE(x,0); water surface y = -0.6. Reduced motion: the first pose, static. Held out of mergeStatic. */
 let ducks = [];
+/* r111 (K2, owner): merges the direct Mesh children of a pivot P (except those in the Set keep) that share a render state into ONE vertex-coloured mesh, in the pivot's own frame; the pivots (and so every animation) are unchanged. Skips shadow decals (renderOrder) and groups. gr = optional vertical colour gradient [y0, y1, kBottom, kTop] on the vertex colours (V1: countershading / belly shade). */
+function bakeFlat(P, keep, gr) {
+  P.updateMatrixWorld(true);
+  const Pi = new T.Matrix4().copy(P.matrixWorld).invert(),
+    ids = new Map(),
+    iid = t => {
+      if (!ids.has(t)) ids.set(t, ids.size + 1);
+      return ids.get(t);
+    },
+    G = new Map();
+  P.children.forEach(o => {
+    if (keep && keep.has(o)) return;
+    const k = mergeKey(o, iid);
+    if (k === null) return;
+    if (!G.has(k)) G.set(k, []);
+    G.get(k).push(o);
+  });
+  G.forEach(L => {
+    if (L.length < 2) return;
+    const m = mergeBuild(L, Pi);
+    if (gr) {
+      const ps = m.geometry.attributes.position,
+        cl = m.geometry.attributes.color;
+      for (let i = 0; i < ps.count; i++) {
+        const t = Math.min(1, Math.max(0, (ps.getY(i) - gr[0]) / (gr[1] - gr[0]))),
+          f = gr[2] + (gr[3] - gr[2]) * t;
+        cl.setXYZ(i, cl.getX(i) * f, cl.getY(i) * f, cl.getZ(i) * f);
+      }
+    }
+    P.add(m);
+    L.forEach(o => {
+      P.remove(o);
+      o.geometry.dispose();
+      o.material.dispose();
+    });
+  });
+}
 function duckMesh(male) {
   const g = new T.Group(),
     B = new T.Group(),
@@ -2838,6 +2869,9 @@ function duckMesh(male) {
   sh.position.y = 0.016;
   sh.renderOrder = -2;
   g.add(sh);
+  bakeFlat(B, new Set(W), [0.01, 0.26, 1.12, 0.9]); /* V1: countershading, belly lighter than back */
+  bakeFlat(H);
+  legs.forEach(lg => bakeFlat(lg));
   world.add(g);
   return { g, B, H, L, W, legs, sh };
 }
@@ -3307,6 +3341,7 @@ function village(px, sw) {
   }
   naveWx(G, nw, nd, nh);
   G.position.set(-12.7, 0, 0);
+  G.userData.bake = 1;
   world.add(G);
   occluders.push({ ms: [G], x: -12.7, z: 0, rho: 12, hh: 11 });
   ao(-12.7, 0, 21, 9.6, 1.5);
@@ -3587,13 +3622,14 @@ function forest(cx, cz, n, r0, r1, seed, dm) {
       co = Math.cos(ry),
       si = Math.sin(ry),
       c = cs[t < 0.4 ? 1 : 0],
+      vv = Math.floor(hs(i * 1.7 + 0.5, seed + 0.3) * 3),
       sx = h * 0.62;
     for (let k = 0; k < 8; k++) {
       const px = bp[k * 3] * sx,
         py = bp[k * 3 + 1] * h,
         pz = bp[k * 3 + 2] * sx;
       P.push(x + px * co + pz * si, py, z - px * si + pz * co);
-      U.push(bu[k * 2], bu[k * 2 + 1]);
+      U.push((bu[k * 2] + vv) / 4, bu[k * 2 + 1]);
       C.push(c.r, c.g, c.b);
       A.push(hs(i, seed) * 6.2832, 0.7 + 0.8 * hs(seed, i));
     }
@@ -4391,6 +4427,25 @@ const tLc = tex(
   },
   47
 );
+/* r111 (X3): grass-tuft card, 32x32: 8 curved tapering blades from the bottom edge, greys 200-255 (tinted per tuft by vertex colours) */
+const tTu = tex(
+  32,
+  32,
+  (x, r) => {
+    for (let i = 0; i < 8; i++) {
+      const bx = 6 + r() * 20,
+        tx = bx + (r() - 0.5) * 12,
+        ty = 2 + r() * 14;
+      for (let y = 31; y >= ty; y--) {
+        const t = (31 - y) / (31 - ty),
+          w = Math.max(1, Math.round(3 * (1 - t) + 0.6)),
+          v = (200 + r() * 55) | 0;
+        dot(x, bx + (tx - bx) * t * t - w / 2, y, "rgb(" + v + "," + v + "," + v + ")", w, 1);
+      }
+    }
+  },
+  67
+);
 /* Olive leaf (long narrow silvery leaves); olive() draws its cards into a second batch (LVo/LVS) that flushLeaves() uploads with this texture */
 const tLo = tex(
   64,
@@ -4420,6 +4475,7 @@ const nlv = () => ({ P: [], N: [], U: [], C: [], I: [] }),
   lq = (x, z) => makeRng(((Math.abs(x * 131 + z * 17) * 1000) | 0) + 7);
 let LV = nlv(),
   LVo = nlv(),
+  LVt = nlv(),
   LVS = 0;
 function lcards(cx, cy, cz, R, n, col, sy, q) {
   const L = LVS ? LVo : LV,
@@ -4485,7 +4541,8 @@ function lcards(cx, cy, cz, R, n, col, sy, q) {
 function flushLeaves() {
   [
     [LV, tLc],
-    [LVo, tLo]
+    [LVo, tLo],
+    [LVt, tTu]
   ].forEach(([L, tx]) => {
     if (!L.I.length) return;
     const g = new T.BufferGeometry();
@@ -4497,12 +4554,18 @@ function flushLeaves() {
     world.add(
       new T.Mesh(
         g,
-        new T.MeshLambertMaterial({ map: tx, vertexColors: true, alphaTest: 0.5, side: T.DoubleSide })
+        new T.MeshLambertMaterial({
+          map: tx,
+          vertexColors: true,
+          alphaTest: 0.5,
+          side: L === LVt ? T.FrontSide : T.DoubleSide
+        })
       )
     );
   });
   LV = nlv();
   LVo = nlv();
+  LVt = nlv();
 }
 function limb(a, b, r, c) {
   const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
@@ -4575,14 +4638,43 @@ function willow(x, z, s) {
     lcards(cx, cy, cz, 0.78 * s, 15, new T.Color([0x8fa65e, 0x7f9a55, 0x9bb06a][i % 3]), 1.1, q);
   }
 }
+/* r111 (X3, owner): a tuft is 5 splayed alpha-tested cards with a curved-blade texture (tTu, grey, tinted by the vertex colours: base .6 -> tip 1.12 of the colour C[k]) accumulated in the batch LVt (one mesh per build, flushLeaves). 20 triangles instead of 48. The 12 rnd() calls of the old 6-cone version are still made, in the same order: seeded layouts do not move. */
 function tuft(x, z, s, C) {
+  const L = LVt,
+    A = [],
+    Hh = [];
   for (let i = 0; i < 6; i++) {
-    const a = i * 1.05 + rnd() * 0.5,
-      h = s * (0.7 + rnd() * 0.6),
-      m = new T.Mesh(new T.ConeGeometry(0.06 * s, h, 4), mat(C[i % C.length]));
-    m.position.set(x + 0.12 * s * Math.cos(a), h / 2, z + 0.12 * s * Math.sin(a));
-    m.rotation.set(0.35 * Math.sin(a), 0, -0.35 * Math.cos(a));
-    world.add(m);
+    A.push(i * 1.05 + rnd() * 0.5);
+    Hh.push(s * (0.7 + rnd() * 0.6));
+  }
+  for (let k = 0; k < 5; k++) {
+    const a = A[k] * 0.4 + (k * Math.PI) / 5,
+      h = (Hh[k] + Hh[(k + 3) % 6]) * 0.52,
+      hw = 0.3 * s,
+      c = new T.Color(C[k % C.length]),
+      dx = Math.cos(a) * hw,
+      dz = Math.sin(a) * hw,
+      la = A[(k + 1) % 6] * 3.1,
+      lx = Math.cos(la) * 0.24 * h,
+      lz = Math.sin(la) * 0.24 * h,
+      ox = x + 0.05 * s * Math.cos(A[k]),
+      oz = z + 0.05 * s * Math.sin(A[k]),
+      b = L.P.length / 3;
+    /* two quads per card (front and back winding, same normal): the batch material is FrontSide, because DoubleSide lights the back face with the flipped normal (black tufts). The top edge leans out by .24 h so the cards splay like blades */
+    for (let side = 0; side < 2; side++)
+      [
+        [-1, 0],
+        [1, 0],
+        [1, 1],
+        [-1, 1]
+      ].forEach(q => {
+        L.P.push(ox + dx * q[0] + lx * q[1], q[1] * h, oz + dz * q[0] + lz * q[1]);
+        L.N.push(0, 1, 0);
+        L.U.push((q[0] + 1) / 2, q[1]);
+        const f = 0.6 + 0.52 * q[1];
+        L.C.push(c.r * f, c.g * f, c.b * f);
+      });
+    L.I.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 4, b + 6, b + 5, b + 4, b + 7, b + 6);
   }
 }
 let XF = null;
@@ -6119,7 +6211,7 @@ function grove(q, sh) {
   put(5, -38, -15, -12, 8, 0.6, 1);
   put(10, -28, 32, -46, -13, 0.55, 1);
   flock(
-    6,
+    4,
     -4,
     25,
     -34,
@@ -7590,6 +7682,7 @@ function buildChimney() {
       g.add(wn, li, si);
     }
     g.position.set(-14.5, 0, zT - 2);
+    g.userData.bake = 1;
     world.add(g);
     occluders.push({ ms: [g], x: -14.5, z: zT - 2, rho: 11, hh: 8 });
   }
@@ -7705,14 +7798,12 @@ function buildChimney() {
     if (Math.abs(x) < 32) continue;
     willow(x, z, 1 + rnd() * 0.6);
   }
-  /* r108: five mallards on the near bank and in the river instead of the far-bank cows and sheep */
+  /* r108: five mallards on the near bank and in the river instead of the far-bank cows and sheep. r111 (owner): three (a pair on the bank + a female in the river); the entries keep the seed of their old index, so their plans are the ones they had */
   [
-    [12.5, 2.2, 1, 1],
-    [14.2, 3.4, 1, 0],
-    [16.6, 1.8, 1, 1],
-    [18.5, -3.2, 0, 0],
-    [20.4, -5.4, 0, 1]
-  ].forEach((p, i) => duck(p[0], p[1] - bkE(p[0], 0), p[2], p[3], 1201 + i * 97, 7, 27, AP));
+    [12.5, 2.2, 1, 1, 0],
+    [14.2, 3.4, 1, 0, 1],
+    [18.5, -3.2, 0, 0, 3]
+  ].forEach(p => duck(p[0], p[1] - bkE(p[0], 0), p[2], p[3], 1201 + p[4] * 97, 7, 27, AP));
   fence(-36, -14, 22);
   fence(15, 38, 19);
   hay(-20, 15, 0.3);
@@ -8341,108 +8432,174 @@ function mergeStatic() {
     hold(mothState.sh);
   }
   world.updateMatrixWorld(true);
-  const Wi = new T.Matrix4().copy(world.matrixWorld).invert(),
-    bm = T.Material.prototype.onBeforeCompile;
+  const Wi = new T.Matrix4().copy(world.matrixWorld).invert();
   world.traverseVisible(o => {
-    if (!o.isMesh || o.isInstancedMesh || skip.has(o) || o.geometry === billboardGeo || o.renderOrder) return;
-    const m = o.material;
-    if (
-      o.isSkinnedMesh ||
-      Array.isArray(m) ||
-      m.alphaTest ||
-      m.vertexColors ||
-      m.onBeforeCompile !== bm ||
-      m.depthTest === false ||
-      m.fog === false ||
-      m.alphaMap ||
-      m.envMap ||
-      m.lightMap ||
-      m.aoMap ||
-      m.blending !== T.NormalBlending ||
-      m.colorWrite === false
-    )
-      return;
-    const t = m.map,
-      ty = m.type,
-      g = o.geometry;
-    if (t && (!g.attributes.uv || t.offset.x || t.offset.y || t.rotation || t.center.x || t.center.y)) return;
-    let k;
-    if (ty === "MeshLambertMaterial") {
-      if (m.transparent || m.emissive.getHex() !== 0 || !g.attributes.normal) return;
-      k = "L";
-    } else if (ty === "MeshBasicMaterial") {
-      if (m.transparent) {
-        if (m.depthWrite !== false) return;
-        k = "T" + m.opacity;
-      } else {
-        if (m.opacity !== 1 || m.depthWrite === false) return;
-        k = "B";
-      }
-    } else return;
-    k += (m.stencilWrite ? "S" : "") + m.side + (t ? "|" + iid(t.image) + "|" + t.wrapS + t.wrapT : "");
+    if (skip.has(o)) return;
+    const k = mergeKey(o, iid);
+    if (k === null) return;
     if (!G.has(k)) G.set(k, []);
     G.get(k).push(o);
   });
   G.forEach(L => {
     if (L.length < 2) return;
-    const m0 = L[0].material,
-      t0 = m0.map,
-      lam = m0.type === "MeshLambertMaterial",
-      P = [],
-      N = [],
-      U = [],
-      C = [];
+    world.add(mergeBuild(L, Wi));
     L.forEach(o => {
-      o.updateWorldMatrix(true, false);
-      const M = new T.Matrix4().multiplyMatrices(Wi, o.matrixWorld),
-        g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(M),
-        n = g.attributes.position.count,
-        a = g.attributes.position.array,
-        c = o.material.color;
-      for (let i = 0; i < a.length; i++) P.push(a[i]);
-      if (lam) {
-        const b = g.attributes.normal.array;
-        for (let i = 0; i < b.length; i++) N.push(b[i]);
-      }
-      if (t0) {
-        const u = g.attributes.uv.array,
-          rx = o.material.map.repeat.x,
-          ry = o.material.map.repeat.y;
-        for (let i = 0; i < n; i++) U.push(u[i * 2] * rx, u[i * 2 + 1] * ry);
-      }
-      for (let i = 0; i < n; i++) C.push(c.r, c.g, c.b);
-      g.dispose();
+      o.parent.remove(o);
+      o.geometry.dispose();
+      o.material.dispose();
     });
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
-    if (lam) g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
-    g.setAttribute("color", new T.Float32BufferAttribute(C, 3));
-    if (t0) g.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
-    let mp = null;
-    if (t0) {
-      mp = t0.clone();
-      mp.repeat.set(1, 1);
-      mp.needsUpdate = true;
+  });
+  /* r111 (K1): the cut-away groups flagged userData.bake (houses, church nave, factory hall) are merged INSIDE their group */
+  occluders.forEach(o =>
+    o.ms.forEach(q => {
+      if (q.userData && q.userData.bake) bakeGroup(q);
+    })
+  );
+}
+/* r111 (K1, owner). mergeKey/mergeBuild are the two halves of the old mergeStatic loop. mergeKey returns the batching key of a mesh (same render state = same key) or null if it must stay alone; mergeBuild(L, Pi) builds ONE mesh from the meshes of one key, baking Pi * matrixWorld into the vertices (Pi = inverse of the parent that will own the result) and each material colour into vertex colours. */
+function mergeKey(o, iid) {
+  const bm = T.Material.prototype.onBeforeCompile;
+  if (!o.isMesh || o.isInstancedMesh || o.geometry === billboardGeo || o.renderOrder) return null;
+  const m = o.material;
+  if (
+    o.isSkinnedMesh ||
+    Array.isArray(m) ||
+    m.alphaTest ||
+    m.vertexColors ||
+    m.onBeforeCompile !== bm ||
+    m.depthTest === false ||
+    m.fog === false ||
+    m.alphaMap ||
+    m.envMap ||
+    m.lightMap ||
+    m.aoMap ||
+    m.blending !== T.NormalBlending ||
+    m.colorWrite === false
+  )
+    return null;
+  const t = m.map,
+    ty = m.type,
+    g = o.geometry;
+  if (t && (!g.attributes.uv || t.offset.x || t.offset.y || t.rotation || t.center.x || t.center.y)) return null;
+  let k;
+  if (ty === "MeshLambertMaterial") {
+    if (m.transparent || m.emissive.getHex() !== 0 || !g.attributes.normal) return null;
+    k = "L";
+  } else if (ty === "MeshBasicMaterial") {
+    if (m.transparent) {
+      if (m.depthWrite !== false) return null;
+      k = "T" + m.opacity;
+    } else {
+      if (m.opacity !== 1 || m.depthWrite === false) return null;
+      k = "B";
     }
-    world.add(
-      new T.Mesh(
-        g,
-        lam
-          ? new T.MeshLambertMaterial({ map: mp, vertexColors: true, side: m0.side })
-          : new T.MeshBasicMaterial({
-              map: mp,
-              vertexColors: true,
-              side: m0.side,
-              transparent: m0.transparent,
-              opacity: m0.opacity,
-              depthWrite: m0.depthWrite,
-              stencilWrite: m0.stencilWrite,
-              stencilRef: m0.stencilRef,
-              stencilFunc: m0.stencilFunc,
-              stencilZPass: m0.stencilZPass
-            })
-      )
-    ); /* Merged shadows keep the r68 stencil (the merged material is a new one, not a clone) */
+  } else return null;
+  return k + (m.stencilWrite ? "S" : "") + m.side + (t ? "|" + iid(t.image) + "|" + t.wrapS + t.wrapT : "");
+}
+function mergeBuild(L, Wi) {
+  const m0 = L[0].material,
+    t0 = m0.map,
+    lam = m0.type === "MeshLambertMaterial",
+    P = [],
+    N = [],
+    U = [],
+    C = [];
+  L.forEach(o => {
+    o.updateWorldMatrix(true, false);
+    const M = new T.Matrix4().multiplyMatrices(Wi, o.matrixWorld),
+      g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(M),
+      n = g.attributes.position.count,
+      a = g.attributes.position.array,
+      c = o.material.color;
+    for (let i = 0; i < a.length; i++) P.push(a[i]);
+    if (lam) {
+      const b = g.attributes.normal.array;
+      for (let i = 0; i < b.length; i++) N.push(b[i]);
+    }
+    if (t0) {
+      const u = g.attributes.uv.array,
+        rx = o.material.map.repeat.x,
+        ry = o.material.map.repeat.y;
+      for (let i = 0; i < n; i++) U.push(u[i * 2] * rx, u[i * 2 + 1] * ry);
+    }
+    for (let i = 0; i < n; i++) C.push(c.r, c.g, c.b);
+    g.dispose();
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+  if (lam) g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(C, 3));
+  if (t0) g.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+  let mp = null;
+  if (t0) {
+    mp = t0.clone();
+    mp.repeat.set(1, 1);
+    mp.needsUpdate = true;
+  }
+  return new T.Mesh(
+    g,
+    lam
+      ? new T.MeshLambertMaterial({ map: mp, vertexColors: true, side: m0.side })
+      : new T.MeshBasicMaterial({
+          map: mp,
+          vertexColors: true,
+          side: m0.side,
+          transparent: m0.transparent,
+          opacity: m0.opacity,
+          depthWrite: m0.depthWrite,
+          stencilWrite: m0.stencilWrite,
+          stencilRef: m0.stencilRef,
+          stencilFunc: m0.stencilFunc,
+          stencilZPass: m0.stencilZPass
+        })
+  ); /* Merged shadows keep the r68 stencil (the merged material is a new one, not a clone) */
+}
+/* r111 (K1): merges the meshes of one cut-away group inside the group. Meshes with an array of materials (house bodies) are first split into one mesh per material (geometry.groups). The merged materials are NEW and belong to this group only, so occFade (opacity per material, visible per group) keeps working. Only groups with userData.bake are touched: anything animated (smoke, walkers) is never inside them. */
+function bakeGroup(g) {
+  g.updateMatrixWorld(true);
+  const arr = [];
+  g.traverse(o => {
+    if (o.isMesh && Array.isArray(o.material) && o.geometry.groups.length) arr.push(o);
+  });
+  arr.forEach(o => {
+    const gi = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    o.geometry.groups.forEach(q => {
+      const bg = new T.BufferGeometry();
+      for (const nm of ["position", "normal", "uv"]) {
+        const at = gi.attributes[nm];
+        if (!at) continue;
+        bg.setAttribute(
+          nm,
+          new T.Float32BufferAttribute(at.array.slice(q.start * at.itemSize, (q.start + q.count) * at.itemSize), at.itemSize)
+        );
+      }
+      const mm = new T.Mesh(bg, o.material[q.materialIndex]);
+      mm.position.copy(o.position);
+      mm.quaternion.copy(o.quaternion);
+      mm.scale.copy(o.scale);
+      o.parent.add(mm);
+    });
+    o.parent.remove(o);
+    if (gi !== o.geometry) gi.dispose();
+    o.geometry.dispose();
+  });
+  g.updateMatrixWorld(true);
+  const Gi = new T.Matrix4().copy(g.matrixWorld).invert(),
+    ids = new Map(),
+    iid = t => {
+      if (!ids.has(t)) ids.set(t, ids.size + 1);
+      return ids.get(t);
+    },
+    G = new Map();
+  g.traverseVisible(o => {
+    const k = mergeKey(o, iid);
+    if (k === null) return;
+    if (!G.has(k)) G.set(k, []);
+    G.get(k).push(o);
+  });
+  G.forEach(L => {
+    if (L.length < 2) return;
+    g.add(mergeBuild(L, Gi));
     L.forEach(o => {
       o.parent.remove(o);
       o.geometry.dispose();
@@ -8513,7 +8670,7 @@ void main(){
  }
  if(PK(cr)>.5)col=cr;
  gl_FragColor=vec4(col,1.);}`;
-const manga = { mode: 0, rt: null, sc: null, oc: null, mt: null, b: document.getElementById("vm") },
+const manga = { mode: 0, rt: null, sc: null, oc: null, mt: null },
   MGV = new T.Vector2();
 function mgInit() {
   const mt = new T.ShaderMaterial({
@@ -8581,31 +8738,16 @@ function mgDraw() {
    to be chosen by the owner (default .2). */
 const MIXK = [0.45, 0.15, 0.4, 0.1, 0];
 /* r107 (owner): pupils always see Mix with the owner's values above (tree 45 %, river 15 %, puddle 40 %, chimney 10 %,
-   lamp 0 % = plain Clàssic) and NO mode buttons. All four modes stay in the code: SHOW_MODES = true brings the
-   selector back, DEFAULT_MODE picks the start mode (0 Clàssic, 1 B/N, 2 Híbrid, 3 Mix). */
-const SHOW_MODES = false,
-  DEFAULT_MODE = 3;
+   lamp 0 % = plain Clàssic). r111 (owner): the mode selector UI (#vm, its CSS, arrow keys) is gone; all four modes stay in
+   the code and DEFAULT_MODE picks the one in use (0 Clàssic, 1 B/N, 2 Híbrid, 3 Mix). */
+const DEFAULT_MODE = 3;
 function mgSet(m) {
   if (m && !manga.mt) mgInit();
   manga.mode = m;
-  manga.b.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.m === m)));
   stage.classList.toggle("mg", m === 1);
   redraw = 2;
 }
-manga.b.addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (b) mgSet(+b.dataset.m);
-});
-manga.b.hidden = !SHOW_MODES;
 mgSet(DEFAULT_MODE);
-manga.b.addEventListener("keydown", e => {
-  const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? 3 : 0;
-  if (!d) return;
-  e.preventDefault();
-  const m = (manga.mode + d) % 4;
-  mgSet(m);
-  manga.b.querySelectorAll("button")[m].focus();
-});
 function setScene(i) {
   tourStop();
   const d = CARDS[i];
@@ -8657,7 +8799,7 @@ function build(i, d) {
   sun.color.set(0xffe2b0);
   skyGroup.children[0].material.color.set(0xffffff);
   skyGroup.children[0].material.map = tSk;
-  skyGroup.children[1].material.color.set(0xffffff);
+  cmV.forEach(m => m.color.set(0xffffff));
   cmC.color.set(0xffffff);
   shadowOpacity = i == 2 ? 0.2 : 0.38;
   wetMats = [];
@@ -8700,6 +8842,7 @@ function build(i, d) {
   dampList = [];
   LV = nlv();
   LVo = nlv();
+  LVt = nlv();
   LVS = 0;
   skyFollow.children.forEach(o => o.material.dispose());
   skyFollow.clear();
@@ -8845,11 +8988,9 @@ tbn.addEventListener("click", () => {
   tbn.setAttribute("aria-pressed", "true");
   tpSet(0);
   {
-    /* progress pie right of the Tour button, or under it when the mode selector leaves no room (phones) */
-    const L = tbn.offsetLeft + tbn.offsetWidth + 8,
-      under = !manga.b.hidden && L + 42 > manga.b.offsetLeft - 6;
-    tpn.style.left = (under ? tbn.offsetLeft : L) + "px";
-    tpn.style.top = (under ? tbn.offsetTop + tbn.offsetHeight + 8 : 10) + "px";
+    /* progress pie right of the Tour button */
+    tpn.style.left = tbn.offsetLeft + tbn.offsetWidth + 8 + "px";
+    tpn.style.top = "10px";
   }
   tpn.style.display = "block";
   redraw = 2;

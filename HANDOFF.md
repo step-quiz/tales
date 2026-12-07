@@ -1,7 +1,7 @@
-# index.html — Technical Handoff v58 (build r110)
+# index.html — Technical Handoff v59 (build r111)
 
 Audience: cold-start Claude. **Source of truth = the HTML file**; code wins over this document. This file
-REPLACES v57 and every earlier handoff (they described r1–r100 round by round; that history is in
+REPLACES v58 and every earlier handoff (they described r1–r100 round by round; that history is in
 `CHANGELOG.md` and `archive/CHANGELOG-r1-r100.md`). Keep this document short and current: rewrite sections, do not append round diaries.
 
 ## 0. Owner and working rules
@@ -92,6 +92,14 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
   overcast puddle scene. Firs: `firHull(s,n)`.
 - **mergeStatic()** merges static meshes per render state after `build()`. Anything toggled/animated after the
   build must be `hold(...)`-ed there (walkers, poles, pink, sight lines `dashLines`, mirror, occluders, sheep, moth).
+  Its two halves are reusable: `mergeKey(o, iid)` (batching key or null) and `mergeBuild(L, Pi)` (one vertex-coloured
+  mesh). **r111, draw calls**: (1) cut-away groups (`occluders`) are NOT merged into `world` (each must fade/hide on its
+  own), but a group with `g.userData.bake = 1` (houses, church nave, factory hall) is merged INSIDE itself by
+  `bakeGroup(g)` at the end of `mergeStatic()` (array-material boxes are split per `geometry.groups` first; the merged
+  materials are new and private to the group, so `occFade` still works: opacity per material, `visible` per group).
+  (2) `bakeFlat(P, keep, gr)` merges the rigid parts of an animated pivot (duck B/H/legs, sheep B/H/legs) in the pivot's
+  frame; the pivots, `duckPose` and `posSheep` are untouched; `gr` = optional vertical colour gradient (countershading).
+  Measured (variant a, home view, one frame): draw calls puddle 131→73, lamp 160→96, chimney 178→115 (ducks).
 - **Layering (y)**: decals .006–.017, shadows .02, puddle .04; camera near .3; never `polygonOffset`.
 - **Puddle** = exact planar reflection about y=.04 (`mirrorPass`, render target 1024×640, only the puddle
   footprint). r101 shader mixes the reflection with dark wet paving (Fresnel-like) — geometry unchanged, the
@@ -113,15 +121,15 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
   path sequence `q` is unchanged. Arm gestures stay forbidden (owner r81).
 - **People**: edit only through `PROT/NIT/COMP` and `person()` options; walkers use one skinned body
   (`bodyMerge`); torso through `setSpine/spineRest`; new gestures add to `eb/ag` after `walkPose`.
-- **Ducks** (chimney scene, r108): `duck()` plans of ~80-115 s (walk/peck on the near bank, hop down/up the 0.6 m mud
+- **Ducks** (chimney scene, r108; r111: three, a pair + a female, same seeds as before): `duck()` plans of ~80-115 s (walk/peck on the near bank, hop down/up the 0.6 m mud
   wall, swim), then rest; own generators; held out of mergeStatic; the 15 Hz block runs in that scene while `ducks`
   is not empty. **Fitted home view**: a builder may return `fit:[Vector3...]` (world-local); `setView` then computes
   target and distance with `fitR()` (portrait: azimuth searched ±.7). Used by the river.
+- **r111 building blocks**: clouds = 3 cumulus-family textures `tCl/tCl2/tCl3` (`cloudFill`), materials `cmV`, one per cloud picked with `hs()`, random mirror (`scale.x = -1`); `rainSky()`/`build()` tint ALL of `cmV` + `cmC`. Distant forest = atlas `tPb` 256×128 (3 silhouettes in 64 px slots, slot picked with `hs()`, u shifted by slot/4; never `rnd()`/`r()`). `tuft()` = 5 splayed cards (front + back winding) in the batch `LVt` (texture `tTu`, FrontSide), flushed with the leaves; it still consumes the 12 `rnd()` calls of the old 6-cone tuft. Rule: any new batch of alpha-tested cards lit by Lambert needs FrontSide + both windings (DoubleSide lights the back with the flipped normal: black).
 - **Bushes** (r108): `bushGeo` solid dome + few leaf cards. **Fountain** (puddle scene): lamps/flowers ≥ 3.6 m away.
 - **Moon** (lamp, evening): waxing crescent, lit side right, direction (−1,.175,.2): higher would leave the frame of
   Tour stop 4 (top of view ≈ 12°).
-- **View modes** (r102, owner; Mix r106): selector `#vm` (Clàssic · B/N · Híbrid · Mix = Clàssic + MIXK[scene] of Híbrid). Since r107 pupils see ONLY Mix (MIXK .45/.15/.40/.10/0, code order) and the selector is hidden: `SHOW_MODES`, `DEFAULT_MODE`) top right, every scene; the mode stays
-  when the tab changes (memory only). `manga.mode` 0/1/2; modes 1-2 render the scene into `manga.rt` (colour +
+- **View modes** (r102, owner; Mix r106): Clàssic · B/N · Híbrid · Mix = Clàssic + MIXK[scene] of Híbrid. Since r107 pupils see ONLY Mix (MIXK .45/.15/.40/.10/0, code order); r111: the selector UI (`#vm`, CSS, arrow keys, `SHOW_MODES`) is gone, `DEFAULT_MODE` (3) picks the mode. `manga.mode` 0/1/2; modes 1-2 render the scene into `manga.rt` (colour +
   depth texture, retro dither off) and draw `MANGA_FRAG`: contours from the second difference of 1/z (0 on
   planes), colour-difference detail lines (suppressed on near-horizontal surfaces, normal rebuilt from depth),
   depth contours only where the depth really jumps (r103: low depth precision on some phones drew the ground as parallel lines), float depth texture in WebGL2, **depth sampler declared highp** (r104: three r128 leaves samplers lowp; on phones the ground turned into steps and lines; SwiftShader cannot show this); B/N = screentone sheets (white / 3 tones / black by luminance, floors lighter, sky gradient tone, night sky
@@ -140,8 +148,7 @@ puddle + overcast sky, lower factory hall, layered fir, irregular river stones, 
 strollers away from the puddle, new `tools/check.mjs` and `tools/shots.mjs`.
 
 Open:
-1. **View modes (r102)**: the owner is judging the new B/N (manga) and Híbrid looks; tune only after his
-   feedback (thresholds and tone bands are in `MANGA_FRAG`).
+1. **View modes**: B/N and Híbrid are no longer reachable by pupils (selector removed r111); keep `MANGA_FRAG` (Mix depends on it).
 2. `solutions.md` is NOT in this repo (the owner keeps it elsewhere): answers unchanged; cards 3 and 4 speak in first person.
 3. `tools/` holds only `check.mjs` (static, also run by CI) and `shots.mjs` (renders). The old `check-semafor.mjs` / `render-stats.mjs` no longer exist.
 4. Not seen on a real GPU / touch device: water look in motion, dash widths on phones, Tour on phones.
