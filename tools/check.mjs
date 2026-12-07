@@ -5,15 +5,33 @@
 // present; no polygonOffset; no flatShading. Exit code 1 if anything fails.
 import fs from 'fs';
 import vm from 'vm';
+import path from 'path';
 
 const file = process.argv[2] || new URL('../index.html', import.meta.url).pathname;
 const html = fs.readFileSync(file, 'utf8');
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); else console.log('ok  ', msg); };
 
-const a = html.indexOf('<script>\n'), b = html.indexOf('</script>', a);
-const js = html.slice(a + 9, b);
-try { new vm.Script(js); ok(true, 'page script parses'); } catch (e) { ok(false, 'page script parses: ' + e.message); }
+// r112: the page is index.html + style.css + js/*.js (classic scripts, one shared global scope, loaded in tag order).
+// `js` below is the concatenation in load order, i.e. what the old single inline <script> was.
+const dir = path.dirname(file);
+const tags = [...html.matchAll(/<script src="(js\/[^"?]+)(?:\?r=(\d+))?"><\/script>/g)];
+ok(tags.length > 0 && !/<script>/.test(html), 'no inline script; ' + tags.length + ' local script files');
+const buildNum = (html.match(/<meta name="build" content="r(\d+)/) || [])[1];
+ok(tags.every(m => m[2] === buildNum) && new RegExp('href="style\\.css\\?r=' + buildNum + '"').test(html), 'cache-bust ?r= equals the build number (r' + buildNum + ') on style.css and every script');
+let js = '';
+for (const m of tags) {
+  const f = path.join(dir, m[1]);
+  if (!fs.existsSync(f)) { ok(false, m[1] + ' exists'); continue; }
+  const t = fs.readFileSync(f, 'utf8');
+  try { new vm.Script(t, { filename: m[1] }); } catch (e) { ok(false, m[1] + ' parses on its own: ' + e.message); }
+  js += t;
+}
+const listed = new Set(tags.map(m => m[1]));
+const orphans = fs.readdirSync(path.join(dir, 'js')).filter(f => f.endsWith('.js') && !listed.has('js/' + f));
+ok(orphans.length === 0, 'every js/*.js is loaded by index.html' + (orphans.length ? ' (orphans: ' + orphans.join(', ') + ')' : ''));
+ok(fs.existsSync(path.join(dir, 'style.css')), 'style.css exists');
+try { new vm.Script(js); ok(true, 'page scripts parse (concatenated)'); } catch (e) { ok(false, 'page scripts parse: ' + e.message); }
 
 // answers (tab order in the comments; code order in the arrays)
 const data = {};

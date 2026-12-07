@@ -1,7 +1,7 @@
-# index.html — Technical Handoff v59 (build r111)
+# index.html + style.css + js/*.js — Technical Handoff v60 (build r112)
 
-Audience: cold-start Claude. **Source of truth = the HTML file**; code wins over this document. This file
-REPLACES v58 and every earlier handoff (they described r1–r100 round by round; that history is in
+Audience: cold-start Claude. **Source of truth = the code (index.html, style.css, js/*.js)**; code wins over this document. This file
+REPLACES v59 and every earlier handoff (they described r1–r100 round by round; that history is in
 `CHANGELOG.md` and `archive/CHANGELOG-r1-r100.md`). Keep this document short and current: rewrite sections, do not append round diaries.
 
 ## 0. Owner and working rules
@@ -13,7 +13,7 @@ REPLACES v58 and every earlier handoff (they described r1–r100 round by round;
   Questions: multiple-choice dialog, recommended option first.
 - Never change the owner's sentences without approval. Bump `<meta name="build">` every round.
 - **Before every delivery run the checks of §6** (static check + renders). Do not deliver unviewed changes.
-- Deployment (decided r110): canonical = `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo); mirror = `https://step-quiz.github.io/tales/` (GitHub Pages, same `index.html`). `<link rel="canonical">` points at the first.
+- Deployment (decided r110): canonical = `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo); mirror = `https://step-quiz.github.io/tales/` (GitHub Pages, same files). `<link rel="canonical">` points at the first.
 - Rules for a Claude session live in `CLAUDE.md`; this file is the technical reference.
 
 ## 1. What the page is
@@ -52,8 +52,21 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   r101 review: B1 (river home view) was declined, then asked for in r108 (home view now fits A–D, P),
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
-## 3. Code map (one `<script>`, formatted with Prettier since r101, ~9 000 lines)
-Top to bottom: renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
+## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
+Files in `index.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").
+`core` renderer, scene, lights, retro shader, helpers (`vec3 mat bas add dashLine pink label makeRng tex texRepeat hs vn sm`) ·
+`textures` all `t…` canvas textures, `mkWn` · `sky` `tSk`, `skyGroup`, `updCl`, forest billboards · `buildings` `patch`, `house`, `gable`, `ao`, `damp` ·
+`atmosphere` `skyFollow`, `sunLight`, `rainSky`, `nightSky`, `lampGlow`, `moth` · `animals` `litWindows`, `windF`, `birds`, `smoke`, `beast`, `sheep`, `ducks`, `flock` ·
+`props` flowers, `waterFx`, `hay`, `fence`, `bench`, `lamp`, `fountain` · `terrain` `village`, `gax`, `earth`, `grass`, `hills`, `forest` ·
+`people` `shadow`, `pine` + `FIR_TIERS`, `PROT`, `bodyMerge`, `person` · `vegetation` `seed`/`rnd`, `rock`, `bush`, `willow`, `tuft`, `veg` ·
+`walkers` `proj`, `hull`, `cast`, `shadowAt`, `walker` · `motion` `walkPose`, `walkStep`, `idle*`, `lampTurn` ·
+`data` `V1_…V5_`, `fmtNum`, `SLUGS`, `readHash` (**the numbers: edit here**) · `scene-arbre` · `scene-riu` · `scene-mirall` (puddle, campanar, plaza) · `scene-xemeneia` · `scene-fanal` (builders) ·
+`cards` `fmtCard`, `DISTRACTORS`, `CARDS` (**all page text: edit here**; needs the builders, hence after them) · `view` `setView`, `mergeStatic`, `bakeGroup` ·
+`manga` view modes · `app` `mgSet(DEFAULT_MODE)`, `setScene`, `build`, Tour, input, `resize`, `occFade`, `tick`, start line (must stay last).
+`style.css` = all CSS. Add a new scene = new `scene-X.js` between `scene-fanal` and `cards`. Cut points were chosen at top-level statements; the old line numbers in the CHANGELOG (r101–r111) refer to the former single script.
+
+
+Narrative order (same as the file order): renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
 current scene) → retro shader chunks (`retroOn`, `retroLevels`, `RETRO_GLSL`; every custom `onBeforeCompile`
 must set `uRQ`/`uRQL`) → helpers (`vec3`,
 `mat`, `matT`, `bas`, `add`, `dashLine`/`dashWidth`, `pink`, `label`, `tex`, `texRepeat`, noise `hs vn sm`) →
@@ -157,7 +170,7 @@ Open:
 ## 6. Verification (run before every delivery)
 ```
 (cd tools && npm i)                                    # tools/package.json: three 0.128.0, playwright-core, pngjs
-node tools/check.mjs                                   # static: parse, 15 answers, rules
+node tools/check.mjs                                   # static: parse (each file + concatenated), 15 answers, rules, ?r= = build
 CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 variants x (home + Tour), errors
 node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)
 ```

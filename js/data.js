@@ -1,0 +1,37 @@
+const V1_ = [
+  { sh: 7.23, po: 1, ps: 0.82 },
+  { sh: 6.9, po: 1.2, ps: 0.93 },
+  { sh: 9.2, po: 1.5, ps: 1.34 }
+];
+const V2_ = [
+  { ab: 15, bc: 10, cd: 12 },
+  { ab: 12, bc: 9, cd: 14 },
+  { ab: 14, bc: 8, cd: 9 }
+];
+const V3_ = [
+  { ey: 1.64, e: 2.35, d: 28.4 },
+  { ey: 1.58, e: 1.9, d: 27.9 },
+  { ey: 1.7, e: 2.4, d: 26.1 }
+];
+const V4_ = [
+  { h: 3, e: 1.6, d: 14.2, f: 4.3, b: 5.85 },
+  { h: 3, e: 1.58, d: 11.6, f: 3.9, b: 5.45 },
+  { h: 3, e: 1.68, d: 16.5, f: 5.4, b: 6.95 }
+];
+const V5_ = [
+  { h: 1.72, x: 6.4, s: 2.6, b: 4.3 },
+  { h: 1.65, x: 7.3, s: 2.1, b: 3.7 },
+  { h: 1.8, x: 5.1, s: 3.3, b: 6.2 }
+];
+const fmtNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
+const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal"];
+function readHash() {
+  const h = location.hash.slice(1).replace(/[-&]?vista$/, ""),
+    m = h.match(/^(arbre|riu|mirall|xemeneia|fanal)-([abc])$/);
+  if (m) {
+    variant = "abc".indexOf(m[2]);
+    return SLUGS.indexOf(m[1]);
+  }
+  variant = Math.max(0, ["a", "b", "c"].indexOf(h));
+  return null;
+}

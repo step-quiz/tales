@@ -50,9 +50,11 @@ const page = opt('--page') || path.join(root, '..', 'index.html');
 const scenes = (opt('--scenes') || 'arbre,riu,mirall,fanal,xemeneia').split(',');
 const variants = (opt('--variants') || 'abc').split('');
 fs.mkdirSync(out, { recursive: true });
-const html = fs.readFileSync(page, 'utf8')
+const seedFix = t => t
   .replace(/\(performance\.now\(\)\s*\*\s*1000\)\s*\|\s*0/g, '123456789')
   .replace(/Math\.floor\(performance\.now\(\)\s*\*\s*1000\)/g, '123456789');
+const pageDir = path.dirname(page);
+const html = seedFix(fs.readFileSync(page, 'utf8'));
 const three = fs.readFileSync(path.join(root, 'node_modules/three/build/three.min.js')); // npm i inside tools/
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
@@ -67,7 +69,14 @@ async function one(job) {
   p.on('console', m => { if (m.type() === 'error' && !m.text().includes('ERR_FAILED')) errs.push(m.text()); });
   await p.route('**/*', r => {
     const u = r.request().url();
-    if (u.startsWith('http://page.local/')) return r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+    if (u.startsWith('http://page.local/')) {
+      const rel = decodeURIComponent(new URL(u).pathname.slice(1));
+      if (!rel) return r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+      const f = path.join(pageDir, rel); // r112: style.css and js/*.js live next to the page
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      const t = fs.readFileSync(f, 'utf8');
+      return r.fulfill(rel.endsWith('.js') ? { body: seedFix(t), contentType: 'application/javascript; charset=utf-8' } : { body: t, contentType: 'text/css; charset=utf-8' });
+    }
     if (u.includes('three.min.js')) return r.fulfill({ body: three, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' } });
     return r.abort(); // fonts etc.: not needed for the check
   });
