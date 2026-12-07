@@ -1,0 +1,16 @@
+{
+  "name": "tales",
+  "private": true,
+  "description": "Dev tools for ../index.html (static check + render captures). Kept out of the repo root on purpose: Cloudflare Pages must not see a root package.json.",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs",
+    "shots": "node shots.mjs --out shots/new",
+    "shots:cmp": "node shots.mjs --cmp shots/base shots/new"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "playwright-core": "^1.48.0",
+    "three": "0.128.0"
+  }
+}

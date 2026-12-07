@@ -149,7 +149,7 @@ Open:
 
 ## 6. Verification (run before every delivery)
 ```
-npm i                                                  # package.json: three 0.128.0, playwright-core, pngjs
+(cd tools && npm i)                                    # tools/package.json: three 0.128.0, playwright-core, pngjs
 node tools/check.mjs                                   # static: parse, 15 answers, rules
 CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 variants x (home + Tour), errors
 node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)

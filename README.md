@@ -7,4 +7,4 @@ Single-file page (`index.html`, Three.js r128 from cdnjs with SRI): five indirec
 - Canonical deployment: https://tales.step-quiz.net/ (Cloudflare Pages). Mirror: https://step-quiz.github.io/tales/ (GitHub Pages, same file).
 - URL features: `#arbre|riu|mirall|fanal|xemeneia` (+ `-a|b|c` variant) selects the scene; `?distractors=1` shows the surplus data; `?vista` (key I on the canvas) shows the camera read-out.
 - Rules and working agreements for a Claude session: `CLAUDE.md`. Technical reference (code map, invariants): `HANDOFF.md`. History: `CHANGELOG.md` (r101+), `archive/` (r1–r100, removed code).
-- Checks: `npm i && npm run check` (static; also run by GitHub Actions on every push). Renders: `CHROME_PATH=/path/to/chrome npm run shots` (see `HANDOFF.md` §6).
+- Checks: `node tools/check.mjs` (static, Node only; also run by GitHub Actions on every push). Renders: `cd tools && npm i`, then `CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new` (see `HANDOFF.md` §6). `package.json` is in `tools/` on purpose: the repo root must stay free of one (Cloudflare Pages).

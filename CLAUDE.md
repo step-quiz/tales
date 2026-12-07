@@ -25,10 +25,11 @@ Both serve `index.html`. The cloud sandbox cannot reach either host (egress prox
 
 ## Verification before every delivery
 ```
-npm i
-npm run check                                  # static: parse, 15 answers, rules (CI runs this too)
-CHROME_PATH=/path/to/chrome npm run shots      # 15 variants x (home + Tour) -> tools/shots/new, page errors
-node tools/shots.mjs --cmp tools/shots/base tools/shots/new   # refactors: 0 differ
+node tools/check.mjs                           # static: parse, 15 answers, rules (Node only; CI runs this too)
+cd tools && npm i                              # once: three 0.128.0, playwright-core, pngjs (package.json lives in tools/ ON PURPOSE:
+                                               # a root package.json could change how Cloudflare Pages builds the site)
+CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new    # 15 variants x (home + Tour), page errors
+node shots.mjs --cmp shots/base shots/new      # refactors: 0 differ
 ```
 Look at the pictures (home + every Tour stop) before delivering; never deliver unviewed visual changes.
 

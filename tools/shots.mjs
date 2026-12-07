@@ -1,6 +1,6 @@
 // Visual check of index.html in headless Chrome (SwiftShader).
 //
-//   npm i three@0.128.0 playwright-core pngjs
+//   cd tools && npm i            (three 0.128.0, playwright-core, pngjs)
 //   CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new [--scenes arbre,riu] [--variants abc]
 //   node tools/shots.mjs --cmp tools/shots/base tools/shots/new
 //
@@ -53,7 +53,7 @@ fs.mkdirSync(out, { recursive: true });
 const html = fs.readFileSync(page, 'utf8')
   .replace(/\(performance\.now\(\)\s*\*\s*1000\)\s*\|\s*0/g, '123456789')
   .replace(/Math\.floor\(performance\.now\(\)\s*\*\s*1000\)/g, '123456789');
-const three = fs.readFileSync(path.join(process.cwd(), 'node_modules/three/build/three.min.js'));
+const three = fs.readFileSync(path.join(root, 'node_modules/three/build/three.min.js')); // npm i inside tools/
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox']
