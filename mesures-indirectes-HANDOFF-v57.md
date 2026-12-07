@@ -1,0 +1,157 @@
+# 6-activitats-mesures-indirectes.html — Technical Handoff v57 (build r109)
+
+Audience: cold-start Claude. **Source of truth = the HTML file**; code wins over this document. This file
+REPLACES v56 and every earlier handoff (they described r1–r100 round by round; that history is in
+`CHANGELOG.md`). Keep this document short and current: rewrite sections, do not append round diaries.
+
+## 0. Owner and working rules
+- Owner: secondary maths teacher (Catalonia), programs in C, tech level 6/10. Talk to him in **Catalan**.
+  All page text is Catalan (decimal comma via `fmtNum()`, typographic `’`, never `'`). MD files: English.
+- Git/ZIP steps: explain in detail, copy-paste blocks. ZIPs go to `_upload` of the repo; ZIP root = repo root.
+  Commit messages never contain `[skip ci]`, `[ci skip]`, `[cf-pages-skip]` (Cloudflare Pages).
+- Decisions with 5+ points: review artifact with decision buttons and auto-saved answers (owner preference).
+  Questions: multiple-choice dialog, recommended option first.
+- Never change the owner's sentences without approval. Bump `<meta name="build">` every round.
+- **Before every delivery run the checks of §6** (static check + renders). Do not deliver unviewed changes.
+- Open question since long ago: where the canonical deployed copy lives (repo + Cloudflare Pages vs artifact).
+
+## 1. What the page is
+Single-file Three.js r128 page (cdnjs with SRI), five indirect-measurement problems for 3r/4t ESO
+(similarity / Thales). The pupil reads the statement card, explores the 3D scene and solves **on paper**
+(draws the 2D scheme, justifies AA, sets up the proportion). Tabs, slugs (`#slug-a|b|c`), builders:
+
+| tab | title | slug | builder | data | answer formula | a / b / c |
+|---|---|---|---|---|---|---|
+| 1 | L’arbre | arbre | `buildTree` | `V1_` | H = sh·po/ps | 8,82 / 8,90 / 10,30 m |
+| 2 | El riu | riu | `buildRiver` | `V2_` | AP = CD·AB/BC | 18,00 / 18,67 / 15,75 m |
+| 3 | El bassal | mirall | `buildPuddle` | `V3_` | H = ey·d/e | 19,82 / 23,20 / 18,49 m |
+| 4 | El fanal | fanal | `buildLamp` | `V5_` | H = h(x+s)/s | 5,95 / 7,39 / 4,58 m |
+| 5 | La xemeneia | xemeneia | `buildChimney` | `V4_` | H = (h−e)(1+d/(b−f))+e | 15,83 / 13,63 / 17,05 m |
+
+**Index trap:** `sceneIdx`, `CARDS[]`, `SLUGS[]` and the tab buttons' `data-s` use the CODE order
+(0 tree, 1 river, 2 puddle, 3 chimney, 4 lamp); the visible tab order is tree, river, puddle, **lamp (4), chimney (5)**.
+Surplus data (each matches a typical error), shown ONLY with `?distractors=1` since r109 (`DISTRACTORS`, `DX()`): tree–pole distance, 3 m poles (river), total height
+(puddle, chimney). Every number derives from `V1_…V5_` (constants: 3 m river poles; eye/total height 1,68/1,8).
+
+## 2. Non-negotiable rules (owner)
+- **The pupils make the 2D scheme.** The 3D stage and the Tour never show it: no plan/top view, no flat
+  elevation (az 0/π/2 with el≈0), no drawn triangles, ground lines, right-angle marks or rays. Since r101 the only
+  drawn line is the red dashed sight line the statement mentions (river P–B–D; chimney 2nd observation).
+- No solutions, hints, steps or measures in the canvas. Labels only A–D, P (river).
+- Pink target mark (only exception): dashed pink segment + "?" on the unknown, drawn twice in a 7 s window that
+  starts 2 s after the scene opens (`PINK_WAIT`, `PINK_TOTAL`, `pink()`, `pinkStep()`). Never on data or steps.
+- Nothing physically implausible. Shadows are always computed (§4), never hand-drawn.
+- No browser storage, no alert/confirm/prompt, no `window.claude`/`api.anthropic.com`; **never an identifier
+  named `claude`**. Scripts only from cdnjs, fonts from Google Fonts.
+- No always-on motion (battery): every motion lives in a walker timeline or an idle burst and ends on the
+  rest pose. `prefers-reduced-motion` = final poses, frozen water/clouds.
+- Declined, do not re-propose: breathing/idle sway, per-student variants, answer field, solution reveal,
+  trigonometry scene, "fes un esquema" text, drag hint, printable statement, teacher guide, QR/link table,
+  difficulty notes, rubric in solutions.md, figurants, roof/tile changes, cloud shadows, pigeons.
+  r101 review: B1 (river home view) was declined, then asked for in r108 (home view now fits A–D, P),
+  **R2 No** (scene-1 pole keeps its 18 cm diameter).
+
+## 3. Code map (one `<script>`, formatted with Prettier since r101, ~9 000 lines)
+Top to bottom: renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
+current scene) → retro shader chunks (`retroOn`, `retroLevels`, `RETRO_GLSL`; every custom `onBeforeCompile`
+must set `uRQ`/`uRQL`) → optional `SRGB` experiment (URL `?srgb=1`, default off, undecided) → helpers (`vec3`,
+`mat`, `matT`, `bas`, `add`, `dashLine`/`dashWidth`, `pink`, `label`, `tex`, `texRepeat`, noise `hs vn sm`) →
+canvas textures (`t…`) → sky (`skyGroup`, `tSk`, overcast `tSkR`, `clouds`, `skyFollow`) → props, houses,
+ground, decals (`ao`, `damp`, `earth`) → night (`nightSky`, moon `moonT`, `lampGlow`, `moth`) → animals,
+flowers, water (`waterFx`) → vegetation (`pine` + `FIR_TIERS`/`firTier`/`firHull`, `bush`, `willow`, `rock`/
+`rockGeo`) → people (`PROT`, `NIT`, `COMP`, `person`, `bodyMerge`) → shadows (`proj`, `hull`, `cast`,
+`castPerson`, `shadow`) → motion (`walker`, `walkPose`, `walkStep`, `gait`, `idle`, `idStep`, `lampTurn`) → data
+`V1_…V5_`, `SLUGS`, `readHash` → builders (`buildTree` … `buildLamp`, plus `grove`, `banks`, `campanar`,
+`village`, `rainFx`, `umbWalker`) → `CARDS[]` (all page text) → `setView`, `mergeStatic`, view modes (`manga`,
+`MANGA_FRAG`, `mgDraw`, `mgSet`) → `setScene` (text, tabs; 3D build deferred one frame, stale builds dropped by `buildToken`) →
+`build` (dispose, reset globals, `lastView = d.build()`) → Tour, input, `resize`, `fitPanel`, mirror pass,
+`occFade`, `tick` → start line.
+
+Builders return the view: `{az, el, r, t:[x,y,z] | (k)=>[x,y,z], lk?, zt?, r0?, r1?, eye?, tour:[[az,el,r,tx,ty,tz,travel,hold,exact?],…]}`.
+`r` and non-exact Tour radii are multiplied by `aspectK` (portrait → farther).
+
+**Renamed in r101 (old → new), for reading the CHANGELOG:** W→world, S→scene, R→renderer, HL→hemi, V→vec3,
+need→redraw, PK→pinkMark, PKW/PKT→PINK_WAIT/PINK_TOTAL, WK/WK2/WK3→walk1/walk2/walk3, PLS→poles,
+ID→idleState, PG→eyePerson, SL→sightLine, MR→mirror, OCC→occluders, LS→sunDir, LP→lampPos, SK→skyGroup,
+SX→skyFollow, CL→clouds, BG→billboardGeo, FU→animTime, RQ→retroOn, RQLv→retroLevels, RQD/RQN→RETRO_LEVELS_DAY/
+NIGHT, RQF→RETRO_GLSL, HZ→HORIZON, TK→tourStops, TR→tourRun, TRET→tourReturn, Z→zoomEye, ak→aspectK,
+sc→sceneIdx, vi→variant, SN→SLUGS, SC→CARDS, bt→buildToken, MG→manga, MGF→MANGA_FRAG, RM→reducedMotion,
+L→labels, lab→labelsEl, cv→canvas, sd→seed, mkr→makeRng, tcl→texRepeat, fm→fmtNum, fmt→fmtCard, AO→aoList,
+DM→dampList, SHP→sheepAnim, MO→mothState, FL/FM/FP→flowerList/flowerMeshes/fountainSpray, TCM→texCache,
+SHO→shadowOpacity, RW→wetMats, TS0→T_START, b0…b4→buildTree, buildRiver, buildPuddle, buildChimney, buildLamp.
+Removed in r101 (kept in `archive/disabled-code-r100.md`): Esquema board (r25–r27), scene 6 thumb (r24), narrator
+bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt`, flags `PUDDLE`, `RAIN`,
+`SOFTTEX`, `RETRO`, `F2` (all were 1; their 0-branches are gone).
+
+## 4. Systems that bite (invariants)
+- **Seeds.** Layouts use the seeded `rnd()`/`seed` (save/restore `seed` around any new use); people use
+  clock-seeded `makeRng` generators. Never add `rnd()` calls inside existing seeded blocks (layouts move).
+- **Shadows**: `cast(points,x,z)` = convex hull of the projection from `sunDir` (parallel) or `lampPos`
+  (central, lamp scene). All through `shadow()` (stencil: overlaps never double-darken). No shadows in the
+  overcast puddle scene. Firs: `firHull(s,n)`.
+- **mergeStatic()** merges static meshes per render state after `build()`. Anything toggled/animated after the
+  build must be `hold(...)`-ed there (walkers, poles, pink, sight lines `dashLines`, mirror, occluders, sheep, moth).
+- **Layering (y)**: decals .006–.017, shadows .02, puddle .04; camera near .3; never `polygonOffset`.
+- **Puddle** = exact planar reflection about y=.04 (`mirrorPass`, render target 1024×640, only the puddle
+  footprint). r101 shader mixes the reflection with dark wet paving (Fresnel-like) — geometry unchanged, the
+  tower top is still seen exactly at the centre from the eye.
+- **Fir apex** of the measured tree is exactly (0, 9q, 0) = H (`FIR_TIERS` top tier). Keep it.
+- **Water** (`waterFx(mat, kind, acrossUV)`): r105 = the old PIXEL shimmer (12.5 cm cells flipping lighter/darker,
+  drifting downstream in 1 m bands) on the r101 natural colours (grey-green, darker mid-river). The owner rejected
+  the r101 foam streaks: do not bring back streaks or "perfect" lines. kind 0 river (moving), 1 chimney (static).
+- **Sight lines** (`dashLine`): unit cylinders, radius set each frame by `dashWidth()` ≈ 2.5 CSS px, ≥ 2 cm.
+  Chimney line hidden within 4 m of E2 and of E1 (`sightLine.p`, `.p2`).
+- **Camera**: orbit target fixed; `cur` eases to `goal`; `lk` = extra pitch (look up). Camera ≥ 1.2 m above
+  the (tilted) ground. River world is tilted `TH=.07` about z (+x uphill, flow to −x). `resize()` no longer
+  rebuilds: on an aspect change it recomputes the view from `lastView` (at home → new home; else keeps angle).
+- **Scene 3 strollers** (`umbWalker`): walking line ≥ 5.2 m beyond the puddle centre along the camera axis
+  (measured min distance 5,1 m). Two walkers share one leg list (side by side). r105 (owner): 80 % stop ONCE to chat
+  3.5-6 s (almost face to face, head towards the partner with nods and glances away, chest turned, relaxed leg and
+  elbow; partner's stop ±.35 s), 20 % never stop. Umbrella of walker 0: 40 % folds it 3 s after entering the frame
+  (canopy gathers, arm lowers, carried tip-down), 40 % no umbrella, 20 % keeps it open. Own generator `ur`, so the
+  path sequence `q` is unchanged. Arm gestures stay forbidden (owner r81).
+- **People**: edit only through `PROT/NIT/COMP` and `person()` options; walkers use one skinned body
+  (`bodyMerge`); torso through `setSpine/spineRest`; new gestures add to `eb/ag` after `walkPose`.
+- **Ducks** (chimney scene, r108): `duck()` plans of ~80-115 s (walk/peck on the near bank, hop down/up the 0.6 m mud
+  wall, swim), then rest; own generators; held out of mergeStatic; the 15 Hz block runs in that scene while `ducks`
+  is not empty. **Fitted home view**: a builder may return `fit:[Vector3...]` (world-local); `setView` then computes
+  target and distance with `fitR()` (portrait: azimuth searched ±.7). Used by the river.
+- **Bushes** (r108): `bushGeo` solid dome + few leaf cards. **Fountain** (puddle scene): lamps/flowers ≥ 3.6 m away.
+- **Moon** (lamp, evening): waxing crescent, lit side right, direction (−1,.175,.2): higher would leave the frame of
+  Tour stop 4 (top of view ≈ 12°).
+- **View modes** (r102, owner; Mix r106): selector `#vm` (Clàssic · B/N · Híbrid · Mix = Clàssic + MIXK[scene] of Híbrid). Since r107 pupils see ONLY Mix (MIXK .45/.15/.40/.10/0, code order) and the selector is hidden: `SHOW_MODES`, `DEFAULT_MODE`) top right, every scene; the mode stays
+  when the tab changes (memory only). `manga.mode` 0/1/2; modes 1-2 render the scene into `manga.rt` (colour +
+  depth texture, retro dither off) and draw `MANGA_FRAG`: contours from the second difference of 1/z (0 on
+  planes), colour-difference detail lines (suppressed on near-horizontal surfaces, normal rebuilt from depth),
+  depth contours only where the depth really jumps (r103: low depth precision on some phones drew the ground as parallel lines), float depth texture in WebGL2, **depth sampler declared highp** (r104: three r128 leaves samplers lowp; on phones the ground turned into steps and lines; SwiftShader cannot show this); B/N = screentone sheets (white / 3 tones / black by luminance, floors lighter, sky gradient tone, night sky
+  dark with white stars/moon; lamp scene exposed x2.2, uniform `nt`), Híbrid = colours pulled to 4 soft bands +
+  dot tone in shadows + black ink. The pink target mark keeps its colour in both. Classic is untouched (r102
+  captures identical to r101 except the selector itself). The Tour pie moves under the Tour button when the
+  selector leaves no room (phones).
+- **Retro look**: 4×4 Bayer dither + 48 levels (56 at night) in `dithering_fragment`; Nearest magnification
+  except 128 px textures (`tex(...,{lin:1})`).
+
+## 5. Status r101 and open items
+Done in r101 (owner review): code cleanup and renames (pixel-identical, 81/81 pictures), scheme lines removed,
+thin sight lines, small pennants, E1 line hidden, first-person cards (puddle, lamp) + chalk sentence, "plaça",
+"mesurar-la", waxing moon, resize without rebuild, scene-1 home view showing both shadows, torrent/calm water,
+puddle + overcast sky, lower factory hall, layered fir, irregular river stones, darker night façades,
+strollers away from the puddle, new `tools/check.mjs` and `tools/shots.mjs`.
+
+Open:
+1. **View modes (r102)**: the owner is judging the new B/N (manga) and Híbrid looks; tune only after his
+   feedback (thresholds and tone bands are in `MANGA_FRAG`).
+2. `solutions.md` (in the repo, not in the ZIP): answers unchanged; cards 3 and 4 now speak in first person.
+3. Old tools in the repo `tools/check-semafor.mjs` (board, archived) and `tools/render-stats.mjs` use pre-r101
+   names: delete or update. `tools/check.mjs` was rewritten (static only; renders → `shots.mjs`).
+4. Not seen on a real GPU / touch device: water look in motion, dash widths on phones, Tour on phones.
+5. Pending from earlier rounds: touch scroll-strip design; Tour stop on the chalk mark (lamp).
+
+## 6. Verification (run before every delivery)
+```
+npm i three@0.128.0 playwright-core pngjs
+node tools/check.mjs                                   # static: parse, 15 answers, rules
+CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 variants x (home + Tour), errors
+node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)
+```
+Look at the pictures (home + every Tour stop) before delivering. `tools/shots/` is not committed.
