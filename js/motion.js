@@ -821,6 +821,11 @@ function idStep() {
      figures move is redrawn at <= 30 fps (walkers, camera and other animations keep their own rate) */
   if (now - (idleState.ft || 0) < 32) return;
   idleState.ft = now;
+  /* r136: an optional scene grid (idleState.gm ms, scene 6: 83.3 = 12 fps): a running generic burst is advanced only
+     on a frame where a new grid tick starts, so all idle figures redraw on the same, fewer frames */
+  const gk = idleState.gm ? Math.floor(now / idleState.gm) : 0,
+    gSame = idleState.gm && gk === idleState.gkp;
+  idleState.gkp = gk;
   for (const a of idleState.a) {
     if (a.busy || (a.w && [walk1, walk2, walk3].some(q => q && q.g === a.g && !q.done))) continue;
     const ov = a.ov && a.ov(now); /* r130: ov() === 2 = handled, nothing moved (no redraw) */
@@ -828,6 +833,7 @@ function idStep() {
       if (ov !== 2) redraw = Math.max(redraw, 1);
       continue;
     }
+    if (a.b && gSame) continue;
     if (a.nx === null) a.nx = now + (rm ? 1500 : 2500 + r() * 8000);
     if (!a.b) {
       if (now < a.nx || (rm && (a.done || a.q8))) continue;

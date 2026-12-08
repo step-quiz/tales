@@ -193,3 +193,13 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   (centre 13.4, -10), clear of the zoom buttons and of the goal posts on screen; the narrator's start (15, -12) ->
   (16, -15), off screen, so her first walk does not cross the trio. Now all six teen groups are in the home view.
   Checked: static OK; shots of pati a/b/c (home + Tour), 0 page errors; the goal and basket Tour stops unchanged.
+- r136 (`meta build` = "r136 · 2026-12-08"; owner, scene 6): the bench (8, -5) -> against the wall at (0.3, -12.8),
+  facing the court, between the basket pole and the first mural; bench and its two teens cast on ground and wall
+  (`castW`, the teens via `castVia`). The joking pair (with `actPush`) and the standing trio -> one group of five in a
+  loose circle (centre 13.5, -8.4; one speaker per build, the others turn their heads to it). New per-teen micro
+  cycle in `tIdle` (16 small pre-built moves of head / torso twist / weight / one arm, played forwards or backwards
+  by a random bit, 1.5-7 s random pause between cycles; never during a burst; reduced motion: none). CPU/GPU: all
+  teen redraws on one shared 12 fps grid, holds drawn once, and the new optional `idleState.gm` (motion.js idStep;
+  scene 6 sets 83.3 ms) puts the narrator's and strollers' generic bursts on the same grid; laugh shake 4.5 -> 2.5 Hz.
+  Measured with the virtual-clock script (120 s after the walks): 12.4 renders/s (r135 13.1). Checked: static OK;
+  shots of pati a/b/c (home + Tour), 0 page errors; 16 motion frames show small natural pose changes.

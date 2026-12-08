@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v71 (build r135)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v72 (build r136)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -76,21 +76,34 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   outfits `URB`, no food in their hands (r133). Placement (r134, owner: the groups must be seen from the home view): the sitting circle (centre 9.3, -14.5), the
   high-five pair (3.6..4.2, -16, in front of the mural; also seen from the basket Tour stop) and the strollers' stop
   (9.5..10.2, -7.5, right of the basket) are inside the home frame, off the narrator's runs, off the camera->basket and
-  camera->goal sight lines and out of the goal Tour stop; the joking pair is the near group. r135: the bench (8, -5,
-  facing +x, now with a computed shadow: seat, back, leg slabs) and its pair are in the left foreground, the standing
-  trio (centre 13.4, -10) in the right foreground clear of the zoom buttons and of the goal posts; the narrator starts
-  off screen at (16, -15). All six groups are in the home frame; the bench at (24, 15) stays (no shadow, never seen). Groups: a sitting circle where one talks (speaker chosen per build,
-  clock rng `idleRnd`) and the other two turn their heads to the speaker and listen; a joking pair 0.7 m apart (now and
-  then a gentle playful push, `actPush`); two on the bench at (8, -5) (`benchPose`, turned to each other); two friends
+  camera->goal sight lines and out of the goal Tour stop. r136 (owner): the bench stands AGAINST THE WALL at (0.3, -12.8),
+  facing the court (+x), between the basket pole and the first mural; its two teens sit on it turned to each other;
+  bench and teens cast onto ground AND wall (`castW(boxPts…)`; the teens through `castVia` = castW for their
+  castPerson call). The joking pair and the standing trio became ONE group of five (centre 13.5, -8.4, radius .85,
+  all facing the centre; one talks, chosen per build by `idleRnd`, the other four turn their heads to the speaker), in
+  the right foreground clear of the zoom buttons and of the goal posts; the narrator starts off screen at (16, -15).
+  All five groups are in the home frame; the bench at (24, 15) stays (no shadow, never seen). Groups: a sitting
+  circle where one talks (speaker chosen per build, clock rng `idleRnd`) and the other two turn their heads to the
+  speaker and listen; the group of five; two on the wall bench (`benchPose`); two friends
   face to face, standing at rest, now and then a 2 s high five (`actHi`) or a 4.4 s choreography
-  (`actDance`, arms out / forward / up / clap); three standing and chatting; two strollers (walk2/walk3, lane x 9.5/10.2 from z 12) who walk,
+  (`actDance`, arms out / forward / up / clap); two strollers (walk2/walk3, lane x 9.5/10.2 from z 12) who walk,
   stop 4-7 s face to face at z 3 (behind the home camera), walk on to z = -7.5 and end facing each other. Shadows via `castPerson`. Motion (r130/r133):
-  `tIdle(g, kinds, gp)` stores each built pose as its BASE and runs its own bursts in `a.ov` (base + offsets, last frame
-  = base; between bursts ov returns 2 = no redraw); `tPair` runs the shared pair acts; scheduler `TSC`: at most 2
+  `tIdle(g, kinds, gp, sit)` stores each built pose as its BASE and runs its own bursts in `a.ov` (base + offsets, last frame
+  = base; between bursts ov returns 2 = no redraw); `tPair` runs the shared pair acts (`actPush` removed in r136 with
+  its pair); scheduler `TSC`: at most 2
   bursts at a time and 3-9 s between burst starts (`TSG`), the narrator's and strollers' generic bursts included
-  (`idleState.gate`, motion.js). idStep updates idle poses at <= 30 fps (all scenes). Measured (virtual clock, scene 6,
-  120 s after the walks): 13.8 renders/s on average, was ~58 (r131). Only held joints move (head, arms, legs), never
-  the body. Reduced motion: no bursts.
+  (`idleState.gate`, motion.js). r136 micro cycle (owner: many small pseudo-random moves, a cycle of 16 that restarts
+  after a short random pause, forwards or backwards by a random bit): per teen, 17 key poses MK[0..16] built once
+  from `idleState.r` (MK[0] = MK[16] = base; each changes ONE feature of the previous: head yaw/pitch/roll, torso
+  twist `U.tr` <= .06 rad, weight shift (standing only), one arm); move k eases MT[k] (380-800 ms, last 900-1320) and
+  holds MH[k] (150-900 ms); pause between cycles 1.5-7 s; it never overlaps a burst or a pair act (a burst waits for
+  the cycle's end) and is not counted in TSC. Redraw budget: every teen redraw (micro moves, bursts, pair acts) is
+  taken only when a new tick of a shared 12 fps grid starts (`Math.floor(now/83.3)`), holds are drawn once, and
+  `idleState.gm = 83.3` (set by teens(); motion.js idStep) puts the generic bursts of the narrator and strollers on
+  the same grid, so all figures redraw on the same frames. idStep updates idle poses at <= 30 fps (all scenes).
+  Measured (virtual clock, scene 6, 120 s after the walks): 12.4 renders/s on average (r135 13.1, r131 ~58). Only
+  held joints move (head, torso twist, arms, legs), never the body position or yaw. Reduced motion: no bursts, no
+  micro cycle.
   r128 (owner): goal bars 16 cm (real 8 cm, so the post shadow reads), red/white bands, post axes still 10.38 /
   13.62, top 2 m. r129 (owner): everything measured in hand spans of 20 cm; the card gives the three lengths in
   pams only (`PAMS`, half spans allowed): a 16/18/4, b 18/18/3, c 20/18/6,5 pams (c ring 3,10 m). Narrator (r132 order, owner review of a video): 1) act "pams" up the
