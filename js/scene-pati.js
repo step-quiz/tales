@@ -32,30 +32,145 @@ const tWl = tex(
   },
   137
 );
-/* Institut facade: one 4 m x 3.5 m bay per tile (window with a light frame and a blind) */
+/* r127e (owner: urban surroundings): Institut facade, red brick, one 4 m x 3.5 m bay per tile (wide window with a
+   white frame and a white roller blind, concrete sill) */
 const tIns = tex(
   64,
   56,
   (x, r) => {
-    x.fillStyle = "#e3d6bd";
+    x.fillStyle = "#9c4f37";
     x.fillRect(0, 0, 64, 56);
-    for (let i = 0; i < 300; i++) {
-      x.fillStyle = r() < 0.5 ? "rgba(110,90,60,.07)" : "rgba(255,255,255,.08)";
-      x.fillRect((r() * 64) | 0, (r() * 56) | 0, 2, 1);
-    }
-    x.fillStyle = "#f4efe4";
-    x.fillRect(10, 12, 44, 30);
-    x.fillStyle = "#4b6272";
-    x.fillRect(12, 14, 40, 26);
-    x.fillStyle = "#c9b07a";
-    x.fillRect(12, 14, 40, 6 + ((r() * 10) | 0));
-    x.fillStyle = "#f4efe4";
-    x.fillRect(31, 14, 2, 26);
-    x.fillStyle = "#cdbf9f";
-    x.fillRect(8, 42, 48, 2);
+    for (let y = 0; y < 56; y += 3)
+      for (let c = 0; c < 9; c++) {
+        const l = r();
+        dot(x, c * 8 - ((y / 3) % 2) * 4, y, "rgb(" + ((150 + l * 30) | 0) + "," + ((72 + l * 18) | 0) + "," + ((50 + l * 12) | 0) + ")", 7, 2);
+      }
+    x.fillStyle = "#f1eee6";
+    x.fillRect(6, 12, 52, 28);
+    x.fillStyle = "#3f5563";
+    x.fillRect(8, 14, 48, 24);
+    x.fillStyle = "#e9e6dc";
+    x.fillRect(8, 14, 48, 8 + ((r() * 12) | 0));
+    x.fillStyle = "#f1eee6";
+    x.fillRect(31, 14, 2, 24);
+    x.fillStyle = "#c9c3b5";
+    x.fillRect(4, 40, 56, 2);
   },
   139
 );
+/* Apartment facades (one 3.5 m x 3 m bay per tile): rendered plaster, balcony door with a roller blind, iron railing */
+const aptT = (base, sd) =>
+  tex(
+    64,
+    56,
+    (x, r) => {
+      x.fillStyle = base;
+      x.fillRect(0, 0, 64, 56);
+      for (let i = 0; i < 260; i++) {
+        x.fillStyle = r() < 0.5 ? "rgba(70,55,40,.08)" : "rgba(255,255,255,.09)";
+        x.fillRect((r() * 64) | 0, (r() * 56) | 0, 2, 1);
+      }
+      x.fillStyle = "rgba(0,0,0,.10)";
+      x.fillRect(0, 54, 64, 2);
+      x.fillStyle = "#f2efe8";
+      x.fillRect(20, 10, 24, 36);
+      x.fillStyle = "#33424d";
+      x.fillRect(22, 12, 20, 34);
+      x.fillStyle = r() < 0.5 ? "#d8cfbd" : "#b9a27c";
+      x.fillRect(22, 12, 20, 6 + ((r() * 18) | 0));
+      x.fillStyle = "rgba(0,0,0,.18)";
+      x.fillRect(12, 46, 40, 3);
+      x.fillStyle = "#2c2f33";
+      x.fillRect(12, 32, 40, 2);
+      for (let k = 12; k <= 51; k += 3) x.fillRect(k, 32, 1, 14);
+      if (r() < 0.4) {
+        x.fillStyle = ["#c0392b", "#3d6fa8", "#e2b33c", "#4f9a5a"][(r() * 4) | 0];
+        x.fillRect(14, 36, 6, 8);
+      }
+    },
+    sd
+  );
+const tApt = [aptT("#d9b98a", 151), aptT("#e8dcc4", 152), aptT("#d49a82", 153), aptT("#b9bcbf", 154), aptT("#e6cf8f", 155)];
+/* Gym: white cladding panels (upper part) */
+const tClad = tex(
+  64,
+  64,
+  (x, r) => {
+    x.fillStyle = "#e9e9e6";
+    x.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 200; i++) {
+      x.fillStyle = r() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.1)";
+      x.fillRect((r() * 64) | 0, (r() * 64) | 0, 2, 1);
+    }
+    x.fillStyle = "rgba(0,0,0,.12)";
+    x.fillRect(0, 31, 64, 1);
+    x.fillRect(0, 63, 64, 1);
+    x.fillRect(31, 0, 1, 64);
+    x.fillRect(63, 0, 1, 64);
+  },
+  157
+);
+const tAsph = tex(
+  64,
+  64,
+  (x, r) => {
+    x.fillStyle = "#6b6c6d";
+    x.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 1400; i++) {
+      x.fillStyle = r() < 0.5 ? "rgba(20,20,22,.16)" : "rgba(220,220,215,.10)";
+      x.fillRect((r() * 64) | 0, (r() * 64) | 0, 1, 1);
+    }
+  },
+  159
+);
+/* chain-link fence: transparent tile 1 m x 1 m, diamond mesh */
+const tMesh = (() => {
+  const t = tex(
+    32,
+    32,
+    x => {
+      x.strokeStyle = "rgba(70,78,80,.9)";
+      x.lineWidth = 1;
+      for (let k = -32; k < 64; k += 8) {
+        x.beginPath();
+        x.moveTo(k, 0);
+        x.lineTo(k + 32, 32);
+        x.moveTo(k + 32, 0);
+        x.lineTo(k, 32);
+        x.stroke();
+      }
+    },
+    161
+  );
+  t.magFilter = T.LinearFilter;
+  return t;
+})();
+/* murals on the playground wall (painted panels, as in many city schools): a coloured ground and simple shapes */
+const murT = (base, sd) =>
+  tex(
+    64,
+    64,
+    (x, r) => {
+      x.fillStyle = base;
+      x.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 7; i++) {
+        x.strokeStyle = ["#ffffff", "#1d2a3a", "#e2b33c", "#c0392b", "#3d6fa8", "#4f9a5a"][(r() * 6) | 0];
+        x.lineWidth = 2 + ((r() * 3) | 0);
+        x.beginPath();
+        const cx = 8 + r() * 48,
+          cy = 8 + r() * 48,
+          rr = 4 + r() * 12;
+        if (r() < 0.5) x.arc(cx, cy, rr, 0, 2 * Math.PI);
+        else {
+          x.moveTo(cx - rr, cy);
+          x.quadraticCurveTo(cx, cy - rr * 1.5, cx + rr, cy);
+        }
+        x.stroke();
+      }
+    },
+    sd
+  );
+const tMur = [murT("#3d6fa8", 171), murT("#e2b33c", 172), murT("#ece5d2", 173), murT("#4f9a5a", 174), murT("#c0392b", 175)];
 /* Backboard: white with a black frame and the black target square above the ring */
 const tBd = tex(
   90,
@@ -233,18 +348,40 @@ function basket(x, H, s, arm, z0) {
 }
 /* Futsal goal on the short side z = zl, opening towards the court (sz = +1: +z); posts at x = 12 -+ 1.54 (3 m inside),
    2 m to the top of the crossbar, square 8 cm; back frame and struts (red) 0.9 m behind */
+/* r127e (owner): goal bars 16 cm thick (real ones are 8 cm) so the post shadow reads well; red/white bands (urban
+   school goals). Post axes stay at x = 10.38 / 13.62 (the cote and the Tour use 10.38); top of the posts and
+   crossbar = 2 m. Shadow = one hull per bar (the bands are paint, same box). */
 function futGoal(zl, sz) {
   const gw = mat(0xf2f2ee),
-    gr = mat(0xb0362c),
-    zb = zl - sz * 0.9;
-  pBox(10.38, 10.46, 0, 2, zl - 0.04, zl + 0.04, gw);
-  pBox(13.54, 13.62, 0, 2, zl - 0.04, zl + 0.04, gw);
-  pBox(10.38, 13.62, 1.92, 2, zl - 0.04, zl + 0.04, gw);
-  [10.42, 13.58].forEach(x => {
-    pBar(vec3(x, 0.02, zl), vec3(x, 0.02, zb), 0.02, gr);
-    pBar(vec3(x, 1.6, zl), vec3(x, 0.02, zb), 0.02, gr);
+    gr = mat(0xc0392b),
+    zb = zl - sz * 0.9,
+    band = (x0, x1, y0, y1, along) => {
+      const L = along ? x1 - x0 : y1 - y0,
+        n = Math.round(L / 0.25);
+      for (let i = 0; i < n; i++) {
+        const a = i / n,
+          b = (i + 1) / n,
+          m = i % 2 ? gr : gw,
+          g = along
+            ? new T.BoxGeometry((x1 - x0) / n, y1 - y0, 0.16)
+            : new T.BoxGeometry(x1 - x0, (y1 - y0) / n, 0.16);
+        add(
+          new T.Mesh(g, m),
+          along ? x0 + (x1 - x0) * (a + b) / 2 : (x0 + x1) / 2,
+          along ? (y0 + y1) / 2 : y0 + (y1 - y0) * (a + b) / 2,
+          zl
+        );
+      }
+      cast(boxPts(x0, x1, y0, y1, zl - 0.08, zl + 0.08), 0, 0);
+    };
+  band(10.3, 10.46, 0, 2, 0);
+  band(13.54, 13.7, 0, 2, 0);
+  band(10.46, 13.54, 1.84, 2, 1);
+  [10.38, 13.62].forEach(x => {
+    pBar(vec3(x, 0.02, zl), vec3(x, 0.02, zb), 0.025, gr);
+    pBar(vec3(x, 1.6, zl), vec3(x, 0.02, zb), 0.025, gr);
   });
-  pBar(vec3(10.42, 0.02, zb), vec3(13.58, 0.02, zb), 0.02, gr);
+  pBar(vec3(10.38, 0.02, zb), vec3(13.62, 0.02, zb), 0.025, gr);
 }
 /* r127c (owner): secondary figures, teenagers in urban-style clothes (hoodies, plain tees, shorts, white trainers):
    three sit on the ground chatting (one eats a sandwich), two stand joking (one pushes the other's shoulder gently,
@@ -329,7 +466,7 @@ function teens() {
     A = teen(ax, az, Math.atan2(bx - ax, bz - az), URB[3]),
     B = teen(bx, bz, Math.atan2(ax - bx, az - bz), URB[4]);
   eatPose(A, -1, apple());
-  A.U.hd.rotation.x = 0.18;
+  A.U.hd.rotation.x = -0.18;
   A.U.tr.rotation.z = 0.06;
   B.U.ag[1].rotation.x = -1.25;
   B.U.ag[1].rotation.z = 0.15;
@@ -384,6 +521,130 @@ function teens() {
     walker(g, 1, o, Object.assign({ go: 1, x0: 19.2 + dx, z0: 15, fy: Math.PI, moves: [{ x: 19.2 + dx, z: 3.5, v: 1.05 }] }, P));
   });
 }
+/* r127e (owner: "change the landscape completely, we are in a city, all very urban-style"; reference photos of city
+   school yards): asphalt streets, apartment blocks (6-8 floors, balconies), the brick Institut behind the wall, a
+   gym (brick + white cladding) on the south side, a tall chain-link fence round the yard, floodlight poles, painted
+   panels on the wall. Sun along -x: blocks on the north/south sides cast their shadows inside their own z band;
+   on the sunny +x side only low buildings near the yard (h <= (x - 27) / 2.1) so no shadow reaches the yard. Every
+   building casts (box hull). Own generator makeRng(683): never rnd(). */
+function blk(x0, x1, z0, z1, h, tx, rc) {
+  const w = x1 - x0,
+    d = z1 - z0,
+    ry = Math.max(1, Math.round(h / 3)),
+    sx = new T.MeshLambertMaterial({ map: texRepeat(tx, Math.max(1, Math.round(d / 3.5)), ry) }),
+    sz = new T.MeshLambertMaterial({ map: texRepeat(tx, Math.max(1, Math.round(w / 3.5)), ry) }),
+    rf = mat(rc || 0x9a9893);
+  add(new T.Mesh(new T.BoxGeometry(w, h, d), [sx, sx, rf, rf, sz, sz]), (x0 + x1) / 2, h / 2, (z0 + z1) / 2);
+  add(new T.Mesh(new T.BoxGeometry(w + 0.3, 0.5, d + 0.3), mat(0xc9c4b8)), (x0 + x1) / 2, h + 0.25, (z0 + z1) / 2);
+  cast(boxPts(x0, x1, 0, h + 0.5, z0, z1), 0, 0);
+}
+function urbanSurround() {
+  const r = makeRng(683),
+    pick = () => tApt[(r() * tApt.length) | 0];
+  /* streets: one asphalt plane 6 cm BELOW the yard (at 1 cm the depth buffer could not separate them 40 m away:
+     z-fighting blobs of asphalt on the yard); pavements along the blocks */
+  const gp = new T.PlaneGeometry(900, 900);
+  gp.rotateX(-Math.PI / 2);
+  add(new T.Mesh(gp, new T.MeshLambertMaterial({ map: texRepeat(tAsph, 225, 225), color: 0xd6d6d4 })), 0, -0.06, 0);
+  patch(-30, 70, 36, 40, 0.008, tCt, 4, 0xe8e4dc);
+  patch(-30, 70, -50, -47, 0.008, tCt, 4, 0xe8e4dc);
+  patch(36, 40, -36, 36, 0.008, tCt, 4, 0xe8e4dc);
+  /* north blocks (across the street) */
+  let x = -34;
+  while (x < 66) {
+    const w = 12 + r() * 8,
+      h = 3 * (5 + ((r() * 3) | 0));
+    blk(x, Math.min(x + w, 78), 40, 52, h, pick());
+    x += w + 0.4;
+  }
+  /* south: the gym, then blocks */
+  blk(2, 34, -46, -28, 3, tIns);
+  {
+    const m = new T.MeshLambertMaterial({ map: texRepeat(tClad, 16, 3) });
+    add(new T.Mesh(new T.BoxGeometry(32, 6, 18), m), 18, 6, -37);
+    add(new T.Mesh(new T.BoxGeometry(32.3, 0.4, 18.3), mat(0xbdbdb8)), 18, 9.2, -37);
+    cast(boxPts(2, 34, 0, 9.4, -46, -28), 0, 0);
+  }
+  blk(-30, 0, -46, -34, 18, pick());
+  x = -34;
+  while (x < 66) {
+    const w = 12 + r() * 8,
+      h = 3 * (6 + ((r() * 3) | 0));
+    blk(x, x + w, -64, -50, h, pick());
+    x += w + 0.4;
+  }
+  /* west, behind the Institut: taller blocks */
+  for (let z = -60; z < 60; ) {
+    const w = 14 + r() * 10,
+      h = 3 * (7 + ((r() * 3) | 0));
+    blk(-62, -44, z, z + w, h, pick());
+    z += w + 0.5;
+  }
+  /* east (sunny side): low old houses with tiled roofs (h 6.4), then taller blocks far away */
+  for (let z = -34; z < 34; ) {
+    const w = 8 + r() * 5;
+    blk(41, 52, z, Math.min(z + w, 37), 6, pick(), 0xa65a3c);
+    z += w + 0.3;
+  }
+  for (let z = -60; z < 60; ) {
+    const w = 14 + r() * 10,
+      h = 3 * (6 + ((r() * 3) | 0));
+    blk(82, 100, z, z + w, h, pick());
+    z += w + 0.5;
+  }
+  /* second row of taller blocks behind the north and south rows (city depth; their shadows stay in their z band) */
+  x = -60;
+  while (x < 70) {
+    const w = 14 + r() * 10,
+      h = 3 * (8 + ((r() * 4) | 0));
+    blk(x, Math.min(x + w, 80), 58, 74, h, pick());
+    x += w + 0.5;
+  }
+  x = -60;
+  while (x < 70) {
+    const w = 14 + r() * 10,
+      h = 3 * (8 + ((r() * 4) | 0));
+    blk(x, Math.min(x + w, 80), -86, -70, h, pick());
+    x += w + 0.5;
+  }
+  /* chain-link fence 4 m round the yard (z = +-26, x = 26), posts every 3 m (posts cast; the mesh plane on z = +-26
+     is parallel to the sun rays, so its shadow is a line; the x = 26 mesh casts a fine diamond pattern in reality:
+     left out, it would be a dark band as a hull) */
+  {
+    const fm = new T.MeshLambertMaterial({ map: texRepeat(tMesh, 26, 4), transparent: true, alphaTest: 0.25, side: T.DoubleSide }),
+      fm2 = new T.MeshLambertMaterial({ map: texRepeat(tMesh, 52, 4), transparent: true, alphaTest: 0.25, side: T.DoubleSide }),
+      pm = mat(0x3d4a44);
+    [-26, 26].forEach(z => {
+      add(new T.Mesh(new T.PlaneGeometry(26, 4), fm), 13, 2, z);
+      for (let px = 3; px <= 26; px += 3) pBar(vec3(px, 0, z), vec3(px, 4.05, z), 0.035, pm);
+      pBar(vec3(0, 4, z), vec3(26, 4, z), 0.03, pm);
+    });
+    const pl = new T.Mesh(new T.PlaneGeometry(52, 4), fm2);
+    pl.rotation.y = Math.PI / 2;
+    add(pl, 26, 2, 0);
+    for (let pz = -26; pz <= 26; pz += 3.25) pBar(vec3(26, 0, pz), vec3(26, 4.05, pz), 0.035, pm);
+    pBar(vec3(26, 4, -26), vec3(26, 4, 26), 0.03, pm);
+  }
+  /* floodlight poles at the two far corners */
+  [-24.6, 24.6].forEach(z => {
+    pBar(vec3(25.2, 0, z), vec3(25.2, 9, z), 0.09, mat(0x8c9196));
+    pBox(24.6, 25.6, 8.6, 9.4, z - 0.6, z + 0.6, mat(0x4a4f55));
+  });
+  /* painted panels on the wall, away from the ring shadows (z = +-10) */
+  [
+    [-24.5, -14],
+    [-5.5, 5.5],
+    [14, 24.5]
+  ].forEach(([a, b], j) => {
+    const n = Math.round((b - a) / 2.3),
+      w = (b - a) / n;
+    for (let i = 0; i < n; i++) {
+      const pg = new T.Mesh(new T.PlaneGeometry(w - 0.06, 2.3), new T.MeshLambertMaterial({ map: tMur[(i + 2 * j) % 5] }));
+      pg.rotation.y = Math.PI / 2;
+      add(pg, 0.006, 1.45, a + w * (i + 0.5));
+    }
+  });
+}
 function buildCourt() {
   const d = V6_[variant],
     k = 2 / d.gs,
@@ -394,13 +655,11 @@ function buildCourt() {
   WALL = { x: 0, h: 3.2, z0: -26, z1: 26 };
   scene.background = new T.Color(HORIZON);
   scene.fog = new T.Fog(HORIZON, 70, 360);
-  grass(900, 900, 0, 0, 0, 0, 0, 1);
-  hills(0, 0, 611);
-  forest(0, 0, 150, 60, 190, 623);
   sun.position.set(d.gs * 20, 40, 0);
   sunDir = sun.position.clone();
+  urbanSurround();
   /* playground (light concrete), court ABCD 16 x 30 m with subtle lines, wall 2 m beyond CD, Institut behind it */
-  patch(0, 25, -25, 25, 0.01, tCt, 4, 0xffffff);
+  patch(0, 26, -26, 26, 0.01, tCt, 4, 0xffffff);
   courtLines((seg, arc) => {
     seg(2, -20, 22, -20);
     seg(22, -20, 22, 20);
@@ -410,10 +669,9 @@ function buildCourt() {
     arc(12, 0, 3, 0, 2 * Math.PI);
     arc(12, -20, 6, 0, Math.PI);
     arc(12, 20, 6, Math.PI, 2 * Math.PI);
-    /* the two transversal basketball courts: restricted-area arcs (1.25 m) under the four rings */
+    /* restricted-area arcs (1.25 m) under the two rings of side CD */
     [-10, 10].forEach(z => {
       arc(3.6, z, 1.25, -Math.PI / 2, Math.PI / 2);
-      arc(20.4, z, 1.25, Math.PI / 2, (3 * Math.PI) / 2);
     });
   });
   const wm = new T.MeshLambertMaterial({ map: texRepeat(tWl, 52 / 3, 1) });
@@ -424,40 +682,28 @@ function buildCourt() {
     const bw = 15,
       bh = 10.5,
       bl = 64,
-      x0 = -48,
+      x0 = -22,
       fm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bl / 4, 3) }),
       sm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bw / 4, 3) }),
-      tm = mat(0xcabba0),
+      tm = mat(0x8f8b84),
       b = new T.Mesh(new T.BoxGeometry(bw, bh, bl), [fm, sm, tm, tm, sm, sm]);
     add(b, x0 + bw / 2, bh / 2, 0);
-    add(new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.5, bl + 0.4), mat(0xb8a98d)), x0 + bw / 2, bh + 0.25, 0);
-    cast(boxPts(x0, x0 + bw, 0, bh, -bl / 2, bl / 2), 0, 0);
+    add(new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.5, bl + 0.4), mat(0xc9c4b8)), x0 + bw / 2, bh + 0.25, 0);
+    cast(boxPts(x0, x0 + bw, 0, bh + 0.5, -bl / 2, bl / 2), 0, 0);
   }
-  [-26, 26].forEach(z => fence(0, 26, z));
-  [
-    [31, -14, 1],
-    [32, 5, 0.9],
-    [29, 24, 1.1],
-    [14, 30, 0.85],
-    [8, -30, 1]
-  ].forEach(([x, z, s]) => {
-    pine(x, z, s);
-    cast(firHull(s, 12), x, z);
-  });
   bench(24, 15, -Math.PI / 2);
   bench(24, -4, -Math.PI / 2);
   /* four baskets (two transversal courts, FIBA-like: ring centre 1.6 m inside the side line, poles 1 m outside) */
-  [-10, 10].forEach(z => {
-    basket(d.d, H, 1, d.d - 0.405 - xp, z);
-    basket(24 - d.d, H, -1, d.d - 0.405 - xp, z);
-  });
+  /* r128 (owner): only the two baskets on side CD (their shadow climbs the wall); the two on side AB cast whole
+     ground shadows = noise with no teaching value: removed */
+  [-10, 10].forEach(z => basket(d.d, H, 1, d.d - 0.405 - xp, z));
   futGoal(ZG, 1);
   futGoal(-ZG, -1);
-  /* the narrator: walks to the goal of side DA, looks at its post (she measured it in hand spans), then stands
-     beside it facing the basket. TODO (owner chose an animation of the hand-span measurement). */
+  /* the narrator: walks to the goal of side DA, measures its post in hand spans (act "pams": squat, the hand climbs
+     the post 10 x 20 cm), then stands beside it facing the basket. */
   const o1 = Object.assign({}, PROT, { walk: 1 }),
-    sx = 9.75,
-    sz = ZG + 0.6,
+    sx = 10.66 /* post axis 10.38 + .28: the post is just in front of her right arm (q 1) */,
+    sz = ZG + 0.08 + 0.36 /* post face + .36 m */,
     np = person(sx, sz, o1);
   {
     const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
@@ -473,7 +719,7 @@ function buildCourt() {
       fy: fyw,
       moves: [
         { x: sx, z: sz, v: vs() },
-        { x: sx, z: sz, w: jt(2.6, 3.2), face: Math.atan2(10.42 - sx, ZG - sz), act: "look" },
+        { x: sx, z: sz, w: 1 + 0.55 * 9 + 0.5 + 0.95, face: Math.PI, act: "pams", pm: { q: 1, f: 0.36, n: 10, s: 0.2 } },
         { x: fx, z: fz, v: vs() },
         { x: fx, z: fz, w: 0.6, face: fyw }
       ]

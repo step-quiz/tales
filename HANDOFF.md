@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v63 (build r127)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v64 (build r128)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -77,8 +77,19 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   (`benchPose`, benches now face the court), a high five at (9.2..9.8, 7.6), three chatting by the z = 26 fence;
   two strollers (walk2/walk3); static poses except the
   strollers' walker timeline; shadows via `castPerson`.
-  Pending: hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts (draft,
-  sentence review), tab label wraps to a 2nd row below ~1150 px.
+  r128 (owner): goal bars 16 cm (real 8 cm, so the post shadow reads), red/white bands, post axes still 10.38 /
+  13.62, top 2 m. Narrator: walks to (10.66, ZG + .44) facing the post and measures it in hand spans (walker
+  act "pams", motion.js: squat while the hand is low, planar 2-link arm IK as "chalk", the hand climbs the post face
+  10 x 20 cm, then she stands; post just in front of her right arm so her head passes beside it), then walks to her
+  final spot facing the basket. Urban surroundings (`urbanSurround`, `blk`; owner: "we are in a city, no firs"):
+  asphalt plane at y = -0.06 (at y = 0 it z-fought with the yard 1 cm above: asphalt blobs on the yard from 40 m),
+  pavements, apartment blocks (`tApt` facades) on the north/south/west sides plus a 2nd taller row, brick Institut
+  (`tIns`) at x -22..-7 behind the wall, gym (brick + white cladding) on the south side, low houses on the sunny +x
+  side kept low enough (h 6 at x >= 41) that no shadow reaches the yard, chain-link fence 4 m (z = +-26, x = 26;
+  posts cast, the x = 26 mesh casts no hull), two floodlight poles, painted panels on the wall away from the ring
+  shadows (z +-10). All buildings cast (box hulls). The two AB baskets were removed (owner: whole ground shadows =
+  noise), so only the two CD baskets remain. `MIXK[5] = 0` (scene 6 had no entry: plain Clàssic, as seen).
+  Pending: card texts (draft, sentence review), tab label wraps to a 2nd row below ~1150 px.
 
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
 Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").

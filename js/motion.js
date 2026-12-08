@@ -393,6 +393,58 @@ function walkPose(t, dt, w) {
     } /* head: level -> final look-down pitch (o.look) as she starts, -.32 rad relative to the leaning torso while crouched, o.look again when standing (so walkEnd does not pop) */
     else if (i !== w.cki) w.ckp = i < w.cki ? 0 : 1;
   }
+  /* r127e act:"pams" (scene 6, owner): the narrator measures the goal post in hand spans. She stands facing the post
+     with it just in front of her arm q (step field pm={q, f: forward distance from her axis to the post face, n: spans,
+     s: span m}). The hand climbs the post face: touch at heights s, 2s, ..., n s (.3 s each), lift-off moves of .25 s
+     (hand .06 m off the face, SS). Crouch follows the hand: full squat (thigh 1.5, torso lean .7) while h <= .25 m,
+     standing from 1.1 m. Same planar 2-link arm IK as "chalk" (shoulder (.86-dr+.61 cos L, .61 sin L), upper arm .235,
+     forearm+hand .425); head pitched towards the hand. T = 1 + .55 (n-1) + .5 + .95. No random numbers. */
+  if (w.pmi >= 0 && i === w.pmi && s.pm && U.kn) {
+    const C = s.pm,
+      q = C.q,
+      tau = u * s.T,
+      sc = w.k,
+      t1 = 1 + 0.55 * (C.n - 1),
+      j = Math.max(0, Math.min(C.n - 1, Math.floor((tau - 1) / 0.55))),
+      tj = 1 + 0.55 * j,
+      pv = tau < 1 || tau >= t1 ? 0 : SS((tau - tj - 0.3) / 0.25),
+      h = C.s * (tau < 1 ? 1 : tau >= t1 ? C.n : j + 1 + pv),
+      crh = 1 - SS((h - 0.25) / 0.85),
+      wa = SS(tau / 0.9) * (1 - SS((tau - t1 - 0.5) / 0.85));
+    cr = (tau < 1 ? SS(tau) : 1) * crh;
+    tl = 0.7 * cr;
+    const al = 1.5 * cr,
+      th = Math.asin(Math.max(-1, Math.min(1, (0.36 * Math.sin(al) - 0.04 * cr) / 0.38))),
+      dr = 0.86 - (0.36 * Math.cos(al) + 0.38 * Math.cos(th) + 0.12);
+    for (const p of [-1, 1]) {
+      U.lg[p].rotation.x = -al;
+      U.kn[p].rotation.x = al + th;
+      U.ak[p].rotation.x = -th;
+    }
+    g.position.y = (bob - dr) * sc;
+    if (U.ap) U.ap.position.y = 0.016 + dr - bob;
+    w.sy = 1 - 0.45 * cr;
+    const ys = 0.86 - dr + 0.61 * Math.cos(tl),
+      zs = 0.61 * Math.sin(tl),
+      f = C.f + 0.06 * Math.sin(Math.PI * pv),
+      dy = h / sc - ys,
+      dz = f - zs,
+      d = Math.hypot(dy, dz),
+      a1 = 0.235,
+      b1 = 0.425,
+      dm = Math.min(a1 + b1 - 0.002, Math.max(Math.abs(a1 - b1) + 0.01, d)),
+      psi = Math.atan2(dz, -dy),
+      al2 = Math.acos(Math.max(-1, Math.min(1, (a1 * a1 + dm * dm - b1 * b1) / (2 * a1 * dm)))),
+      ga = Math.acos(Math.max(-1, Math.min(1, (a1 * a1 + b1 * b1 - dm * dm) / (2 * a1 * b1)))),
+      ikx = -(psi - al2) - tl,
+      hgx = -0.25 * cr;
+    U.ag[q].rotation.x = hgx + (ikx - hgx) * wa;
+    if (U.eb[q]) U.eb[q].rotation.x = -(Math.PI - ga) * wa;
+    if (U.ag[-q]) U.ag[-q].rotation.x = -(tl + 0.25 * cr) * (1 - 0.6 * cr);
+    if (U.eb[-q]) U.eb[-q].rotation.x = -0.4 * cr;
+    const up = Math.atan2(h - (1.62 - dr), f);
+    U.hd.rotation.x = (-w.hp + ahp) * (1 - wa) + Math.max(-0.9, Math.min(0.6, -(up + tl))) * wa;
+  }
   if (U.tr)
     setSpine(U, tl + ntl, tr + ntr, s.k === "w" && s.act && i !== w.si ? 1 : cr, {
       yg: tw,

@@ -460,6 +460,7 @@ function walker(g, k, o, P) {
         act: mv.act,
         pl: mv.pl,
         ck: mv.ck,
+        pm: mv.pm,
         chat: mv.chat
       });
       t += mv.w;
@@ -595,6 +596,7 @@ function walker(g, k, o, P) {
     pole: P.pole,
     sy: 1,
     cki: ST.findIndex(q => q.act === "chalk"),
+    pmi: ST.findIndex(q => q.act === "pams"),
     ckp: 0,
     tk: P.tick
   };

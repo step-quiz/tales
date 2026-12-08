@@ -121,3 +121,15 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   app.js `fmtCard`/`cR` index-5 leftovers from the old thumb scene fixed.
   r127d (same build, owner reference photos of teens): bench chat (`benchPose`, benches turned to face the court),
   high five, small group by the fence; 6 more urban outfits in `URB`.
+- r128 (`meta build` = "r128 · 2026-12-08"; owner, scene 6: "do the hand-span measuring animation", "thicker goal bars
+  so the shadow reads better", "change the landscape completely: we are in a city, the firs are absurd, all very
+  urban-style", 5 reference photos of city school yards). New walker act "pams" (motion.js block after "chalk",
+  walkers.js `pmi` + step field `pm`): squat (thigh 1.5, lean .7) while the hand is low, arm IK, the hand touches the
+  post face at 20, 40, ..., 200 cm (.3 s each, .25 s lift-off moves), head follows the hand; T = 7.4 s. `futGoal`:
+  16 cm bars with red/white bands, one hull per bar. `urbanSurround()` replaces grass/hills/forest/pines/wooden
+  fence: asphalt streets, pavements, apartment blocks (two rows), brick Institut closer (x0 = -22), gym, low houses
+  on the sunny side, chain-link fence, floodlights, wall murals; benches/teens unchanged. Bugs found on the way:
+  asphalt plane at y = 0 z-fought with the yard patch (y .01) from ~40 m (now y = -0.06); `MIXK` had no scene-6 entry
+  (now 0 = Clàssic). Checked: static OK; pati a/b/c home + 4 Tour stops viewed, 0 page errors; the measuring
+  animation viewed frame by frame (virtual clock). Same round (owner): the two baskets on side AB removed (their
+  shadows lie wholly on the ground: noise), with their restricted-area arcs.
