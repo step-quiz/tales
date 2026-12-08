@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v77 (build r141)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v78 (build r142)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -45,9 +45,10 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   mark on the unknown (`midesSet`, `pinkStep` paused). Off at every scene change (`build` -> `midesSet(0)`), may stay on
   during the Tour. Labels avoid each other on screen (`midesLabels`, 11 candidate spots). Never the unknown's value.
   r141 (owner video: zoomed out the values pile up on lines shorter than their labels): `cotaFit` (app.js, every
-  rendered frame while Mides is on) projects the cote ends `l.ca`/`l.cb`; a cote shorter on screen than 1.3 x its
+  rendered frame while Mides is on) projects the cote ends `l.ca`/`l.cb`; a cote shorter on screen than .9 x its
   full label width (`l.fw`, measured while the value shows) becomes compact (`l.cmp`): label text "↔" (class `mc`),
-  its lines (`l.cg`) hidden; full again above 1.5 x (hysteresis). Owner: no action on tap.
+  its lines (`l.cg`) hidden; full again above 1.05 x (hysteresis). r142 (owner, phone captures: r141 was too strict):
+  thresholds 1.3/1.5 -> .9/1.05 and smaller labels (`.lb.md`: 12.5 px, weight 500, padding 0 4px, height 19 px). Owner: no action on tap.
 - **Scene page chrome (r123):** `.top` = "Índex" link (index.html; r130: hidden by CSS, shown by app.js only with `?index=1`) + h1 (30 % smaller); author footer `.peu` (operacions pill) fixed from 768 px wide (fitPanel reserves 56 px), in the flow on phones.
 - **URL flags (r120; start page r121):** `index.html` is the start page (operacions-style, Apple switches, all OFF by
   default, remembered in localStorage `tales-flags` = the only storage of the project); `escenes.html` reads `URLQ` (cards.js): `tour=1`

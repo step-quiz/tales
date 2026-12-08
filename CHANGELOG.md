@@ -231,3 +231,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   stores ends, text and its line groups on the label; CSS `.lb.md.mc`. Owner choices: pill with arrow (not a dot, not
   nothing), no action on tap. Checked: static OK; Mides zoom in/mid/out in scenes 2, 3, 6 (phone 410x800 and
   1100x700); 18 variants, 0 page errors (window.claude defined in the Mides test).
+- r142 (`meta build` = "r142 · 2026-12-08"; owner phone captures: r141 hid the values too often): Mides labels smaller
+  (`.lb.md` 15 px bold, padding 7 px -> 12.5 px weight 500, padding 0 4px, height 19 px, border 1.5 px) and the
+  compact rule relaxed: compact below .9 x the label width (was 1.3), full above 1.05 x (was 1.5). On a 400 px phone
+  the home views now show most values (only the really tiny cotes stay compact: scene 1 stake and its shadow,
+  scene 3 puddle, scene 5 4,3 m and eye height, scene 6 10/18/4 pams) and a few zoom steps show them. Checked: static
+  OK; Mides home + zoom in scenes 1-6 at 400x780; 18 variants, 0 page errors.
