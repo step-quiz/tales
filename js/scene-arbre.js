@@ -24,7 +24,7 @@ function grove(q, sh) {
   put(5, -38, -15, -12, 8, 0.6, 1);
   put(10, -28, 32, -46, -13, 0.55, 1);
   flock(
-    3,
+    2,
     -4,
     25,
     -34,
@@ -34,8 +34,16 @@ function grove(q, sh) {
     0,
     1
   );
-  /* r114 (owner): the 4th sheep grazes near the narrator (her end pose is (px + 2.8, pz + 1.3), px = .56 sh, pz = -2.2): ~1.5 m behind her right shoulder (camera right), inside the home frame, off her route (~2.6 m from her start, >= 2 m from the pole shadow), off the pole and its shadow, not between her and the camera. Fixed spot, no rnd(). */
-  sheepA(0.56 * sh + 4.1, -2.2 + 0.5, 3.6);
+  /* r118 (owner): two sheep graze side by side ~5 m behind the narrator's end pose (camera side +z in the home view, so they are seen beyond her; from +x they are to her side), off the pole, the shadows and her route; tufts at their muzzles (head = local +x, world (cos ry, -sin ry)). The 3rd flock sheep moved here (flock 3 -> 2: its own makeRng, the other two keep their spots). Fixed spots; the tufts' rnd() calls are fenced by saving/restoring seed, so seeded layouts do not move. */
+  {
+    const sx = 0.56 * sh, sz = -2.2, sv = seed;
+    [[sx - 0.2, sz - 6.6, 2.5], [sx + 1.1, sz - 7.1, 0.5]].forEach(([x, z, ry]) => {
+      sheepA(x, z, ry);
+      const hx = Math.cos(ry), hz = -Math.sin(ry);
+      [[0.85, 0], [1.05, 0.45], [0.7, -0.5]].forEach(([f, l]) => tuft(x + hx * f - hz * l, z + hz * f + hx * l, 1.1, [0x8a9a4a, 0x6f8f45, 0xb0aa62]));
+    });
+    seed = sv;
+  }
   T0.forEach(t => {
     const x = t[0],
       z = t[1],
@@ -63,10 +71,11 @@ function grove(q, sh) {
     rr = makeRng(311);
   seed = 311;
   for (let k = 0, t = 0; k < 5 && t < 80; t++) {
-    const x = -34 + rr() * 62,
+    let x = -34 + rr() * 62,
       z = -40 + rr() * 50,
       rad = 0.5 + rr() * 0.9;
     if (!fr(x, z, 3.5)) continue;
+    if (x > 8 && x < 20 && z > -8 && z < 4) x += 12; /* r118 (owner): the rock behind the narrator sat in the foreground when orbiting to +x: pushed 12 m farther (same rr() calls) */
     rock(x, z, rad, [0x8a857b, 0x7a756c, 0x9a9488][k % 3]);
     k++;
   }
