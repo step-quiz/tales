@@ -212,3 +212,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   back .45 m) and `ck.ts` = 2.6 s; motion.js: the slide follows the stroke window SS((tau-1.4)/ts), the act's
   other timings shift by ts-1.2 (default ts 1.2 = old behaviour, lamp scene unchanged). Measured min clearance
   between any narrator vertex and the pole surface: r137 -.067 m (interpenetration), r138 .157-.159 m (a/b/c).
+- r139 (`meta build` = "r139 · 2026-12-08"; owner: some head shadows look like the neck of a wine bottle):
+  `castPerson` head hull. Short hair (`dome`) used ring .12 at 1.57 + ring .05 at 1.82 = a cone (bottle-neck
+  shadow); the other styles a flat-topped cylinder. Now every style but puff uses a rounded hull matching the head
+  mesh (sphere r .12 at 1.68, y x1.1, hair cap to 1.83): rings r .07/.11/.125/.10/.045 at y 1.56/1.61/1.69/1.78/1.83.
+  Affects every static figure and every walker shadow drawn through castPerson. Checked: static OK; 18 variants,
+  0 page errors; scene 6 shadows compared before/after.

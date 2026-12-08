@@ -45,7 +45,9 @@ function castPerson(x, z, k, o) {
     K(
       o.style === "puff"
         ? [...ring(0.15, 1.6, 0, 0, 8), ...ring(0.15, 1.88, 0, 0, 8)]
-        : [...ring(0.12, 1.57, 0, 0, 8), ...(o.dome ? ring(0.05, 1.82, 0, 0, 8) : ring(0.12, 1.82, 0, 0, 8))]
+        : /* r139 (owner: the head shadow looked like a bottle neck: the dome hull was a cone .24 -> .10 m): a rounded
+             head like the mesh (sphere r .12 at 1.68, y x1.1, hair cap to 1.83) */
+          [...ring(0.07, 1.56, 0, 0, 8), ...ring(0.11, 1.61, 0, 0, 8), ...ring(0.125, 1.69, 0, 0, 8), ...ring(0.1, 1.78, 0, 0, 8), ...ring(0.045, 1.83, 0, 0, 8)]
     ),
     x,
     z

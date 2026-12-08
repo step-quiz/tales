@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v74 (build r138)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v75 (build r139)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -87,7 +87,7 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   speaker and listen; the group of five; two on the wall bench (`benchPose`); two friends
   face to face, standing at rest, now and then a 2 s high five (`actHi`) or a 4.4 s choreography
   (`actDance`, arms out / forward / up / clap); two strollers (walk2/walk3, lane x 9.5/10.2 from z 12) who walk,
-  stop 4-7 s face to face at z 3 (behind the home camera), walk on to z = -7.5 and end facing each other. Shadows via `castPerson`. Motion (r130/r133):
+  stop 4-7 s face to face at z 3 (behind the home camera), walk on to z = -7.5 and end facing each other. Shadows via `castPerson` (r139: rounded head hull for every style but puff, rings r .07/.11/.125/.10/.045 at y 1.56/1.61/1.69/1.78/1.83; the old dome hull was a cone and cast a bottle-neck shadow). Motion (r130/r133):
   `tIdle(g, kinds, gp, sit)` stores each built pose as its BASE and runs its own bursts in `a.ov` (base + offsets, last frame
   = base; between bursts ov returns 2 = no redraw); `tPair` runs the shared pair acts (`actPush` removed in r136 with
   its pair); scheduler `TSC`: at most 2
