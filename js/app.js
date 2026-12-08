@@ -110,12 +110,10 @@ function build(i, d) {
   redraw = 2;
   sceneFade();
 }
-/* r125 (owner): every scene fades in over 1.5 s, non-linear: opacity = 1 - (1 - u)^K, u = t / 1.5 s, K = ln 0.1 / ln(1/3)
-   ~ 2.096, so it is 0.9 at t = 1 s and 1 at 1.5 s (concave, sqrt-like, finite slope at 0). Canvas + labels only (the Tour
-   and Mides buttons stay). Starts on the 2nd frame after build (the first render, with shader compiles, lands before).
-   Reduced motion: no fade. A newer build cancels a running fade (fadeTok). */
+/* r125-r126 (owner): every scene fades in over 2 s with opacity = sqrt(t / 2) (t in s, 0..2): 50 % at 0.5 s, 71 % at 1 s.
+   Canvas + labels only (the Tour and Mides buttons stay). Starts on the 2nd frame after build (the first render, with
+   shader compiles, lands before). Reduced motion: no fade. A newer build cancels a running fade (fadeTok). */
 let fadeTok = 0;
-const FADE_K = Math.log(0.1) / Math.log(1 / 3);
 function sceneFade() {
   const E = [canvas, labelsEl],
     my = ++fadeTok;
@@ -128,8 +126,8 @@ function sceneFade() {
   const step = ts => {
     if (my !== fadeTok) return;
     if (t0 === null) t0 = ts;
-    const u = Math.min(1, (ts - t0) / 1500),
-      o = 1 - Math.pow(1 - u, FADE_K);
+    const u = Math.min(1, (ts - t0) / 2000),
+      o = Math.sqrt(u);
     E.forEach(e => (e.style.opacity = u < 1 ? o.toFixed(3) : ""));
     if (u < 1) requestAnimationFrame(step);
   };
