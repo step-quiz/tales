@@ -203,12 +203,13 @@ function midesSet(v) {
   redraw = Math.max(redraw, 2);
 }
 mbn.addEventListener("click", () => midesSet(!midesOn));
-if (!SHOW_MIDES) mbn.style.display = "none";
+if (SHOW_MIDES) mbn.style.display = "block"; /* r124: hidden by CSS until here (no flash before the scripts load) */
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),
   tpf = tpn.querySelector(".fg"),
   TPC = 2 * Math.PI * 8;
-if (!SHOW_TOUR) tbn.style.display = tpn.style.display = "none";
+if (SHOW_TOUR) tbn.style.display = "block";
+else tpn.style.display = "none";
 function tpSet(u) {
   tpf.setAttribute("stroke-dasharray", (Math.min(1, Math.max(0, u)) * TPC).toFixed(2) + " " + TPC.toFixed(2));
 }
