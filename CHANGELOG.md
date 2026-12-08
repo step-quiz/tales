@@ -180,3 +180,10 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   every scene. Measured with a virtual clock (scene 6, 120 s after the walks): 13.8 renders/s on average (r131: ~58).
   Checked: static OK; burst timeline (15 figures); forced high five / choreography / push viewed frame by frame; circle
   and strollers viewed; shots of all variants, 0 page errors.
+- r134 (`meta build` = "r134 · 2026-12-08"; owner: in the home view of scene 6 almost no secondary teen is seen): three
+  groups moved into the home frame (`teens()` in js/scene-pati.js): sitting circle 16.5, 7 -> 9.3, -14.5; high-five /
+  choreography pair 9.2, 7.6 -> 3.6, -16 (in front of the mural, also in the basket Tour stop); strollers lane x 19.2 ->
+  9.5, start z 15 -> 12, chat stop z 3.5 -> 3, end z -7.5 (right of the basket on screen). Spots chosen by projecting
+  them with the home camera (az .72, el .17, r 18.5, t 6.5/1.3/-13): clear of the narrator's runs (>= 1.4 m, all three
+  variants), of the camera->basket and camera->goal sight lines and of the goal Tour stop; shadows stay on the ground
+  (x > 0). No seeded block touched. Checked: static OK; shots of pati a/b/c (home + Tour), 0 page errors.

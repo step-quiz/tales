@@ -617,8 +617,8 @@ function teens() {
   TSC = { n: 0, nx: 0 };
   /* 1 three sitting in a circle: one of them talks (chosen per build, clock rng), the other two turn their heads to
      the speaker and listen (nods, laughs); the speaker talks with the hands and looks at both */
-  const cx = 16.5,
-    cz = 7,
+  const cx = 9.3 /* r134 (owner): inside the home view, between the narrator's two runs */,
+    cz = -14.5,
     sp = (idleRnd() * 3) | 0,
     ang = i => (i * 2 * Math.PI) / 3 + 0.4,
     P = [0, 1, 2].map(i => [cx + 0.75 * Math.sin(ang(i)), cz + 0.75 * Math.cos(ang(i))]);
@@ -663,8 +663,8 @@ function teens() {
   });
   /* 4 two friends face to face (owner: the high five only a moment; they may practise a choreography): standing at
      rest, now and then a high five or a short choreography */
-  const hx = 9.2,
-    hz = 7.6,
+  const hx = 3.6 /* r134 (owner): in front of the mural, seen from home and from the basket stop */,
+    hz = -16,
     C = teen(hx, hz, Math.PI / 2, URB[9]),
     D = teen(hx + 0.6, hz, -Math.PI / 2, URB[10]);
   castPerson(hx, hz, 1, URB[9]);
@@ -692,8 +692,8 @@ function teens() {
     [URB[6], 0.7, { three: 1 }, -Math.PI / 2]
   ].forEach(([o0, dx, P, fc]) => {
     const o = Object.assign({}, o0, { walk: 1 }),
-      X = 19.2 + dx,
-      g = person(X, 15, o);
+      X = 9.5 + dx /* r134 (owner): they walk into the home view and stop in it, right of the basket */,
+      g = person(X, 12, o);
     walker(
       g,
       1,
@@ -702,11 +702,11 @@ function teens() {
         {
           go: 1,
           x0: X,
-          z0: 15,
+          z0: 12,
           fy: fc,
           moves: [
-            { x: X, z: 3.5, v: 1.05 },
-            { x: X, z: 3.5, w: ct, face: fc },
+            { x: X, z: 3, v: 1.05 },
+            { x: X, z: 3, w: ct, face: fc },
             { x: X, z: -7.5, v: 1 },
             { x: X, z: -7.5, w: 0.6, face: fc }
           ]
