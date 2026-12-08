@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v68 (build r132)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v69 (build r133)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -72,16 +72,19 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   line: reference = a post (goal 2 m to the TOP = 10 pams of 20 cm; gs = post foot -> shadow end). Unknown: ring,
   H = d·2/gs + w (3,05 / 2,60 minibasket / 3,05); its shadow runs on the ground and climbs the wall; the pole's
   shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very subtle court lines (owner
-  exception to "no ground lines": painted court markings only, `courtLines`). Secondary teens (`teens()`, owner
-  request r127c, overriding the old "figurants" decline for this scene only): urban outfits `URB`, a sitting circle
-  (one eats a sandwich), a joking pair (apple, gentle push), r127d (owner photos): two on the bench at (24, -4)
-  (`benchPose`, benches now face the court), a high five at (9.2..9.8, 7.6), three chatting by the z = 26 fence;
-  two strollers (walk2/walk3); shadows via `castPerson`. r130 (owner: they move a little, not constantly, pseudo-random,
-  not in step): `tIdle(g, kinds, pair, pq)` stores each teen's built pose as its BASE and runs its own bursts in
-  `a.ov` (base + offsets, last frame = base exactly; between bursts ov returns 2 = no redraw); kinds turn / nod /
-  laugh / talk / bite / shift / step chosen per pose; the high-five pair shares one occasional burst (`hiFive`, hands
-  part and meet again). Only held joints move (head, arms, legs), never the body: the static shadows stay valid. The
-  strollers use the generic `idle(g, o, 1)` after their walk. Reduced motion: no bursts.
+  exception to "no ground lines": painted court markings only, `courtLines`). Secondary teens (`teens()`, owner request r127c, overriding the old "figurants" decline for this scene only): urban
+  outfits `URB`, no food in their hands (r133). Groups: a sitting circle where one talks (speaker chosen per build,
+  clock rng `idleRnd`) and the other two turn their heads to the speaker and listen; a joking pair 0.7 m apart (now and
+  then a gentle playful push, `actPush`); two on the bench at (24, -4) (`benchPose`, turned to each other); two friends
+  face to face at (9.2..9.8, 7.6), standing at rest, now and then a 2 s high five (`actHi`) or a 4.4 s choreography
+  (`actDance`, arms out / forward / up / clap); three chatting by the z = 26 fence; two strollers (walk2/walk3) who walk,
+  stop 4-7 s face to face, walk on to z = -7.5 and end facing each other. Shadows via `castPerson`. Motion (r130/r133):
+  `tIdle(g, kinds, gp)` stores each built pose as its BASE and runs its own bursts in `a.ov` (base + offsets, last frame
+  = base; between bursts ov returns 2 = no redraw); `tPair` runs the shared pair acts; scheduler `TSC`: at most 2
+  bursts at a time and 3-9 s between burst starts (`TSG`), the narrator's and strollers' generic bursts included
+  (`idleState.gate`, motion.js). idStep updates idle poses at <= 30 fps (all scenes). Measured (virtual clock, scene 6,
+  120 s after the walks): 13.8 renders/s on average, was ~58 (r131). Only held joints move (head, arms, legs), never
+  the body. Reduced motion: no bursts.
   r128 (owner): goal bars 16 cm (real 8 cm, so the post shadow reads), red/white bands, post axes still 10.38 /
   13.62, top 2 m. r129 (owner): everything measured in hand spans of 20 cm; the card gives the three lengths in
   pams only (`PAMS`, half spans allowed): a 16/18/4, b 18/18/3, c 20/18/6,5 pams (c ring 3,10 m). Narrator (r132 order, owner review of a video): 1) act "pams" up the

@@ -170,3 +170,13 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   before. motion.js: act "pams" keyed on s.act (several per walker). Card texts unchanged. Checked: static OK; timeline
   printed; post climb, look-up, chalk stroke and the mark (centre of the painted semicircle, under the ring) viewed with
   the virtual clock; shots of all variants, 0 page errors.
+- r133 (`meta build` = "r133 · 2026-12-08"; owner screenshots of 4 teen groups + "small motions, not everybody at once,
+  not much CPU/GPU"). Scene 6: apple and sandwich removed (`eatPose` deleted); the high-five pair stands at rest and only
+  now and then does a 2 s high five or a 4.4 s choreography (`tPair`, `actHi`, `actDance`); the joking pair 0.7 m apart
+  with an occasional playful push (`actPush`, was a permanent push pose); the sitting circle has one speaker (talk
+  bursts) and two listeners whose heads turn to the speaker; the strollers walk, stop 4-7 s face to face, walk on and
+  end facing each other. CPU/GPU: shared scheduler (max 2 bursts, 3-9 s between starts, the generic bursts of the
+  narrator and strollers too through the new `idleState.gate` hook in idStep) and idle poses updated at <= 30 fps in
+  every scene. Measured with a virtual clock (scene 6, 120 s after the walks): 13.8 renders/s on average (r131: ~58).
+  Checked: static OK; burst timeline (15 figures); forced high five / choreography / push viewed frame by frame; circle
+  and strollers viewed; shots of all variants, 0 page errors.

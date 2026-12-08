@@ -433,32 +433,31 @@ function benchPose(g) {
     U.eb[q].rotation.x = -0.9;
   });
 }
-/* hand to the mouth (arm q), with food f (mesh) in the hand */
-function eatPose(g, q, f) {
-  const U = g.U;
-  U.ag[q].rotation.x = -0.35;
-  U.ag[q].rotation.z = -q * 0.22;
-  U.eb[q].rotation.x = -2.3;
-  f.position.set(q * 0.03, -0.62, 0.06);
-  U.eb[q].add(f);
-}
-/* r130 (owner: the secondary characters move a little on their own feet, gesture or move the head, not constantly,
-   with pseudo-random parameters: they are not soldiers, they do not move in step). tIdle(g, K, pair) registers a teen
+/* r130/r133 (owner: the secondary characters move a little on their own feet, gesture or move the head, not
+   constantly, with pseudo-random parameters, not in step; r133: no food in their hands, the high five only a moment,
+   one talks and the others listen, the strollers walk more, and not much CPU/GPU). tIdle(g, K, gp) registers a teen
    with idle() and a custom a.ov: the pose built by teens() is stored as the BASE (Euler copies of the head, arm,
    elbow, hip, knee and ankle joints, the groups view.js holds out of mergeStatic); a burst rewrites base + offsets
    every frame and its last frame restores the base exactly. Between bursts a.ov returns 2 (idStep: no redraw).
-   First burst 1.5-14 s after the pink mark, bursts 2-3.6 s, gaps 6-26 s, never the same kind twice running; all
-   draws from idleState.r (clock-seeded, never rnd()). Kinds (K): turn (head yaw to a side, dwell), nod (two small
-   nods), laugh (head back, small shake), talk (one forearm rises and beats), bite (the eating hand leaves the mouth
-   and comes back), shift (weight shift, hip/knee only), step (one foot steps sideways and back). pair = shared state
-   of the high-five pair: every 16-40 s, when both are free, both hands part and meet again (the only synchronised
-   burst, it is one gesture). The body never moves or yaws, so the static cast shadows stay valid. Reduced motion:
-   no bursts (the base pose). */
-function tIdle(g, K, pair, pq) {
+   Shared scheduler TSC: at most 2 teen bursts at a time and a new one at least 3-9 s after the previous start (`TSG`; the narrator's and strollers' generic
+   bursts too, through `idleState.gate`) (a
+   teen whose turn comes too early waits), so the yard is never all moving and the scene is still about half of the
+   time (measured: 13-14 renders/s on average once the walkers have stopped, was ~58). gp = [first gap max, gap base, gap scale] in s (default
+   [14, 9, 12]: first burst 1.5-14 s after the pink mark, then 9 s + exponential (mean 12 s), capped 40 s). Bursts
+   2-3.6 s, the same kind rarely twice running; all draws from idleState.r (clock-seeded, never rnd()). Kinds (K):
+   turn (head yaw to a side, dwell), nod (two small nods), laugh (head back, small shake), talk (one forearm rises and
+   beats), shift (weight shift, hip/knee only), step (one foot steps sideways and back). Pairs (tPair): occasional
+   shared bursts of both figures (high five, a short choreography, a playful push), run by the first figure, counted
+   as one slot of TSC. The body never moves or yaws, so the static cast shadows stay valid. Reduced motion: no bursts
+   (the base pose). idStep (motion.js) updates idle poses at most 30 times a second. */
+let TSC = { n: 0, nx: 0 };
+const TSG = () => 3000 + idleState.r() * 6000; /* spacing between burst starts, ms */
+function tIdle(g, K, gp) {
   const U = g.U,
     J = [U.hd];
   [-1, 1].forEach(q => J.push(U.ag[q], U.eb[q], U.lg[q], U.kn[q], U.ak[q]));
-  const base = J.map(j => j.rotation.clone()),
+  const G = gp || [14, 9, 12],
+    base = J.map(j => j.rotation.clone()),
     rest = () => J.forEach((j, i) => j.rotation.copy(base[i])),
     a = idle(g, { look: 0 }, 0),
     r = idleState.r;
@@ -467,32 +466,41 @@ function tIdle(g, K, pair, pq) {
     kd = "";
   a.ov = now => {
     if (reducedMotion.matches) return 2;
-    if (nx === null) nx = now + 1500 + r() * 12500;
-    if (pair) {
-      /* the pair burst is run by the first figure (pq = 1) and owns both figures */
-      if (pair.nx === null) pair.nx = now + 4000 + r() * 12000;
-      if (pq === 1 && !pair.on && !b && now >= pair.nx) {
-        if (pair.free()) {
-          pair.on = { t0: now, T: 2600 + r() * 600 };
-          pair.nx = now + 16000 + r() * 24000;
-        } else pair.nx = now + 1000;
+    if (nx === null) nx = now + 1500 + r() * (G[0] * 1000 - 1500);
+    const P = a.pair;
+    if (P) {
+      if (P.nx === null) P.nx = now + 8000 + r() * 14000;
+      if (a === P.a1 && !P.on && !b && now >= P.nx) {
+        if (!P.a2.busyB() && TSC.n < 2 && now >= TSC.nx) {
+          TSC.nx = now + TSG();
+          P.on = { t0: now, f: P.acts[(r() * P.acts.length) | 0] };
+          P.on.T = P.on.f.T * (0.9 + 0.2 * r());
+          TSC.n++;
+        } else P.nx = now + 1500 + r() * 2500;
       }
-      if (pair.on) return pq === 1 ? pair.run(now) : 2;
+      if (P.on) return a === P.a1 ? P.run(now) : 2;
     }
     if (!b) {
       if (now < nx) return 2;
+      if (TSC.n >= 2 || now < TSC.nx) {
+        nx = Math.max(now, TSC.nx) + 300 + r() * 2500;
+        return 2;
+      }
+      TSC.nx = now + TSG();
       let k = K[(r() * K.length) | 0];
-      if (k === kd) k = K[(K.indexOf(k) + 1) % K.length];
+      if (k === kd && r() < 0.7) k = K[(K.indexOf(k) + 1) % K.length];
       kd = k;
       b = { t0: now, T: 2000 + r() * 1600, k, s: r() < 0.5 ? -1 : 1, am: 0.75 + 0.5 * r(), q: r() < 0.5 ? -1 : 1 };
       if (k === "talk" && a.tq) b.q = a.tq;
+      TSC.n++;
     }
     const u = (now - b.t0) / b.T,
       t = (now - b.t0) / 1000;
     rest();
     if (u >= 1) {
       b = null;
-      nx = now + Math.min(26000, 6000 - Math.log(1 - r()) * 8000);
+      TSC.n--;
+      nx = now + Math.min(40000, G[1] * 1000 - Math.log(1 - r()) * G[2] * 1000);
       return true;
     }
     const e = IDE(u),
@@ -511,11 +519,6 @@ function tIdle(g, K, pair, pq) {
       U.ag[q].rotation.x += -0.3 * m * E;
       U.eb[q].rotation.x += -(0.6 + 0.12 * Math.sin(2 * Math.PI * 2.2 * t)) * m * E;
       U.hd.rotation.y += -q * 0.1 * E;
-    } else if (b.k === "bite") {
-      const p = a.bq;
-      U.ag[p].rotation.x += 0.25 * E;
-      U.eb[p].rotation.x += 1.1 * E;
-      U.hd.rotation.x += 0.04 * Math.sin(2 * Math.PI * 3 * t) * SS((u - 0.6) / 0.2);
     } else if (b.k === "shift") {
       U.lg[s].rotation.x += 0.08 * e * m;
       U.lg[-s].rotation.x += -0.04 * e * m;
@@ -532,71 +535,120 @@ function tIdle(g, K, pair, pq) {
     }
     return true;
   };
-  a.isFree = () => !b;
+  a.busyB = () => !!b;
   a.rest = rest;
   return a;
 }
-/* the pair burst, run from the first figure's ov: hands part (raised arms drop .55 rad, elbows bend), snap back
-   together at u = .55-.67, then both heads tip back (a laugh); its last frame restores both base poses */
-function hiFive(pair, a1, q1, a2, q2) {
-  pair.free = () => a1.isFree() && a2.isFree();
-  pair.run = now => {
-    const u = (now - pair.on.t0) / pair.on.T;
+/* Pair bursts. tPair(a1, q1, a2, q2, acts): every 18-45 s (first 8-22 s after the pink mark), when neither figure has
+   its own burst and a TSC slot is free, a1 runs one act f(u, A, B, t) on both figures (A, B = {U, q}: q = the arm
+   that faces the partner), offsets on top of the base poses; the last frame restores both bases. */
+function tPair(a1, q1, a2, q2, acts) {
+  const P = { a1, a2, acts, on: null, nx: null };
+  a1.pair = a2.pair = P;
+  P.run = now => {
+    const u = (now - P.on.t0) / P.on.T,
+      t = (now - P.on.t0) / 1000;
     a1.rest();
     a2.rest();
     if (u >= 1) {
-      pair.on = null;
+      P.on = null;
+      TSC.n--;
+      P.nx = now + 18000 + idleState.r() * 27000;
       return true;
     }
-    const sep = SS(u / 0.3) * (1 - SS((u - 0.55) / 0.12)),
-      lh = IDE((u - 0.6) / 0.4);
-    [
-      [a1, q1],
-      [a2, q2]
-    ].forEach(([a, q], i) => {
-      const U = a.g.U;
-      U.ag[q].rotation.x += 0.55 * sep;
-      U.eb[q].rotation.x += -0.5 * sep;
-      U.hd.rotation.x += -(0.12 + 0.04 * i) * lh;
-    });
+    P.on.f(u, { U: a1.g.U, q: q1 }, { U: a2.g.U, q: q2 }, t);
     return true;
   };
 }
-function teens() {
-  const apple = () => new T.Mesh(new T.SphereGeometry(0.045, 8, 6), mat(0xc0392b)),
-    sandwich = () => new T.Mesh(new T.BoxGeometry(0.11, 0.05, 0.08), mat(0xd9b779));
-  /* 1 three sitting in a circle, chatting */
-  const cx = 16.5,
-    cz = 7;
-  [0, 1, 2].forEach(i => {
-    const a = (i * 2 * Math.PI) / 3 + 0.4,
-      x = cx + 0.75 * Math.sin(a),
-      z = cz + 0.75 * Math.cos(a),
-      g = teen(x, z, a + Math.PI, URB[i]);
-    sitPose(g);
-    if (i === 1) eatPose(g, 1, sandwich());
-    g.U.hd.rotation.x = i === 1 ? 0.05 : -0.12;
-    castPerson(x, z, 1, { sy: 0.6 });
-    tIdle(g, i === 1 ? ["turn", "nod", "bite"] : ["turn", "nod", "laugh", "talk"]).bq = 1;
+/* high five: the facing arms rise (.35), the palms meet with a short snap (.35-.5), the arms come down (.5-.8), both
+   laugh (head back) to the end. T 2 s. */
+function actHi(u, A, B) {
+  const up = SS(u / 0.33) * (1 - SS((u - 0.52) / 0.3)),
+    sn = Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.36) / 0.12))),
+    lh = IDE((u - 0.45) / 0.55);
+  [A, B].forEach(({ U, q }, i) => {
+    U.ag[q].rotation.x += -2.45 * up - 0.12 * sn;
+    U.ag[q].rotation.z += -q * 0.12 * up;
+    U.eb[q].rotation.x += -0.25 * up;
+    U.hd.rotation.x += -(0.1 * up + (0.1 + 0.04 * i) * lh);
   });
-  /* 2 two standing, joking: B pushes A's shoulder gently, A laughs and eats an apple */
+}
+actHi.T = 2000;
+/* a short choreography practised face to face: four beats of .25 (arms out to the sides, arms forward, arms up, a
+   clap in front), SS between key poses, a head nod on every beat, ends on the base pose. Both use both arms, so the
+   two figures mirror each other. T 4.4 s. */
+function actDance(u, A, B) {
+  const K = [
+      [0, 0, 0],
+      [0, 1.25, -0.25],
+      [-1.45, 0.15, -0.2],
+      [-2.7, 0.15, -0.1],
+      [-1.35, -0.25, -0.9],
+      [0, 0, 0]
+    ] /* [arm pitch x, arm out z (x q), elbow] */,
+    v = Math.min(4.999, u * 5),
+    k = Math.floor(v),
+    w = SS((v - k - 0.15) / 0.55),
+    p = K[k].map((x, i) => x + (K[k + 1][i] - x) * w),
+    nod = 0.08 * Math.max(0, Math.sin(Math.PI * 2 * v)) * (1 - SS((u - 0.85) / 0.15));
+  [A, B].forEach(({ U }) => {
+    [-1, 1].forEach(q => {
+      U.ag[q].rotation.x += p[0];
+      U.ag[q].rotation.z += q * p[1];
+      U.eb[q].rotation.x += p[2];
+    });
+    U.hd.rotation.x += nod;
+  });
+}
+actDance.T = 4400;
+/* playful push: B's facing arm pushes A's shoulder gently (out .3, back), A sways the head away and laughs */
+function actPush(u, A, B) {
+  const ps = SS(u / 0.3) * (1 - SS((u - 0.45) / 0.3)),
+    lh = IDE((u - 0.25) / 0.75);
+  B.U.ag[B.q].rotation.x += -1.38 * ps;
+  B.U.ag[B.q].rotation.z += B.q * 0.12 * ps;
+  B.U.eb[B.q].rotation.x += -0.12 * ps;
+  B.U.hd.rotation.x += -0.08 * lh;
+  A.U.hd.rotation.x += -0.16 * lh;
+  A.U.hd.rotation.z += -A.q * 0.12 * ps;
+}
+actPush.T = 2400;
+function teens() {
+  TSC = { n: 0, nx: 0 };
+  /* 1 three sitting in a circle: one of them talks (chosen per build, clock rng), the other two turn their heads to
+     the speaker and listen (nods, laughs); the speaker talks with the hands and looks at both */
+  const cx = 16.5,
+    cz = 7,
+    sp = (idleRnd() * 3) | 0,
+    ang = i => (i * 2 * Math.PI) / 3 + 0.4,
+    P = [0, 1, 2].map(i => [cx + 0.75 * Math.sin(ang(i)), cz + 0.75 * Math.cos(ang(i))]);
+  [0, 1, 2].forEach(i => {
+    const [x, z] = P[i],
+      yw = ang(i) + Math.PI,
+      g = teen(x, z, yw, URB[i]);
+    sitPose(g);
+    g.U.hd.rotation.x = -0.12;
+    if (i !== sp) {
+      const rel = Math.atan2(P[sp][0] - x, P[sp][1] - z) - yw,
+        wr = Math.atan2(Math.sin(rel), Math.cos(rel));
+      g.U.hd.rotation.y = Math.max(-0.6, Math.min(0.6, 0.9 * wr));
+    }
+    castPerson(x, z, 1, { sy: 0.6 });
+    tIdle(g, i === sp ? ["talk", "talk", "turn", "nod"] : ["nod", "laugh", "nod", "turn"], i === sp ? [6, 3, 6] : [16, 10, 14]);
+  });
+  /* 2 two standing, joking: now and then B gives A a gentle playful push and they laugh */
   const ax = 13.6,
     az = -6.9,
-    bx = 14.4,
-    bz = -6.4,
+    bx = 14.19 /* .7 m from A: B's hand reaches A's shoulder */,
+    bz = -6.53,
     A = teen(ax, az, Math.atan2(bx - ax, bz - az), URB[3]),
     B = teen(bx, bz, Math.atan2(ax - bx, az - bz), URB[4]);
-  eatPose(A, -1, apple());
-  A.U.hd.rotation.x = -0.18;
-  A.U.tr.rotation.z = 0.06;
-  B.U.ag[1].rotation.x = -1.25;
-  B.U.ag[1].rotation.z = 0.15;
-  B.U.eb[1].rotation.x = -0.35;
-  B.U.hd.rotation.x = 0.08;
+  A.U.hd.rotation.x = -0.06;
+  A.U.tr.rotation.z = 0.04;
+  B.U.hd.rotation.x = 0.04;
   castPerson(ax, az, 1, URB[3]);
   castPerson(bx, bz, 1, URB[4]);
-  tIdle(A, ["laugh", "bite", "turn", "shift"]).bq = -1;
-  tIdle(B, ["turn", "nod", "shift", "step", "talk"]).tq = -1;
+  tPair(tIdle(A, ["laugh", "turn", "shift", "talk"]), 1, tIdle(B, ["turn", "nod", "shift", "step"]), 1, [actPush]);
   /* 3 two sitting on the bench (24, -4), facing the court, turned towards each other (owner photo: bench chat) */
   [
     [-4.42, URB[7], 0.35],
@@ -609,26 +661,17 @@ function teens() {
     castPerson(23.97, z, 1, { sy: 0.72 });
     tIdle(g, ["turn", "nod", "laugh", "talk"]);
   });
-  /* 4 high five (owner photo): right hand of A meets left hand of B, palms raised */
+  /* 4 two friends face to face (owner: the high five only a moment; they may practise a choreography): standing at
+     rest, now and then a high five or a short choreography */
   const hx = 9.2,
     hz = 7.6,
     C = teen(hx, hz, Math.PI / 2, URB[9]),
     D = teen(hx + 0.6, hz, -Math.PI / 2, URB[10]);
-  [
-    [C, 1],
-    [D, -1]
-  ].forEach(([g, q]) => {
-    g.U.ag[q].rotation.x = -2.45;
-    g.U.ag[q].rotation.z = -q * 0.12;
-    g.U.eb[q].rotation.x = -0.25;
-    g.U.hd.rotation.x = -0.1;
-  });
   castPerson(hx, hz, 1, URB[9]);
   castPerson(hx + 0.6, hz, 1, URB[10]);
   {
-    const KC = ["turn", "laugh", "shift", "step"],
-      pr = { on: null, nx: null };
-    hiFive(pr, tIdle(C, KC, pr, 1), 1, tIdle(D, KC, pr, -1), -1);
+    const KC = ["turn", "laugh", "shift", "step"];
+    tPair(tIdle(C, KC), 1, tIdle(D, KC), -1, [actHi, actDance, actHi]);
   }
   /* 5 three standing by the fence (z = 26), chatting in a small triangle (owner photo: group by the fence) */
   [
@@ -641,16 +684,53 @@ function teens() {
     castPerson(x, z, 1, o);
     tIdle(g, ["turn", "nod", "laugh", "talk", "shift", "step"]);
   });
-  /* 6 two strolling side by side along the court */
+  /* 6 two strolling side by side along the court (owner: they stood still side by side): they walk, stop to chat face
+     to face for 4-7 s, walk on and end facing each other; the generic idle bursts afterwards */
+  const ct = 4 + idleRnd() * 3;
   [
-    [URB[5], 0, { two: 1 }],
-    [URB[6], 0.7, { three: 1 }]
-  ].forEach(([o0, dx, P]) => {
+    [URB[5], 0, { two: 1 }, Math.PI / 2],
+    [URB[6], 0.7, { three: 1 }, -Math.PI / 2]
+  ].forEach(([o0, dx, P, fc]) => {
     const o = Object.assign({}, o0, { walk: 1 }),
-      g = person(19.2 + dx, 15, o);
-    walker(g, 1, o, Object.assign({ go: 1, x0: 19.2 + dx, z0: 15, fy: Math.PI, moves: [{ x: 19.2 + dx, z: 3.5, v: 1.05 }] }, P));
-    idle(g, o, 1); /* r130: the generic idle bursts once they have stopped */
+      X = 19.2 + dx,
+      g = person(X, 15, o);
+    walker(
+      g,
+      1,
+      o,
+      Object.assign(
+        {
+          go: 1,
+          x0: X,
+          z0: 15,
+          fy: fc,
+          moves: [
+            { x: X, z: 3.5, v: 1.05 },
+            { x: X, z: 3.5, w: ct, face: fc },
+            { x: X, z: -7.5, v: 1 },
+            { x: X, z: -7.5, w: 0.6, face: fc }
+          ]
+        },
+        P
+      )
+    );
+    idle(g, o, 1);
   });
+  /* the narrator's and the strollers' generic bursts share the same spacing and limit (motion.js idStep gate) */
+  idleState.gate = {
+    ok: now => TSC.n < 2 && now >= TSC.nx,
+    start: now => {
+      TSC.n++;
+      TSC.nx = now + TSG();
+    },
+    end: () => TSC.n--
+  };
+}
+/* clock-seeded draws for the teens' per-build choices (never rnd()) */
+let idleRng = null;
+function idleRnd() {
+  if (!idleRng) idleRng = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 11);
+  return idleRng();
 }
 /* r127e (owner: "change the landscape completely, we are in a city, all very urban-style"; reference photos of city
    school yards): asphalt streets, apartment blocks (6-8 floors, balconies), the brick Institut behind the wall, a

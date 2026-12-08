@@ -817,6 +817,10 @@ function idStep() {
     rm = reducedMotion.matches,
     r = idleState.r;
   idleState.lt = now;
+  /* r133 (owner: not much CPU/GPU): idle poses are updated at most 30 times a second, so a scene where only idle
+     figures move is redrawn at <= 30 fps (walkers, camera and other animations keep their own rate) */
+  if (now - (idleState.ft || 0) < 32) return;
+  idleState.ft = now;
   for (const a of idleState.a) {
     if (a.busy || (a.w && [walk1, walk2, walk3].some(q => q && q.g === a.g && !q.done))) continue;
     const ov = a.ov && a.ov(now); /* r130: ov() === 2 = handled, nothing moved (no redraw) */
@@ -827,6 +831,17 @@ function idStep() {
     if (a.nx === null) a.nx = now + (rm ? 1500 : 2500 + r() * 8000);
     if (!a.b) {
       if (now < a.nx || (rm && (a.done || a.q8))) continue;
+      /* r133: an optional scene gate (idleState.gate = {ok(now), start(now), end()}, scene 6) spaces the bursts of
+         all figures; a figure whose turn comes too early waits */
+      const gt = !rm && idleState.gate;
+      if (gt && !gt.ok(now)) {
+        a.nx = now + 300 + r() * 2500;
+        continue;
+      }
+      if (gt) {
+        gt.start(now);
+        a.gt = 1;
+      }
       const U0 = a.g.U,
         al = [0, 1, 2, 3];
       if (!rm && U0.eb && U0.eb[1] && U0.eb[-1] && U0.ag[1] && U0.ag[-1]) {
@@ -867,6 +882,8 @@ function idStep() {
       }
       a.b = null;
       a.done = 1;
+      if (a.gt && idleState.gate) idleState.gate.end();
+      a.gt = 0;
       a.nx = now + Math.min(28000, 5000 - Math.log(1 - r()) * 9000);
       redraw = Math.max(redraw, 1);
       continue;
