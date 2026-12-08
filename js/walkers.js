@@ -210,7 +210,7 @@ function walkEnd(w) {
   if (u.kn)
     for (const q of [-1, 1]) {
       u.kn[q].rotation.x = 0;
-      u.ak[q].rotation.x = 0;
+      u.ak[q].rotation.set(0, 0, 0); /* r130: the IK also rolls the ankle (z) */
     }
   if (u.ap) u.ap.position.y = 0.016;
   w.sy = 1;

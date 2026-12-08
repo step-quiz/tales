@@ -10,10 +10,11 @@ const URLQ = new URLSearchParams(location.search),
   SHOW_TOUR = URLQ.get("tour") === "1",
   SHOW_MIDES = URLQ.get("mides") === "1",
   DISTRACTORS = URLQ.get("distractors") === "1",
+  SHOW_INDEX = URLQ.get("index") === "1" /* r130: the "Índex" link back to index.html, hidden by CSS unless ?index=1 */,
   DX = s => (DISTRACTORS ? s : null);
 const CARDS = [
   {
-    cap: "Una tarda d’estiu, veig un avet i vull saber quina és la seva altura, però no arribo fins a dalt de tot.",
+    cap: "Una tarda d’estiu, veig un avet i vull saber quina és la seva altura, però no arribo a dalt de tot.",
     title: "1 · Quina altura té l’arbre?",
     giv: () => {
       const d = V1_[variant];
@@ -25,12 +26,12 @@ const CARDS = [
       ];
     },
     hyp: "Terreny pla; l’arbre i el pal, verticals; els raigs del sol, paral·lels.",
-    ask: "Quina altura té l’arbre? Dona el resultat en metres, arrodonit al centímetre.",
+    ask: "Quina altura té l’arbre? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildTree
   },
   {
-    cap: "Un riu de muntanya cabdalós segueix el seu curs. Vull saber quina és la seva amplada, però no puc entrar al riu perquè és perillós.<br>Identifico una roca a l’altra riba: és el punt P.",
+    cap: "Un riu de muntanya cabdalós segueix el seu curs. Vull saber quina és la seva amplada, però no puc entrar-hi perquè és perillós.<br>Identifico una roca a l’altra riba: és el punt P.",
     title: "2 · Quina és l’amplada del riu?",
     giv: () => {
       const d = V2_[variant];
@@ -47,12 +48,12 @@ const CARDS = [
       ];
     },
     hyp: "Tota la figura és en un mateix pla: el terreny pot estar inclinat, però és una superfície plana.",
-    ask: "Quant mesura el segment AP? Dona el resultat en metres, arrodonit al centímetre.",
+    ask: "Quant mesura el segment AP? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildRiver
   },
   {
-    cap: "Davant del campanar del poble, em pregunto quina deu ser la seva altura, però no tinc cap manera de mesurar-la directament.",
+    cap: "Davant del campanar del poble, em pregunto quina deu ser la seva altura.",
     title: "3 · Quina altura té el campanar?",
     giv: () => {
       const d = V3_[variant];
@@ -66,13 +67,13 @@ const CARDS = [
         "Veig el cim del campanar exactament al centre del bassal."
       ];
     },
-    hyp: "El terreny és pla; l’aigua del bassal és quieta i forma una superfície plana i horitzontal; el campanar i jo som perpendiculars al terra; jo, el bassal i el campanar som en un mateix pla; el raig de llum es reflecteix amb angle d’incidència igual a l’angle de reflexió.",
-    ask: "Quina altura té el campanar? Dona el resultat en metres, arrodonit al centímetre.",
+    hyp: "El terreny és pla; el raig de llum es reflecteix amb angle d’incidència igual a l’angle de reflexió.",
+    ask: "Quina altura té el campanar? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildPuddle
   },
   {
-    cap: "A l’altra riba del riu hi ha la xemeneia d’una antiga fàbrica. Vull saber quina altura té, però no puc creuar el riu i, per tant, tampoc no puc mesurar la distància fins a la xemeneia.",
+    cap: "A l’altra riba del riu hi ha la xemeneia d’una antiga fàbrica. Vull saber quina altura té, però no puc creuar el riu.",
     title: "5 · Quina altura té la xemeneia?",
     giv: () => {
       const d = V4_[variant];
@@ -81,19 +82,19 @@ const CARDS = [
         "Distància entre els dos pals: " + fmtNum(d.d) + " m.",
         "Primera observació: els meus peus són a " +
           fmtNum(d.f) +
-          " m darrere del pal més proper al riu (cap al costat oposat a la xemeneia).",
-        "Segona observació: els meus peus són a " + fmtNum(d.b) + " m darrere de l’altre pal.",
+          " m darrere del pal més proper al riu.",
+        "Segona observació: els meus peus són a " + fmtNum(d.b) + " m darrere del segon pal.",
         "Els meus ulls són a " + Math.round(d.e * 100) + " cm del terra.",
         DX("La meva altura total és de " + Math.round(((d.e * 1.8) / 1.68) * 100) + " cm."),
-        "En cada observació, l’extrem del pal i el cim de la xemeneia queden alineats amb els meus ulls (línia vermella discontínua: segona observació)."
+        "En cada observació, l’extrem del pal i el cim de la xemeneia queden alineats amb els meus ulls. La línia vermella discontínua correspon a la segona observació."
       ];
     },
-    ask: "Quina altura té la xemeneia? Dona el resultat en metres, arrodonit al centímetre.",
+    ask: "Quina altura té la xemeneia? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildChimney
   },
   {
-    cap: "Un vespre d’estiu passejo per una plaça il·luminada per un sol fanal. Em pregunto a quina altura és la bombeta, però no hi arribo.",
+    cap: "Un vespre d’estiu passejo per una plaça il·luminada per un fanal. Em pregunto a quina altura és la bombeta del fanal.",
     title: "4 · Quina altura té el fanal?",
     giv: () => {
       const d = V5_[variant];
@@ -101,18 +102,17 @@ const CARDS = [
         "La meva altura és de " + Math.round(d.h * 100) + " cm.",
         "Els meus peus són a " + fmtNum(d.x) + " m del peu del fanal.",
         "La meva companya marca amb guix on acaba la meva ombra.",
-        "La meva ombra, dels peus a la marca de guix, fa " + Math.round(d.s * 100) + " cm."
+        "La meva ombra fa " + Math.round(d.s * 100) + " cm."
       ];
     },
-    hyp: "El terreny és pla; el fanal i jo som verticals; la llum surt només de la bombeta, que és un punt a dalt del fanal (l’altura del fanal és la de la bombeta).",
-    ask: "Quina altura té el fanal? Dona el resultat en metres, arrodonit al centímetre.",
+    ask: "Quina altura té el fanal? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildLamp
   },
   {
     /* r127 (owner, sixth-scene review S2): draft texts, to be reviewed sentence by sentence. r128 (owner): the three
        measured lengths in hand spans only (PAMS, scene-pati.js); pupils convert to metres at the end. */
-    cap: "A l’hora del pati, em pregunto a quina altura és l’anella de la cistella de bàsquet. No hi arribo, però avui el sol fa ombres ben clares.",
+    cap: "A quina altura està l’anella de la cistella de bàsquet? No hi arribo, però observo unes ombres ben definides.",
     title: "6 · Quina altura té la cistella?",
     giv: () => {
       const d = V6_[variant];
@@ -124,8 +124,8 @@ const CARDS = [
         "L’ombra de l’anella puja pel mur: el seu centre és a " + PAMS(d.w) + " del terra."
       ];
     },
-    hyp: "El terreny és pla; la porteria i el mur són verticals; els raigs del sol són paral·lels i arriben perpendiculars al mur.",
-    ask: "A quina altura és l’anella de la cistella? Dona el resultat en metres, arrodonit al centímetre.",
+    hyp: "Els raigs del sol són paral·lels i arriben perpendiculars al mur.",
+    ask: "A quina altura és l’anella de la cistella? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildCourt
   }

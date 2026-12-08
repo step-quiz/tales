@@ -43,7 +43,7 @@ function walkPose(t, dt, w) {
       fr = m / C.n;
     x = s.x0 + (s.x1 - s.x0) * fr;
     z = s.z0 + (s.z1 - s.z0) * fr;
-    w.pg = { tau, t1, pv };
+    w.pg = { tau, t1, pv, sp: tau < 1 || tau >= t1 ? 0 : Math.min(1, C.n - j) };
   }
   if (s.k === "m") {
     const tt = t - s.t0,
@@ -185,7 +185,7 @@ function walkPose(t, dt, w) {
       sy = Math.sin(y + pyv),
       sg = s.sg < 0 ? -1 : 1,
       V = s.v,
-      wik = SS((envm - 0.12) / 0.45),
+      wik = SS((envm - 0.04) / 0.25) /* r130: was (env-.12)/.45: the old sliding formulas ruled the start/stop ramps */,
       str = G.sl * (0.8 + 0.28 * V),
       A0 = 0.46 * Math.min(1, 0.35 + V / 2) * G.A * envm,
       kr = Math.min(1, envm * 1.5) * Math.min(1, 0.5 + V / 1.6),
@@ -301,16 +301,33 @@ function walkPose(t, dt, w) {
           kv = K.rotation.x;
         if (Q.kp !== undefined && wik > 0.5) K.rotation.x = cl(kv, Q.kp - 10 * dt, Q.kp + 10 * dt);
         Q.kp = K.rotation.x;
+        /* r130: when the knee slew limit binds, re-aim the thigh so the ankle keeps its horizontal place (the error goes
+           into a few mm of height instead of a foot that slides: the "moonwalk") */
+        if (K.rotation.x !== kv) {
+          const kc = K.rotation.x,
+            d2 = Math.sqrt(0.274 + 0.2736 * Math.cos(kc)),
+            b2 = Math.atan2(0.38 * Math.sin(kc), 0.36 + 0.38 * Math.cos(kc));
+          L.rotation.x = -(Math.asin(cl(fa / d2, -1, 1)) + b2);
+        }
       }
-      A.rotation.x += wik * (-phi - hx_ - kn - A.rotation.x);
-      L.rotation.z = wik * (Math.asin(cl(ex / d, -0.3, 0.3)) - prl);
+      A.rotation.x += wik * (-phi - L.rotation.x - K.rotation.x - A.rotation.x);
+      {
+        /* r130: lateral reach over the hip-ankle height of the bent leg (was the 3D length d), and the ankle rolls
+           back so the sole stays flat and its contact point does not swing sideways */
+        const rz = Math.asin(cl(ex / (0.36 + 0.38 * Math.cos(K.rotation.x)), -0.3, 0.3));
+        L.rotation.z = wik * (rz - prl);
+        A.rotation.z = -wik * rz;
+      }
     }
     bob += wik * (bi - bob);
     g.position.y = bob * k;
     if (U.ap) U.ap.position.y = 0.016 - bob;
   } else if (w.ik) {
     w.ik = null;
-    for (const q of [-1, 1]) U.lg[q].rotation.z = 0;
+    for (const q of [-1, 1]) {
+      U.lg[q].rotation.z = 0;
+      U.ak[q].rotation.z = 0;
+    }
   }
   const tg = s.lk && w.pitch ? w.pitch(x, z) : 0;
   w.hp += (tg - w.hp) * (1 - Math.exp(-dt * 6));
@@ -477,10 +494,23 @@ function walkPose(t, dt, w) {
     const al = 1.3 * cr,
       th = Math.asin(Math.max(-1, Math.min(1, (0.36 * Math.sin(al) - 0.04 * cr) / 0.38))),
       dr = 0.86 - (0.36 * Math.cos(al) + 0.38 * Math.cos(th) + 0.12);
+    /* r130 (owner: no sliding feet): side-steps instead of a slide. In each span move (pv 0..1, the body moves
+       sp of a span) the leading foot steps first (pv 0-.5) and the trailing foot follows (.5-1), each lifted ~4 cm;
+       a foot that is not stepping stays on its ground spot (offset from the body = minus the body's progress). The
+       lateral offset is made by rotating the thigh about its own axis (rotation.y: with the knee bent the foot swings
+       sideways by .38 sin(knee) sin(ry)). */
+    const lx = ((s.x1 - s.x0) * Math.cos(g.rotation.y) - (s.z1 - s.z0) * Math.sin(g.rotation.y)) / (C.n * sc),
+      sp = P.sp,
+      bo = lx * Math.min(P.pv, sp),
+      zl = 0.38 * Math.sin(al + th);
     for (const p of [-1, 1]) {
-      U.lg[p].rotation.x = -al;
-      U.kn[p].rotation.x = al + th;
-      U.ak[p].rotation.x = -th;
+      const ld = p === (lx < 0 ? -1 : 1),
+        v = sp ? Math.min(1, Math.max(0, ld ? P.pv * 2 : P.pv * 2 - 1)) : 0,
+        off = lx * sp * SS(v) - bo,
+        lf = Math.sin(Math.PI * v);
+      U.lg[p].rotation.set(-al - 0.1 * lf, zl > 0.05 ? -Math.asin(Math.max(-0.6, Math.min(0.6, off / zl))) : 0, 0);
+      U.kn[p].rotation.x = al + th + 0.14 * lf;
+      U.ak[p].rotation.x = -th - 0.04 * lf;
     }
     g.position.y = (bob - dr) * sc;
     if (U.ap) U.ap.position.y = 0.016 + dr - bob;
@@ -789,8 +819,9 @@ function idStep() {
   idleState.lt = now;
   for (const a of idleState.a) {
     if (a.busy || (a.w && [walk1, walk2, walk3].some(q => q && q.g === a.g && !q.done))) continue;
-    if (a.ov && a.ov(now)) {
-      redraw = Math.max(redraw, 1);
+    const ov = a.ov && a.ov(now); /* r130: ov() === 2 = handled, nothing moved (no redraw) */
+    if (ov) {
+      if (ov !== 2) redraw = Math.max(redraw, 1);
       continue;
     }
     if (a.nx === null) a.nx = now + (rm ? 1500 : 2500 + r() * 8000);

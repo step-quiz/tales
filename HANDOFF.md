@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v65 (build r129)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v66 (build r130)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -44,11 +44,12 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   dashed extension lines, end ticks, `.lb.md` label; surplus data too with `?distractors=1`) and keeps the pink "?"
   mark on the unknown (`midesSet`, `pinkStep` paused). Off at every scene change (`build` -> `midesSet(0)`), may stay on
   during the Tour. Labels avoid each other on screen (`midesLabels`, 11 candidate spots). Never the unknown's value.
-- **Scene page chrome (r123):** `.top` = "Índex" link (index.html) + h1 (30 % smaller); author footer `.peu` (operacions pill) fixed from 768 px wide (fitPanel reserves 56 px), in the flow on phones.
+- **Scene page chrome (r123):** `.top` = "Índex" link (index.html; r130: hidden by CSS, shown by app.js only with `?index=1`) + h1 (30 % smaller); author footer `.peu` (operacions pill) fixed from 768 px wide (fitPanel reserves 56 px), in the flow on phones.
 - **URL flags (r120; start page r121):** `index.html` is the start page (operacions-style, Apple switches, all OFF by
   default, remembered in localStorage `tales-flags` = the only storage of the project); `escenes.html` reads `URLQ` (cards.js): `tour=1`
-  shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `vista` the view read-out;
-  hash `#<slug>-<a|b|c>` = scene + data set. Without flags escenes.html shows neither button.
+  shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `index=1` the "Índex" link
+  (`SHOW_INDEX`, r130 switch "Enllaç a índex"), `vista` the view read-out;
+  hash `#<slug>-<a|b|c>` = scene + data set. Without flags escenes.html shows none of the three.
 - Pink target mark (only exception): dashed pink segment + "?" on the unknown, drawn twice in a 7 s window that
   starts 2 s after the scene opens (`PINK_WAIT`, `PINK_TOTAL`, `pink()`, `pinkStep()`). Never on data or steps.
 - Nothing physically implausible. Shadows are always computed (§4), never hand-drawn.
@@ -75,13 +76,18 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   request r127c, overriding the old "figurants" decline for this scene only): urban outfits `URB`, a sitting circle
   (one eats a sandwich), a joking pair (apple, gentle push), r127d (owner photos): two on the bench at (24, -4)
   (`benchPose`, benches now face the court), a high five at (9.2..9.8, 7.6), three chatting by the z = 26 fence;
-  two strollers (walk2/walk3); static poses except the
-  strollers' walker timeline; shadows via `castPerson`.
+  two strollers (walk2/walk3); shadows via `castPerson`. r130 (owner: they move a little, not constantly, pseudo-random,
+  not in step): `tIdle(g, kinds, pair, pq)` stores each teen's built pose as its BASE and runs its own bursts in
+  `a.ov` (base + offsets, last frame = base exactly; between bursts ov returns 2 = no redraw); kinds turn / nod /
+  laugh / talk / bite / shift / step chosen per pose; the high-five pair shares one occasional burst (`hiFive`, hands
+  part and meet again). Only held joints move (head, arms, legs), never the body: the static shadows stay valid. The
+  strollers use the generic `idle(g, o, 1)` after their walk. Reduced motion: no bursts.
   r128 (owner): goal bars 16 cm (real 8 cm, so the post shadow reads), red/white bands, post axes still 10.38 /
   13.62, top 2 m. r129 (owner): everything measured in hand spans of 20 cm; the card gives the three lengths in
   pams only (`PAMS`, half spans allowed): a 16/18/4, b 18/18/3, c 20/18/6,5 pams (c ring 3,10 m). Narrator: 1) act
   "pamsg" (motion.js; walkers.js lets a w step end at x1, z1): crouched, facing the goal line from 0.5 m on the
-  court side, the hand steps from the post foot to the shadow tip and she slides along; 2) same act from the point
+  court side, the hand steps from the post foot to the shadow tip and she follows with crouched side-steps (r130:
+  leading foot then trailing foot per span, the other foot stays on its ground spot; she no longer slides); 2) same act from the point
   under the ring to the wall, on a line 0.3 m beside the pole (the pole stands on the ring's line z = ZB); 3) act
   "pams" (fractional n) up the wall to the centre of the ring shadow, standing 0.5 m beside it; then she stands at
   (2.4, ZB + 2.8) facing the ring. Her per-frame shadow goes through castW (walker option `cv` -> `castVia` in
@@ -93,7 +99,7 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   posts cast, the x = 26 mesh casts no hull), two floodlight poles, painted panels on the wall away from the ring
   shadows (z +-10). All buildings cast (box hulls). The two AB baskets were removed (owner: whole ground shadows =
   noise), so only the two CD baskets remain. `MIXK[5] = 0` (scene 6 had no entry: plain Clàssic, as seen).
-  Pending: card texts (draft, sentence review). Tabs (r128, style.css): six in one row from 768 px (smaller font
+  Card texts reviewed sentence by sentence (r130). Tabs (r128, style.css): six in one row from 768 px (smaller font
   below 1000 px), 2-column grid below 600 px.
 
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
@@ -191,6 +197,15 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
   path sequence `q` is unchanged. Arm gestures stay forbidden (owner r81).
 - **People**: edit only through `PROT/NIT/COMP` and `person()` options; walkers use one skinned body
   (`bodyMerge`); torso through `setSpine/spineRest`; new gestures add to `eb/ag` after `walkPose`.
+- **Foot-plant IK** (walkPose, move steps; r130 owner: "they slide, like a moonwalk"): weight `wik = SS((env-.04)/.25)`
+  (was (env-.12)/.45: the old sinusoid legs, which slide, ruled the start/stop ramps); knee slew limit 10 rad/s kept,
+  but when it binds the thigh is re-aimed (`asin(fa/d2) + b2` for the clamped knee) so the ankle keeps its horizontal
+  place; lateral roll `rz = asin(ex / (.36 + .38 cos knee))` with the ankle rolled back (`ak.rotation.z = -rz`, reset in
+  walkEnd and when w.ik is dropped). Measured (virtual clock, stance contact point, scene 6 narrator at cruise): forward
+  slip .14 -> .02 m/s, lateral .14 -> .08 m/s, joint steps > .2 rad/frame 1-2 -> 3-6 per run, soles dip <= 3.4 cm.
+  Cost: a few trig calls per leg per frame, only while someone walks.
+- **idStep / a.ov**: ov(now) returns true = it moved the figure (redraw), 2 = handled, nothing moved (no redraw),
+  falsy = generic bursts.
 - **Ducks** (chimney scene, r108; r111: three, a pair + a female, same seeds as before): `duck()` plans of ~80-115 s (walk/peck on the near bank, hop down/up the 0.6 m mud
   wall, swim), then rest; own generators; held out of mergeStatic; the 15 Hz block runs in that scene while `ducks`
   is not empty. **Fitted home view**: a builder may return `fit:[Vector3...]` (world-local); `setView` then computes

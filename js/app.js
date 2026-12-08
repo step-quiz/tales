@@ -9,7 +9,7 @@ function setScene(i) {
     b.tabIndex = a ? 0 : -1;
   });
   document.getElementById("panel").setAttribute("aria-labelledby", "tab-" + i);
-  document.title = d.title.replace(/^\d+ · /, "") + " · Mesures indirectes";
+  document.title = d.title.replace(/^\d+ · /, "") + " · Mesurar indirectament";
   document.getElementById("cap").innerHTML = d.cap;
   canvas.setAttribute("aria-label", "Dibuix 3D interactiu · " + d.title);
   document.getElementById("mission").innerHTML =
@@ -227,6 +227,7 @@ function midesSet(v) {
   redraw = Math.max(redraw, 2);
 }
 mbn.addEventListener("click", () => midesSet(!midesOn));
+if (SHOW_INDEX) document.querySelector(".top .idx").style.display = "block"; /* r130 */
 if (SHOW_MIDES) mbn.style.display = "block"; /* r124: hidden by CSS until here (no flash before the scripts load) */
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),

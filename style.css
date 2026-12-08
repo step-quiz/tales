@@ -440,6 +440,7 @@ h1 {
   margin: 0 0 10px;
 }
 .idx {
+  display: none; /* r130: shown by app.js only with ?index=1 */
   flex: none;
   padding: 3px 10px;
   border: 1.5px solid currentColor;

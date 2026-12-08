@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesures indirectes</title>
+<title>Mesurar indirectament</title>
 <meta name="description" content="Sis problemes de mesura indirecta en 3D (semblança i teorema de Tales).">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r129 · 2026-12-08">
+<meta name="build" content="r130 · 2026-12-08">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
@@ -58,13 +58,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 </head>
 <body>
 <header class="tit">
-<h1><span class="ic" aria-hidden="true">📐</span>Mesures indirectes</h1>
+<h1><span class="ic" aria-hidden="true">📐</span>Mesurar indirectament</h1>
 <p>Teorema de Tales</p>
 </header>
 <main class="panel">
 <label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
 <label class="fila" title="Mostra a l’escena les mides de la fitxa">Mides<input class="sw" type="checkbox" role="switch" name="mides"></label>
 <label class="fila" title="La fitxa afegeix dades que no calen">Dades sobrants<input class="sw" type="checkbox" role="switch" name="distractors"></label>
+<label class="fila" title="Mostra a l’escena un botó per tornar a aquesta pàgina">Enllaç a índex<input class="sw" type="checkbox" role="switch" name="index"></label>
 <a class="go" id="go" href="escenes.html">Començar</a>
 <button class="cp" id="cp" type="button">Copia l’enllaç</button>
 </main>
@@ -74,6 +75,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <dt>Tour</dt><dd>Afegeix a l’escena un botó que fa una visita guiada: la càmera s’atura als llocs clau del problema.</dd>
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
 <dt>Dades sobrants</dt><dd>La fitxa afegeix dades que no calen per resoldre el problema.</dd>
+<dt>Enllaç a índex</dt><dd>Afegeix a l’escena un botó «Índex» que torna a aquesta pàgina.</dd>
 </dl>
 </details>
 <footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
@@ -82,7 +84,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 </footer>
 <script>
 (() => {
-  const FL = ["tour", "mides", "distractors"],
+  const FL = ["tour", "mides", "distractors", "index"],
     KEY = "tales-flags",
     sw = FL.map(k => document.querySelector('input[name="' + k + '"]')),
     go = document.getElementById("go"),

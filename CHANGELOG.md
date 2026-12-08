@@ -143,3 +143,15 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   castW through the new `castVia` hook in cast() (walker option `cv`). Checked: static OK; a/b/c home + Tour viewed,
   0 page errors; the three measuring phases viewed frame by frame (virtual clock), hand on the post-shadow line, on
   the ground line beside the pole and on the ring-shadow centre on the wall; her shadow never covers them.
+- r130 (`meta build` = "r130 · 2026-12-08"; owner: finish the teen motion, apply the sentence review, "Enllaç a índex"
+  flag, walking feet slide like a moonwalk). **Texts**: the 22 edits of the sentence-review artifact (cards.js: captions,
+  hypotheses, data of scenes 1-6; scene 4 has no hypothesis line now; every ask ends "Expressa el resultat en metres.";
+  title "Mesurar indirectament" in both pages, h1s and `document.title`); replies written in the artifact.
+  **Teens** (scene 6): `tIdle`/`hiFive` in scene-pati.js, occasional pseudo-random bursts on top of each built pose,
+  never in step; idStep accepts ov() === 2 (no redraw). **Flag**: index.html 4th switch "Enllaç a índex" (`index`,
+  saved in `tales-flags`, "Més informació" line added); escenes.html hides `.idx` in CSS, app.js shows it with
+  `?index=1` (`SHOW_INDEX`, cards.js). **Feet**: foot-plant IK active through the start/stop ramps, knee-clamp
+  compensation, lateral roll fix (HANDOFF §4); act "pamsg" side-steps instead of sliding (crouched contact slip
+  .57 -> .09 m/s, lift <= 5.7 cm). Checked: static OK; teen bursts timeline over 120 s (15 figures, unsynchronised, base
+  restored, reduced motion static) and frames of the high five / sitting circle; slip and joint-step measurements in 6
+  scenes; shots of all 18 variants (home + Tour), 0 page errors.
