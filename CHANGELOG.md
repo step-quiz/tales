@@ -237,3 +237,8 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   the home views now show most values (only the really tiny cotes stay compact: scene 1 stake and its shadow,
   scene 3 puddle, scene 5 4,3 m and eye height, scene 6 10/18/4 pams) and a few zoom steps show them. Checked: static
   OK; Mides home + zoom in scenes 1-6 at 400x780; 18 variants, 0 page errors.
+- r143 (`meta build` = "r143 · 2026-12-08"; owner: scene 1 "82 cm" and scene 6 "4 pams" were always compact, at any
+  angle and zoom): short cotes can never reach .9 x their label on screen, so the compact rule gets an absolute floor:
+  compact only when the projected cote < min(.9 x label width, 24 px), full again above min(1.05 x, 27 px). Checked
+  with Mides on at every Tour stop of scenes 1 and 6 (400x780): 82 cm, 1 m, 4 pams and 10 pams now show their values;
+  the home views keep only the really tiny cotes compact. Static OK; 18 variants, 0 page errors.

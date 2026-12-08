@@ -208,7 +208,7 @@ function midesLabels() {
   }
 }
 /* r141 (owner): a cote too small on screen to be read becomes a compact pill (an arrow, no value, no lines): compact
-   when its screen length < .9 x the full label width (r142, was 1.3), full again above 1.05 x (no flicker at the limit). The full
+   when its screen length < min(.9 x the full label width, 24 px) (r143: short cotes like the 82 cm stake shadow or the 4-span wall shadow could never reach .9 x at any zoom), full again above min(1.05 x, 27 px) (no flicker at the limit). The full
    width is measured while the label shows its value. Returns 1 when a cote changed (one more redraw). */
 const _ca = new T.Vector3(),
   _cb = new T.Vector3();
@@ -220,7 +220,8 @@ function cotaFit(l, w, h) {
   if (!l.cmp && l.e.offsetWidth) l.fw = l.e.offsetWidth;
   if (a.z < 1 && b.z < 1 && l.fw) {
     const s = Math.hypot(((a.x - b.x) * w) / 2, ((a.y - b.y) * h) / 2);
-    c = l.cmp ? (s < 1.05 * l.fw ? 1 : 0) : s < 0.9 * l.fw ? 1 : 0;
+    l.sl = s;
+    c = l.cmp ? (s < Math.min(1.05 * l.fw, 27) ? 1 : 0) : s < Math.min(0.9 * l.fw, 24) ? 1 : 0;
   }
   let ch = 0;
   if (c !== l.cmp) {

@@ -111,7 +111,7 @@ function cota(a, b, t, n, o) {
   l.e.className = "lb md";
   /* r141 (owner video: zoomed out, the cote line gets shorter than its label and the values pile up): the label
      keeps the cote's ends (ca, cb), text and lines; tick (app.js, cotaFit) shows a compact pill with an arrow
-     and hides the lines while the cote is shorter on screen than .9 x its label (r142) */
+     and hides the lines while the cote is shorter on screen than min(.9 x its label, 24 px) (r143) */
   l.ca = A;
   l.cb = B;
   l.ct = t;
