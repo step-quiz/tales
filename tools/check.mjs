@@ -58,7 +58,9 @@ ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(js), 'no identif
 ok(!/localStorage|sessionStorage|indexedDB|window\.storage|window\.fs\b|api\.anthropic\.com/.test(html), 'no storage / forbidden APIs');
 const hosts = [...html.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map(m => m[1]);
 // the 3rd host is the page's own canonical URL (<link rel="canonical">, r110), not a dependency
-const allowed = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com', 'https://tales.step-quiz.net'];
+const allowed = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com', 'https://tales.step-quiz.net',
+  // r123 author footer: licence links + the CC badge image (no scripts)
+  'https://creativecommons.org', 'https://licensebuttons.net', 'https://opensource.org'];
 ok(hosts.every(h => allowed.includes(h)), 'external hosts allowed: ' + [...new Set(hosts)].join(', '));
 ok(/three\.js\/r128\/three\.min\.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1\/ey98U3t2vZ0qQ=="/.test(html), 'three.js r128 with SRI');
 const bs = html.match(/<meta name="build" content="([^"]+)"/);

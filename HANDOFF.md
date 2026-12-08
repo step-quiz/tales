@@ -44,6 +44,7 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   dashed extension lines, end ticks, `.lb.md` label; surplus data too with `?distractors=1`) and keeps the pink "?"
   mark on the unknown (`midesSet`, `pinkStep` paused). Off at every scene change (`build` -> `midesSet(0)`), may stay on
   during the Tour. Labels avoid each other on screen (`midesLabels`, 11 candidate spots). Never the unknown's value.
+- **Scene page chrome (r123):** `.top` = "Índex" link (index.html) + h1 (30 % smaller); author footer `.peu` (operacions pill) fixed from 768 px wide (fitPanel reserves 56 px), in the flow on phones.
 - **URL flags (r120; start page r121):** `index.html` is the start page (operacions-style, Apple switches, all OFF by
   default, remembered in localStorage `tales-flags` = the only storage of the project); `escenes.html` reads `URLQ` (cards.js): `tour=1`
   shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `vista` the view read-out;

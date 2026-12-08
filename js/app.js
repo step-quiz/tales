@@ -562,7 +562,7 @@ function fitPanel() {
   }
   const top = pn.getBoundingClientRect().top + scrollY,
     cp = document.getElementById("cap").offsetHeight,
-    av = innerHeight - top - cp - 8 - 12;
+    av = innerHeight - top - cp - 8 - 12 - (innerWidth >= 768 ? 56 : 0); /* r123: floating author footer */
   let pw = Math.max(480, Math.round(av * 1.6) + 8);
   /* projector screens 16:10 / 4:3: shrink the stage so the statement card (min 320 px + 30 px gap) stays beside it */
   const rw = document.querySelector(".row").clientWidth - 350;
