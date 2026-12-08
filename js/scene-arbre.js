@@ -259,6 +259,10 @@ function buildTree() {
   }
   pink(vec3(0, 0, 0), vec3(0, H, 0), Math.max(0.07, 0.012 * H));
   const f = Math.max(1, d.sh / 7.23);
+  /* r119 Mides: data of the card */
+  cota(vec3(0, 0.04, 0), vec3(-d.sh, 0.04, 0), fmtNum(d.sh) + " m", vec3(0, 1, 0));
+  cota(vec3(px, 0, pz + 0.35), vec3(px, d.po, pz + 0.35), fmtNum(d.po) + " m", vec3(1, 0, 0));
+  cota(vec3(px, 0.04, pz - 0.35), vec3(px - d.ps, 0.04, pz - 0.35), Math.round(d.ps * 100) + " cm", vec3(0, 1, 0));
   return {
     /* Home view (r101, owner R1): oblique from the side, so the tree shadow, the pole and its shadow and the
        narrator are all visible at once (r96 looked along the sun and hid both shadows behind their objects). */

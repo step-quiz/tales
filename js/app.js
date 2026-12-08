@@ -82,6 +82,7 @@ function build(i, d) {
   pinkMark = null;
   sightLine = null;
   dashLines = [];
+  midesG = [];
   sheepAnim = [];
   ducks = [];
   mothState = null;
@@ -141,6 +142,15 @@ document.getElementById("tabs").addEventListener("keydown", e => {
   B[j].click();
 });
 /* "Tour" button: camera flies through the stops of the scene (v.tour = [az,el,r,tx,ty,tz,travel s,hold s,exact]) and HOLDS still at each one (maths: right angles, parallels, alignments, equal angles; NEVER a plan/top-down view nor a flat orthogonal elevation: the pupils must draw the 2D scheme themselves), then returns home; ~20-27 s. Any user input stops it where it is. */
+/* r119 "Mides" button (top right, mirror of Tour): toggles the cotes of the scene; kept across scenes and Tour */
+const mbn = document.getElementById("mb");
+mbn.addEventListener("click", () => {
+  midesOn = midesOn ? 0 : 1;
+  mbn.classList.toggle("on", !!midesOn);
+  mbn.setAttribute("aria-pressed", midesOn ? "true" : "false");
+  midesG.forEach(g => (g.visible = !!midesOn));
+  redraw = Math.max(redraw, 2);
+});
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),
   tpf = tpn.querySelector(".fg"),
@@ -820,7 +830,7 @@ function tick() {
       h = stage.clientHeight;
     for (const l of labels) {
       const v = world.localToWorld(l.p.clone()).project(cam);
-      if (v.z > 1 || l.h) {
+      if (v.z > 1 || l.h || (l.md && !midesOn)) {
         l.e.style.display = "none";
         continue;
       }

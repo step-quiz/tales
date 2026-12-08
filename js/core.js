@@ -82,6 +82,22 @@ function dashLine(a, b, dash, gap, c) {
   dashLines.push({ g, ds });
   return g;
 }
+/* r119 "Mides" (owner): dimension lines (cotes) of the statement data, drawn only while the Mides button is on: one solid
+   segment a-b + two end ticks along n (unit, local), yellow, screen-constant width (dashLines), and a label at the middle. */
+let midesOn = 0,
+  midesG = [];
+function cota(a, b, t, n) {
+  const L = [[a, b]];
+  [a, b].forEach(p => L.push([p.clone().addScaledVector(n, -0.2), p.clone().addScaledVector(n, 0.2)]));
+  L.forEach(([p, q]) => {
+    const g = dashLine(p, q, p.distanceTo(q), 1, 0xffd23f);
+    g.visible = !!midesOn;
+    midesG.push(g);
+  });
+  const o = label(a.clone().add(b).multiplyScalar(0.5), t);
+  o.md = 1;
+  o.e.className = "lb md";
+}
 const _dw = new T.Vector3();
 function dashWidth() {
   if (!dashLines.length) return;

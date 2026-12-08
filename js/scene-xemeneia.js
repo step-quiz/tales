@@ -226,6 +226,12 @@ function buildChimney() {
   forest(0, zc, 190, 1.7 * r, 1.7 * r + 140, 251);
   pink(vec3(0, 0, zT), vec3(0, H, zT), Math.max(0.08, 0.012 * H));
   const eP = z => [0, -Math.atan2(H - d.e, z - zT), Math.hypot(z - zT, H - d.e), 0, H, zT, 3, 4.5, 1];
+  /* r119 Mides: data of the card */
+  cota(vec3(0.45, 0, zF), vec3(0.45, d.h, zF), fmtNum(d.h) + " m", vec3(0, 0, 1));
+  cota(vec3(0.6, 0.04, zF), vec3(0.6, 0.04, zP), fmtNum(d.d) + " m", vec3(0, 1, 0));
+  cota(vec3(1.3, 0.04, zF), vec3(1.3, 0.04, zE1), fmtNum(d.f) + " m", vec3(0, 1, 0));
+  cota(vec3(0.6, 0.04, zP), vec3(0.6, 0.04, zE2), fmtNum(d.b) + " m", vec3(0, 1, 0));
+  cota(vec3(0.45, 0, zE2), vec3(0.45, d.e, zE2), Math.round(d.e * 100) + " cm", vec3(0, 0, 1));
   return {
     az: 0.3,
     el: 0.06,
