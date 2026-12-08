@@ -258,7 +258,13 @@ const URB = [
   { skin: 0x6e4630, hair: 0x121010, shirt: 0xb5332e, shorts: 0x2f3a4f, boots: 0xf2f2ee, sock: 0xf2f2ee, hat: 0, dome: 1, hood: 1 },
   { skin: 0xd8a27c, hair: 0x3b2416, shirt: 0x56704a, shorts: 0x1f2430, boots: 0xe9e4d8, sock: 0xe9e4d8, hat: 0, style: "pony", pack: 0x2b2f36 },
   { skin: 0xb07a55, hair: 0x1a1210, shirt: 0x3d6fa8, shorts: 0x262a33, boots: 0xf4f4f0, sock: 0xf4f4f0, hat: 0, dome: 1 },
-  { skin: 0xe8bf9c, hair: 0x8a5a2e, shirt: 0xc9a4c8, shorts: 0x3b4a66, boots: 0xffffff, sock: 0xffffff, hat: 0, style: "pony" }
+  { skin: 0xe8bf9c, hair: 0x8a5a2e, shirt: 0xc9a4c8, shorts: 0x3b4a66, boots: 0xffffff, sock: 0xffffff, hat: 0, style: "pony" },
+  { skin: 0x7a4a30, hair: 0x2a1410, shirt: 0xf3f1ea, shorts: 0xb9a17c, boots: 0xffffff, sock: 0xffffff, hat: 0, style: "pony", pack: 0xc0392b },
+  { skin: 0x9a6a48, hair: 0x15110f, shirt: 0xb89c78, shorts: 0x6f87a8, boots: 0x2a2a2a, sock: 0xe6e1d3, hat: 0, dome: 1, pack: 0xc8c2b8 },
+  { skin: 0xe2b48e, hair: 0x2c1d14, shirt: 0x6e6e72, shorts: 0x2b2f3a, boots: 0xf2f2ee, sock: 0xf2f2ee, hat: 0, dome: 1, hood: 1 },
+  { skin: 0xd09a72, hair: 0x1a120e, shirt: 0x5b3a8c, shorts: 0x23262c, boots: 0xf4f4f0, sock: 0xf4f4f0, hat: 0, dome: 1, hood: 1 },
+  { skin: 0xf0c9a6, hair: 0xc9a06a, shirt: 0xc94f4f, shorts: 0x3b5a86, boots: 0xe0563a, sock: 0xffffff, hat: 0, style: "pony" },
+  { skin: 0xc8946c, hair: 0x241812, shirt: 0xe7dcc6, shorts: 0x2f3a4f, boots: 0x7a5ad0, sock: 0xffffff, hat: 0, dome: 1, pack: 0xd2742c }
 ];
 function teen(x, z, yaw, o) {
   const g = person(x, z, o);
@@ -276,6 +282,18 @@ function sitPose(g) {
     U.lg[q].rotation.z = q * 0.14;
     U.ag[q].rotation.x = -0.95;
     U.eb[q].rotation.x = -0.35;
+  });
+}
+/* sitting on a 46 cm bench seat: thigh horizontal, shin vertical, forearms on the thighs */
+function benchPose(g) {
+  const U = g.U;
+  g.position.y -= 0.34;
+  [-1, 1].forEach(q => {
+    U.lg[q].rotation.x = -Math.PI / 2;
+    U.kn[q].rotation.x = Math.PI / 2;
+    U.lg[q].rotation.z = q * 0.06;
+    U.ag[q].rotation.x = -0.55;
+    U.eb[q].rotation.x = -0.9;
   });
 }
 /* hand to the mouth (arm q), with food f (mesh) in the hand */
@@ -319,7 +337,44 @@ function teens() {
   B.U.hd.rotation.x = 0.08;
   castPerson(ax, az, 1, URB[3]);
   castPerson(bx, bz, 1, URB[4]);
-  /* 3 two strolling side by side along the court */
+  /* 3 two sitting on the bench (24, -4), facing the court, turned towards each other (owner photo: bench chat) */
+  [
+    [-4.42, URB[7], 0.35],
+    [-3.58, URB[8], -0.35]
+  ].forEach(([z, o, tw]) => {
+    const g = teen(23.97, z, -Math.PI / 2, o);
+    benchPose(g);
+    g.U.tr.rotation.y = tw;
+    g.U.hd.rotation.y = tw * 0.9;
+    castPerson(23.97, z, 1, { sy: 0.72 });
+  });
+  /* 4 high five (owner photo): right hand of A meets left hand of B, palms raised */
+  const hx = 9.2,
+    hz = 7.6,
+    C = teen(hx, hz, Math.PI / 2, URB[9]),
+    D = teen(hx + 0.6, hz, -Math.PI / 2, URB[10]);
+  [
+    [C, 1],
+    [D, -1]
+  ].forEach(([g, q]) => {
+    g.U.ag[q].rotation.x = -2.45;
+    g.U.ag[q].rotation.z = -q * 0.12;
+    g.U.eb[q].rotation.x = -0.25;
+    g.U.hd.rotation.x = -0.1;
+  });
+  castPerson(hx, hz, 1, URB[9]);
+  castPerson(hx + 0.6, hz, 1, URB[10]);
+  /* 5 three standing by the fence (z = 26), chatting in a small triangle (owner photo: group by the fence) */
+  [
+    [14.45, 25.45, URB[11]],
+    [15.0, 24.35, URB[12]],
+    [15.6, 25.4, URB[2]]
+  ].forEach(([x, z, o], i) => {
+    const g = teen(x, z, Math.atan2(15 - x, 25.07 - z), o);
+    if (i === 1) [-1, 1].forEach(q => (g.U.ag[q].rotation.z = q * 0.08));
+    castPerson(x, z, 1, o);
+  });
+  /* 6 two strolling side by side along the court */
   [
     [URB[5], 0, { two: 1 }],
     [URB[6], 0.7, { three: 1 }]
@@ -389,8 +444,8 @@ function buildCourt() {
     pine(x, z, s);
     cast(firHull(s, 12), x, z);
   });
-  bench(24, 15, Math.PI / 2);
-  bench(24, -4, Math.PI / 2);
+  bench(24, 15, -Math.PI / 2);
+  bench(24, -4, -Math.PI / 2);
   /* four baskets (two transversal courts, FIBA-like: ring centre 1.6 m inside the side line, poles 1 m outside) */
   [-10, 10].forEach(z => {
     basket(d.d, H, 1, d.d - 0.405 - xp, z);

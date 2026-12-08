@@ -73,7 +73,9 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very subtle court lines (owner
   exception to "no ground lines": painted court markings only, `courtLines`). Secondary teens (`teens()`, owner
   request r127c, overriding the old "figurants" decline for this scene only): urban outfits `URB`, a sitting circle
-  (one eats a sandwich), a joking pair (apple, gentle push), two strollers (walk2/walk3); static poses except the
+  (one eats a sandwich), a joking pair (apple, gentle push), r127d (owner photos): two on the bench at (24, -4)
+  (`benchPose`, benches now face the court), a high five at (9.2..9.8, 7.6), three chatting by the z = 26 fence;
+  two strollers (walk2/walk3); static poses except the
   strollers' walker timeline; shadows via `castPerson`.
   Pending: hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts (draft,
   sentence review), tab label wraps to a 2nd row below ~1150 px.

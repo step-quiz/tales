@@ -119,3 +119,5 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   inside the line, pole 1 m outside); `V6_` = {3.2, 3.6, 0.8} / {3.6, 3.6, 0.6} / {4, 3.6, 1.25} (H unchanged);
   `teens()` (sitting circle, joking pair with apple + push, two strollers), urban outfits, computed shadows;
   app.js `fmtCard`/`cR` index-5 leftovers from the old thumb scene fixed.
+  r127d (same build, owner reference photos of teens): bench chat (`benchPose`, benches turned to face the court),
+  high five, small group by the fence; 6 more urban outfits in `URB`.
