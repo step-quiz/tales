@@ -3,115 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesures indirectes · configuració</title>
-<meta name="description" content="Configuració de les escenes de mesura indirecta: botons Tour i Mides, dades sobrants, joc de dades.">
-<meta name="color-scheme" content="light dark">
-<meta name="build" content="r120 · 2026-12-08">
+<title>Mesures indirectes</title>
+<meta name="description" content="Cinc problemes de mesura indirecta en 3D (semblança i teorema de Tales).">
+<meta name="author" content="David Arso Civil">
+<meta name="build" content="r121 · 2026-12-08">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?r=120">
 <style>
-/* r120 flags page (owner): the teacher sets the URL flags of escenes.html here. No storage: the choices live in this
-   page's own query string (history.replaceState), so a bookmark of this page keeps them. */
-.cfg{max-width:720px}
-.cfg h1{margin:0 0 4px}
-.cfg .sub{margin:0 0 18px}
-.cfg fieldset{background:var(--card);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:0 0 22px;padding:12px 16px 14px}
-.cfg legend{font:700 22px/1 "Barlow Condensed",sans-serif;padding:0 6px;background:var(--bg);border:3px solid var(--ink)}
-.cfg label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
-.cfg input[type=checkbox],.cfg input[type=radio]{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:#9c3b2e}
-.cfg .hint{display:block;font-size:15px;opacity:.8}
-.cfg .row2{display:flex;flex-wrap:wrap;gap:6px 22px}
-.cfg select{font:inherit;padding:4px 8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
-.cfg .go{display:inline-block;font:700 26px/1 "Barlow Condensed",sans-serif;padding:12px 22px;background:var(--cap);color:#1c1c1a;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none}
-.cfg .go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
-.cfg .link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
-.cfg code{font-size:14px;word-break:break-all;background:var(--card);border:2px solid var(--ink);padding:4px 8px}
-.cfg button.cp{font:700 18px/1 "Barlow Condensed",sans-serif;padding:7px 12px;background:var(--card);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
-.cfg #ok{font-size:15px}
+/* r121 (owner): start page in the style of the step-quiz/operacions index (title, one panel, floating footer pill
+   with the author), Apple-style on/off switches, one big "Començar" button. All flags OFF by default; the browser
+   remembers the last choice (localStorage "tales-flags", owner request: the only storage of the project, this page only). */
+:root{--text-main:#1e293b;--text-soft:#475569;--text-muted:#64748b;--border-light:#e2e8f0;--border-heavy:#cbd5e1;--accent:#3b82f6;--accent-dark:#1d4ed8;--on:#34c759;--corba:cubic-bezier(.28,.11,.32,1)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--text-main);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;padding:6vh 14px calc(80px + env(safe-area-inset-bottom,0px))}
+.tit{text-align:center;margin-bottom:26px}
+.tit h1{margin:0;font-size:38px;font-weight:800;color:#0f172a;display:flex;align-items:center;justify-content:center;gap:10px;animation:puja .5s var(--corba) .1s both}
+.tit h1 span.ic{font-size:44px;line-height:1}
+.tit p{margin:2px 0 0;font-size:19px;color:#3486e4;animation:puja .5s var(--corba) .25s both}
+.panel{width:340px;max-width:100%;background:#eff6ff;border:1px solid var(--border-heavy);border-radius:16px;box-shadow:0 10px 25px -5px rgba(0,0,0,.05);padding:10px 22px 22px;animation:puja .3s var(--corba) .45s both}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-heavy);font-size:18px;font-weight:600;cursor:pointer}
+.fila:last-of-type{border-bottom:0}
+/* Apple-style switch: a real checkbox (role=switch), keyboard and screen readers work as usual */
+.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0;border-radius:999px;background:#e9e9eb;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);cursor:pointer;transition:background-color .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .25s var(--corba)}
+.sw:checked{background:var(--on)}
+.sw:checked::after{transform:translateX(20px)}
+.sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go{display:block;width:100%;margin-top:18px;padding:15px 0;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 22px/1 'Segoe UI',system-ui,-apple-system,sans-serif;text-align:center;text-decoration:none;box-shadow:0 6px 16px -6px rgba(59,130,246,.7);transition:background-color .2s,transform .2s}
+.go:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.go:focus-visible{outline:3px solid #0f172a;outline-offset:3px}
+.cp{display:block;margin:12px auto 0;padding:4px 8px;border:0;background:none;color:var(--text-soft);font:14px 'Segoe UI',system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.cp:hover{color:var(--text-main)}
+@keyframes puja{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* footer pill: same as step-quiz/operacions css/peu.css */
+.peu{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:5px 16px 5px 7px;border:1px solid var(--border-light);border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 8px 24px -10px rgba(15,23,42,.3),0 1px 3px rgba(15,23,42,.08);color:var(--text-soft);font-size:13px;line-height:1.3;white-space:nowrap}
+.peu a{color:inherit}
+.peu strong{color:var(--text-main)}
+.peu-cc{flex:none;display:block;background:var(--border-light);width:62px;height:22px;overflow:hidden;border-radius:4px;line-height:0}
+.peu-cc img{display:block;width:62px;height:22px;border:0;font-size:0}
+.peu-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.peu-llicencies{display:none}}
+@media (max-width:560px){.peu{font-size:12px;gap:8px;padding-right:12px}.peu-dept{display:none}.tit h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.tit h1,.tit p,.panel{animation:none}.sw,.sw::after{transition:none}}
 </style>
 </head>
 <body>
-<main class="cfg">
-<h1>Mesures indirectes</h1>
-<p class="sub">Configuració per al professorat. Tria les opcions i obre les escenes, o copia l’enllaç per passar-lo als alumnes.</p>
-<form id="f">
-<fieldset><legend>Botons de l’escena</legend>
-<label><input type="checkbox" name="tour" checked><span>Botó «Tour»<span class="hint">Visita guiada de cada escena, amb parades als llocs clau.</span></span></label>
-<label><input type="checkbox" name="mides"><span>Botó «Mides»<span class="hint">Mostra a l’escena les mides de la fitxa i marca la incògnita amb «?».</span></span></label>
-</fieldset>
-<fieldset><legend>Fitxa</legend>
-<label><input type="checkbox" name="distractors"><span>Dades sobrants<span class="hint">La fitxa afegeix dades que no calen per resoldre el problema.</span></span></label>
-</fieldset>
-<fieldset><legend>Inici</legend>
-<label style="align-items:center">Escena inicial
-<select name="sc">
-<option value="arbre">1 · L’arbre</option>
-<option value="riu">2 · El riu</option>
-<option value="mirall">3 · El bassal</option>
-<option value="fanal">4 · El fanal</option>
-<option value="xemeneia">5 · La xemeneia</option>
-</select></label>
-<div class="row2" role="radiogroup" aria-label="Joc de dades">
-<span>Joc de dades:</span>
-<label><input type="radio" name="v" value="a" checked>a</label>
-<label><input type="radio" name="v" value="b">b</label>
-<label><input type="radio" name="v" value="c">c</label>
-</div>
-</fieldset>
-<fieldset><legend>Eines</legend>
-<label><input type="checkbox" name="vista"><span>Lectura de la vista<span class="hint">Mostra l’angle de la càmera (per triar vistes). No és per als alumnes.</span></span></label>
-</fieldset>
-</form>
-<a class="go" id="go" href="escenes.html">Obre les escenes</a>
-<div class="link"><code id="url"></code><button class="cp" id="cp" type="button">Copia l’enllaç</button><span id="ok" aria-live="polite"></span></div>
+<header class="tit">
+<h1><span class="ic" aria-hidden="true">📐</span>Mesures indirectes</h1>
+<p>Teorema de Tales</p>
+</header>
+<main class="panel">
+<label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
+<label class="fila" title="Mostra a l’escena les mides de la fitxa">Mides<input class="sw" type="checkbox" role="switch" name="mides"></label>
+<label class="fila" title="La fitxa afegeix dades que no calen">Dades sobrants<input class="sw" type="checkbox" role="switch" name="distractors"></label>
+<a class="go" id="go" href="escenes.html">Començar</a>
+<button class="cp" id="cp" type="button">Copia l’enllaç</button>
 </main>
+<footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
+<a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="62" height="22"></a>
+<span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
+</footer>
 <script>
 (() => {
-  const f = document.getElementById("f"),
+  const FL = ["tour", "mides", "distractors"],
+    KEY = "tales-flags",
+    sw = FL.map(k => document.querySelector('input[name="' + k + '"]')),
     go = document.getElementById("go"),
-    out = document.getElementById("url"),
-    ok = document.getElementById("ok"),
-    FL = ["tour", "mides", "distractors"],
-    q = new URLSearchParams(location.search),
-    hm = location.hash.slice(1).match(/^(arbre|riu|mirall|xemeneia|fanal)-([abc])/);
-  /* initial state: this page's own query (a bookmark), else the defaults in the markup; an old #scene-variant link keeps its scene */
-  if ([...q.keys()].length) {
-    FL.forEach(k => (f.elements[k].checked = q.get(k) === "1"));
-    f.elements.vista.checked = q.has("vista");
-    if (q.get("sc")) f.elements.sc.value = q.get("sc");
-    if (/^[abc]$/.test(q.get("v") || "")) f.elements.v.value = q.get("v");
-  }
-  if (hm) {
-    f.elements.sc.value = hm[1];
-    f.elements.v.value = hm[2];
-  }
+    cp = document.getElementById("cp"),
+    hm = location.hash.slice(1).match(/^(arbre|riu|mirall|xemeneia|fanal)-[abc]$/);
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+  } catch (_) {}
+  sw.forEach((s, i) => (s.checked = saved[FL[i]] === 1)); /* default: all OFF */
   function upd() {
     const p = new URLSearchParams(),
-      me = new URLSearchParams();
-    FL.forEach(k => {
-      if (f.elements[k].checked) p.set(k, "1");
-      me.set(k, f.elements[k].checked ? "1" : "0");
+      st = {};
+    sw.forEach((s, i) => {
+      st[FL[i]] = s.checked ? 1 : 0;
+      if (s.checked) p.set(FL[i], "1");
     });
-    if (f.elements.vista.checked) p.set("vista", ""), me.set("vista", "");
-    me.set("sc", f.elements.sc.value);
-    me.set("v", f.elements.v.value);
-    const s = p.toString().replace(/vista=(&|$)/, "vista$1"),
-      href = "escenes.html" + (s ? "?" + s : "") + "#" + f.elements.sc.value + "-" + f.elements.v.value;
-    go.href = href;
-    out.textContent = new URL(href, location.href).href;
-    ok.textContent = "";
+    const q = p.toString();
+    go.href = "escenes.html" + (q ? "?" + q : "") + (hm ? "#" + hm[0] : "");
     try {
-      history.replaceState(null, "", "?" + me.toString().replace(/vista=(&|$)/, "vista$1"));
+      localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}
   }
-  f.addEventListener("change", upd);
-  document.getElementById("cp").addEventListener("click", () => {
-    const t = out.textContent;
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(t).then(() => (ok.textContent = "Copiat"), () => (ok.textContent = "No s’ha pogut copiar: selecciona l’enllaç"));
-    else ok.textContent = "Selecciona l’enllaç i copia’l";
+  sw.forEach(s => s.addEventListener("change", upd));
+  cp.addEventListener("click", () => {
+    const t = new URL(go.getAttribute("href"), location.href).href,
+      done = ok => {
+        cp.textContent = ok ? "Copiat ✓" : t;
+        setTimeout(() => (cp.textContent = "Copia l’enllaç"), ok ? 2000 : 8000);
+      };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(1), () => done(0));
+    else done(0);
   });
   upd();
 })();

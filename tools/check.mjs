@@ -66,15 +66,17 @@ ok(!!bs, 'build stamp: ' + (bs ? bs[1] : 'missing'));
 ok(!/polygonOffset/.test(js), 'no polygonOffset');
 ok(!/flatShading/.test(js), 'no flatShading');
 
-// r120: index.html = the teacher's flags page; it opens escenes.html with ?tour/?mides/?distractors/?vista
+// r120/r121: index.html = the start page (flags: Apple-style switches, all OFF by default, remembered in localStorage
+// "tales-flags": the project's only storage, owner request r121); it opens escenes.html with ?tour/?mides/?distractors
 {
   const ix = fs.readFileSync(new URL('../index.html', import.meta.url).pathname, 'utf8'),
     ib = (ix.match(/<meta name="build" content="r(\d+)/) || [])[1];
-  ok(/escenes\.html/.test(ix), 'index.html (flags page) links escenes.html');
-  ok(ib === buildNum && new RegExp('style\\.css\\?r=' + buildNum).test(ix), 'index.html build and ?r= equal escenes.html (r' + ib + ')');
-  ok(!/localStorage|sessionStorage|indexedDB|alert\(|confirm\(|prompt\(|api\.anthropic\.com/.test(ix), 'index.html: no storage / dialogs');
+  ok(/escenes\.html/.test(ix), 'index.html (start page) links escenes.html');
+  ok(ib === buildNum, 'index.html build equals escenes.html (r' + ib + ')');
+  ok(!/sessionStorage|indexedDB|alert\(|confirm\(|prompt\(|api\.anthropic\.com/.test(ix), 'index.html: no dialogs / forbidden APIs');
+  ok([...ix.matchAll(/localStorage\.(?:get|set)Item\((\w+|"[^"]*")/g)].every(m => m[1] === 'KEY') && /KEY = "tales-flags"/.test(ix), 'index.html: storage only under the key tales-flags');
+  ok(/David Arso Civil/.test(ix), 'index.html: author footer');
   ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(ix), 'index.html: no identifier named claude');
 }
-
 if (fails.length) { console.log('\nFAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('\nall static checks passed');
