@@ -195,19 +195,19 @@ function courtLines(S) {
 }
 /* Basket: ring at (x, H, 0), board facing s (+1 = +x), pole 'arm' m behind the board; vertical pole + inclined beam
    (owner photos), all with computed shadows */
-function basket(x, H, s, arm) {
+function basket(x, H, s, arm, z0) {
   const steel = mat(0x2f3d4a),
     rg = new T.Mesh(new T.TorusGeometry(0.225, 0.012, 6, 28), mat(0xd9541e)),
     bf = x - s * 0.375 /* board face */,
     bb = x - s * 0.405 /* board back */,
     xp = bb - s * arm /* pole axis */;
   rg.rotation.x = Math.PI / 2;
-  add(rg, x, H, 0);
+  add(rg, x, H, z0);
   for (let i = 0; i < 24; i++) {
     const P = [];
     for (const a of [(i * Math.PI) / 12, ((i + 1) * Math.PI) / 12]) {
       const cx = x + 0.225 * Math.cos(a),
-        cz = 0.225 * Math.sin(a);
+        cz = z0 + 0.225 * Math.sin(a);
       for (const [dr, dy] of [
         [-0.012, 0],
         [0.012, 0],
@@ -219,40 +219,124 @@ function basket(x, H, s, arm) {
     castW(P);
   }
   const o = (a, b) => [Math.min(a, b), Math.max(a, b)];
-  pBox(...o(bf, x - s * 0.215), H - 0.012, H + 0.012, -0.05, 0.05, mat(0xd9541e));
-  add(new T.Mesh(new T.BoxGeometry(0.03, 1.05, 1.8), mat(0xf6f6f2)), (bf + bb) / 2, H + 0.375, 0);
+  pBox(...o(bf, x - s * 0.215), H - 0.012, H + 0.012, z0 - 0.05, z0 + 0.05, mat(0xd9541e));
+  add(new T.Mesh(new T.BoxGeometry(0.03, 1.05, 1.8), mat(0xf6f6f2)), (bf + bb) / 2, H + 0.375, z0);
   {
     const f = new T.Mesh(new T.PlaneGeometry(1.8, 1.05), new T.MeshLambertMaterial({ map: tBd }));
     f.rotation.y = (s * Math.PI) / 2;
-    add(f, bf + s * 0.001, H + 0.375, 0);
+    add(f, bf + s * 0.001, H + 0.375, z0);
   }
-  castW(boxPts(...o(bf, bb), H - 0.15, H + 0.9, -0.9, 0.9));
-  pBar(vec3(xp, 0, 0), vec3(xp, H - 0.45, 0), 0.075, steel);
-  pBar(vec3(xp, H - 0.5, 0), vec3(bb - s * 0.04, H + 0.25, 0), 0.06, steel);
-  pBox(xp - 0.25, xp + 0.25, 0, 0.03, -0.25, 0.25, mat(0x5a5f66));
+  castW(boxPts(...o(bf, bb), H - 0.15, H + 0.9, z0 - 0.9, z0 + 0.9));
+  pBar(vec3(xp, 0, z0), vec3(xp, H - 0.45, z0), 0.075, steel);
+  pBar(vec3(xp, H - 0.5, z0), vec3(bb - s * 0.04, H + 0.25, z0), 0.06, steel);
+  pBox(xp - 0.25, xp + 0.25, 0, 0.03, z0 - 0.25, z0 + 0.25, mat(0x5a5f66));
 }
-/* Futsal goal on the short side z = zl, opening towards the court (sz = +1: +z); posts at x = 10 -+ 1.54 (3 m inside),
+/* Futsal goal on the short side z = zl, opening towards the court (sz = +1: +z); posts at x = 12 -+ 1.54 (3 m inside),
    2 m to the top of the crossbar, square 8 cm; back frame and struts (red) 0.9 m behind */
 function futGoal(zl, sz) {
   const gw = mat(0xf2f2ee),
     gr = mat(0xb0362c),
     zb = zl - sz * 0.9;
-  pBox(8.38, 8.46, 0, 2, zl - 0.04, zl + 0.04, gw);
-  pBox(11.54, 11.62, 0, 2, zl - 0.04, zl + 0.04, gw);
-  pBox(8.38, 11.62, 1.92, 2, zl - 0.04, zl + 0.04, gw);
-  [8.42, 11.58].forEach(x => {
+  pBox(10.38, 10.46, 0, 2, zl - 0.04, zl + 0.04, gw);
+  pBox(13.54, 13.62, 0, 2, zl - 0.04, zl + 0.04, gw);
+  pBox(10.38, 13.62, 1.92, 2, zl - 0.04, zl + 0.04, gw);
+  [10.42, 13.58].forEach(x => {
     pBar(vec3(x, 0.02, zl), vec3(x, 0.02, zb), 0.02, gr);
     pBar(vec3(x, 1.6, zl), vec3(x, 0.02, zb), 0.02, gr);
   });
-  pBar(vec3(8.42, 0.02, zb), vec3(11.58, 0.02, zb), 0.02, gr);
+  pBar(vec3(10.42, 0.02, zb), vec3(13.58, 0.02, zb), 0.02, gr);
+}
+/* r127c (owner): secondary figures, teenagers in urban-style clothes (hoodies, plain tees, shorts, white trainers):
+   three sit on the ground chatting (one eats a sandwich), two stand joking (one pushes the other's shoulder gently,
+   the other eats an apple), two stroll along the court (walk2, walk3: they stop on their last step, no loop).
+   Static poses = fixed rotations of the rig (U.lg hips, U.kn knees, U.ak ankles, U.ag shoulders, U.eb elbows,
+   U.hd head); shadows: castPerson (sitting: height scaled .6). All far from the wall, the goal and the measured basket. */
+const URB = [
+  { skin: 0xc68a64, hair: 0x2a1b12, shirt: 0x23262c, shorts: 0x3b4a66, boots: 0xf2f2ee, sock: 0xf2f2ee, hat: 0, style: "pony", hood: 1 },
+  { skin: 0x8d5a3b, hair: 0x15110f, shirt: 0xd9a520, shorts: 0x2e3440, boots: 0xffffff, sock: 0xffffff, hat: 0, style: "puff" },
+  { skin: 0xe0b08a, hair: 0x6b4a2e, shirt: 0xf1efe8, shorts: 0x55657a, boots: 0x1e1e1e, sock: 0xe6e1d3, hat: 0, dome: 1 },
+  { skin: 0x6e4630, hair: 0x121010, shirt: 0xb5332e, shorts: 0x2f3a4f, boots: 0xf2f2ee, sock: 0xf2f2ee, hat: 0, dome: 1, hood: 1 },
+  { skin: 0xd8a27c, hair: 0x3b2416, shirt: 0x56704a, shorts: 0x1f2430, boots: 0xe9e4d8, sock: 0xe9e4d8, hat: 0, style: "pony", pack: 0x2b2f36 },
+  { skin: 0xb07a55, hair: 0x1a1210, shirt: 0x3d6fa8, shorts: 0x262a33, boots: 0xf4f4f0, sock: 0xf4f4f0, hat: 0, dome: 1 },
+  { skin: 0xe8bf9c, hair: 0x8a5a2e, shirt: 0xc9a4c8, shorts: 0x3b4a66, boots: 0xffffff, sock: 0xffffff, hat: 0, style: "pony" }
+];
+function teen(x, z, yaw, o) {
+  const g = person(x, z, o);
+  g.rotation.y = yaw;
+  return g;
+}
+/* sitting on the ground, knees up, hands on the knees (sy .6 shadow) */
+function sitPose(g) {
+  const U = g.U;
+  g.position.y -= 0.72;
+  [-1, 1].forEach(q => {
+    U.lg[q].rotation.x = -2.27; /* thigh 40 deg above the horizontal: knee at .37 m */
+    U.kn[q].rotation.x = 1.53; /* shin down-forward, sole on the ground */
+    U.ak[q].rotation.x = 0.74; /* foot flat */
+    U.lg[q].rotation.z = q * 0.14;
+    U.ag[q].rotation.x = -0.95;
+    U.eb[q].rotation.x = -0.35;
+  });
+}
+/* hand to the mouth (arm q), with food f (mesh) in the hand */
+function eatPose(g, q, f) {
+  const U = g.U;
+  U.ag[q].rotation.x = -0.35;
+  U.ag[q].rotation.z = -q * 0.22;
+  U.eb[q].rotation.x = -2.3;
+  f.position.set(q * 0.03, -0.62, 0.06);
+  U.eb[q].add(f);
+}
+function teens() {
+  const apple = () => new T.Mesh(new T.SphereGeometry(0.045, 8, 6), mat(0xc0392b)),
+    sandwich = () => new T.Mesh(new T.BoxGeometry(0.11, 0.05, 0.08), mat(0xd9b779));
+  /* 1 three sitting in a circle, chatting */
+  const cx = 16.5,
+    cz = 7;
+  [0, 1, 2].forEach(i => {
+    const a = (i * 2 * Math.PI) / 3 + 0.4,
+      x = cx + 0.75 * Math.sin(a),
+      z = cz + 0.75 * Math.cos(a),
+      g = teen(x, z, a + Math.PI, URB[i]);
+    sitPose(g);
+    if (i === 1) eatPose(g, 1, sandwich());
+    g.U.hd.rotation.x = i === 1 ? 0.05 : -0.12;
+    castPerson(x, z, 1, { sy: 0.6 });
+  });
+  /* 2 two standing, joking: B pushes A's shoulder gently, A laughs and eats an apple */
+  const ax = 13.6,
+    az = -6.9,
+    bx = 14.4,
+    bz = -6.4,
+    A = teen(ax, az, Math.atan2(bx - ax, bz - az), URB[3]),
+    B = teen(bx, bz, Math.atan2(ax - bx, az - bz), URB[4]);
+  eatPose(A, -1, apple());
+  A.U.hd.rotation.x = 0.18;
+  A.U.tr.rotation.z = 0.06;
+  B.U.ag[1].rotation.x = -1.25;
+  B.U.ag[1].rotation.z = 0.15;
+  B.U.eb[1].rotation.x = -0.35;
+  B.U.hd.rotation.x = 0.08;
+  castPerson(ax, az, 1, URB[3]);
+  castPerson(bx, bz, 1, URB[4]);
+  /* 3 two strolling side by side along the court */
+  [
+    [URB[5], 0, { two: 1 }],
+    [URB[6], 0.7, { three: 1 }]
+  ].forEach(([o0, dx, P]) => {
+    const o = Object.assign({}, o0, { walk: 1 }),
+      g = person(19.2 + dx, 15, o);
+    walker(g, 1, o, Object.assign({ go: 1, x0: 19.2 + dx, z0: 15, fy: Math.PI, moves: [{ x: 19.2 + dx, z: 3.5, v: 1.05 }] }, P));
+  });
 }
 function buildCourt() {
   const d = V6_[variant],
     k = 2 / d.gs,
     H = d.d * k + d.w,
-    xp = d.d - 0.405 - d.arm,
-    ZG = -15;
-  WALL = { x: 0, h: 3.2, z0: -20, z1: 20 };
+    xp = 1 /* pole axis, 1 m outside CD */,
+    ZG = -20,
+    ZB = -10 /* measured basket */;
+  WALL = { x: 0, h: 3.2, z0: -26, z1: 26 };
   scene.background = new T.Color(HORIZON);
   scene.fog = new T.Fog(HORIZON, 70, 360);
   grass(900, 900, 0, 0, 0, 0, 0, 1);
@@ -261,25 +345,30 @@ function buildCourt() {
   sun.position.set(d.gs * 20, 40, 0);
   sunDir = sun.position.clone();
   /* playground (light concrete), court ABCD 16 x 30 m with subtle lines, wall 2 m beyond CD, Institut behind it */
-  patch(0, 21, -19, 19, 0.01, tCt, 4, 0xffffff);
+  patch(0, 25, -25, 25, 0.01, tCt, 4, 0xffffff);
   courtLines((seg, arc) => {
-    seg(2, -15, 18, -15);
-    seg(18, -15, 18, 15);
-    seg(18, 15, 2, 15);
-    seg(2, 15, 2, -15);
-    seg(2, 0, 18, 0);
-    arc(10, 0, 3, 0, 2 * Math.PI);
-    arc(10, -15, 6, 0, Math.PI);
-    arc(10, 15, 6, Math.PI, 2 * Math.PI);
+    seg(2, -20, 22, -20);
+    seg(22, -20, 22, 20);
+    seg(22, 20, 2, 20);
+    seg(2, 20, 2, -20);
+    seg(2, 0, 22, 0);
+    arc(12, 0, 3, 0, 2 * Math.PI);
+    arc(12, -20, 6, 0, Math.PI);
+    arc(12, 20, 6, Math.PI, 2 * Math.PI);
+    /* the two transversal basketball courts: restricted-area arcs (1.25 m) under the four rings */
+    [-10, 10].forEach(z => {
+      arc(3.6, z, 1.25, -Math.PI / 2, Math.PI / 2);
+      arc(20.4, z, 1.25, Math.PI / 2, (3 * Math.PI) / 2);
+    });
   });
-  const wm = new T.MeshLambertMaterial({ map: texRepeat(tWl, 40 / 3, 1) });
-  add(new T.Mesh(new T.BoxGeometry(0.3, WALL.h, 40), wm), -0.15, WALL.h / 2, 0);
-  add(new T.Mesh(new T.BoxGeometry(0.4, 0.08, 40.1), mat(0xbdb4a0)), -0.15, WALL.h + 0.04, 0);
-  cast(boxPts(-0.3, 0, 0, WALL.h, -20, 20), 0, 0);
+  const wm = new T.MeshLambertMaterial({ map: texRepeat(tWl, 52 / 3, 1) });
+  add(new T.Mesh(new T.BoxGeometry(0.3, WALL.h, 52), wm), -0.15, WALL.h / 2, 0);
+  add(new T.Mesh(new T.BoxGeometry(0.4, 0.08, 52.1), mat(0xbdb4a0)), -0.15, WALL.h + 0.04, 0);
+  cast(boxPts(-0.3, 0, 0, WALL.h, -26, 26), 0, 0);
   {
     const bw = 15,
       bh = 10.5,
-      bl = 50,
+      bl = 64,
       x0 = -48,
       fm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bl / 4, 3) }),
       sm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bw / 4, 3) }),
@@ -289,64 +378,68 @@ function buildCourt() {
     add(new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.5, bl + 0.4), mat(0xb8a98d)), x0 + bw / 2, bh + 0.25, 0);
     cast(boxPts(x0, x0 + bw, 0, bh, -bl / 2, bl / 2), 0, 0);
   }
-  [-20, 20].forEach(z => fence(0, 22, z));
+  [-26, 26].forEach(z => fence(0, 26, z));
   [
-    [27, -12, 1],
-    [28, 6, 0.9],
-    [25, 22, 1.1],
-    [12, 25, 0.85],
-    [8, -25, 1]
+    [31, -14, 1],
+    [32, 5, 0.9],
+    [29, 24, 1.1],
+    [14, 30, 0.85],
+    [8, -30, 1]
   ].forEach(([x, z, s]) => {
     pine(x, z, s);
     cast(firHull(s, 12), x, z);
   });
-  bench(20, 17, Math.PI / 2);
-  bench(20, -9, Math.PI / 2);
-  basket(d.d, H, 1, d.arm);
-  basket(20 - d.d, H, -1, d.arm);
+  bench(24, 15, Math.PI / 2);
+  bench(24, -4, Math.PI / 2);
+  /* four baskets (two transversal courts, FIBA-like: ring centre 1.6 m inside the side line, poles 1 m outside) */
+  [-10, 10].forEach(z => {
+    basket(d.d, H, 1, d.d - 0.405 - xp, z);
+    basket(24 - d.d, H, -1, d.d - 0.405 - xp, z);
+  });
   futGoal(ZG, 1);
   futGoal(-ZG, -1);
   /* the narrator: walks to the goal of side DA, looks at its post (she measured it in hand spans), then stands
      beside it facing the basket. TODO (owner chose an animation of the hand-span measurement). */
   const o1 = Object.assign({}, PROT, { walk: 1 }),
-    sx = 7.7,
+    sx = 9.75,
     sz = ZG + 0.6,
     np = person(sx, sz, o1);
   {
     const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
       jt = (a, b) => a + (b - a) * rq(),
       vs = () => jt(1.6, 2.05),
-      fx = 7.4,
-      fz = ZG + 2.6,
-      fyw = Math.atan2(d.d - fx, -fz);
+      fx = 9.3,
+      fz = ZG + 2.8,
+      fyw = Math.atan2(d.d - fx, ZB - fz);
     walker(np, 1, o1, {
       go: 1,
-      x0: 12,
-      z0: ZG + 7,
+      x0: 15,
+      z0: ZG + 8,
       fy: fyw,
       moves: [
         { x: sx, z: sz, v: vs() },
-        { x: sx, z: sz, w: jt(2.6, 3.2), face: Math.atan2(8.42 - sx, ZG - sz), act: "look" },
+        { x: sx, z: sz, w: jt(2.6, 3.2), face: Math.atan2(10.42 - sx, ZG - sz), act: "look" },
         { x: fx, z: fz, v: vs() },
         { x: fx, z: fz, w: 0.6, face: fyw }
       ]
     });
     if (!reducedMotion.matches) walkPose(0, 0.1, walk1);
     idle(np, o1, 1).tg = [
-      { x: d.d, y: H, z: 0, wt: 3 },
-      { x: 8.42, y: 2, z: ZG, wt: 2 },
+      { x: d.d, y: H, z: ZB, wt: 3 },
+      { x: 10.42, y: 2, z: ZG, wt: 2 },
       { hz: 1, wt: 1.5 }
     ];
   }
-  pink(vec3(d.d, 0, 0), vec3(d.d, H, 0), 0.05);
+  teens();
+  pink(vec3(d.d, 0, ZB), vec3(d.d, H, ZB), 0.05);
   /* Mides: the card data (and the goal width with ?distractors=1), cote lines beside, camera side */
   {
     const up = vec3(0, 1, 0);
-    cota(vec3(8.42, 0, ZG), vec3(8.42, 2, ZG), "10 pams", vec3(1, 0, 0), vec3(0, 0, 0.5));
-    cota(vec3(8.38, 0.03, ZG), vec3(8.38 - d.gs, 0.03, ZG), fmtNum(d.gs) + " m", up, vec3(0, 0, 0.7));
-    cota(vec3(d.d, 0.03, 0), vec3(0, 0.03, 0), fmtNum(d.d) + " m", up, vec3(0, 0, 1.3));
-    cota(vec3(0.03, 0, 0), vec3(0.03, d.w, 0), fmtNum(d.w) + " m", vec3(1, 0, 0), vec3(0, 0, 1.3));
-    if (DISTRACTORS) cota(vec3(8.46, 2, ZG), vec3(11.54, 2, ZG), "3 m", up, vec3(0, 0.35, 0));
+    cota(vec3(10.42, 0, ZG), vec3(10.42, 2, ZG), "10 pams", vec3(1, 0, 0), vec3(0, 0, 0.5));
+    cota(vec3(10.38, 0.03, ZG), vec3(10.38 - d.gs, 0.03, ZG), fmtNum(d.gs) + " m", up, vec3(0, 0, 0.7));
+    cota(vec3(d.d, 0.03, ZB), vec3(0, 0.03, ZB), fmtNum(d.d) + " m", up, vec3(0, 0, 1.3));
+    cota(vec3(0.03, 0, ZB), vec3(0.03, d.w, ZB), fmtNum(d.w) + " m", vec3(1, 0, 0), vec3(0, 0, 1.3));
+    if (DISTRACTORS) cota(vec3(10.46, 2, ZG), vec3(13.54, 2, ZG), "3 m", up, vec3(0, 0.35, 0));
   }
   return {
     /* Home view: from the court towards the wall: the CD basket and its broken shadow, the DA goal and its shadow,
@@ -354,13 +447,13 @@ function buildCourt() {
     az: 0.72,
     el: 0.17,
     r: 18.5,
-    t: [3.6, 1.3, -6],
+    t: [6.5, 1.3, -13],
     tour: [
       /* 1 the goal and the shadow of its post, from the court side */
       {
         az: 0.35,
         el: 0.55,
-        fit: [vec3(11.8, 2.2, ZG), vec3(8.38 - d.gs - 0.6, 0, ZG), vec3(8, 0, ZG - 1), vec3(11.8, 0, ZG + 0.5)],
+        fit: [vec3(13.8, 2.2, ZG), vec3(10.38 - d.gs - 0.6, 0, ZG), vec3(10, 0, ZG - 1), vec3(13.8, 0, ZG + 0.5)],
         d: 2.6,
         w: 3
       },
@@ -368,14 +461,14 @@ function buildCourt() {
       {
         az: 0.75,
         el: 0.14,
-        fit: [vec3(d.d + 0.3, H + 0.95, 0), vec3(0, 0, -1), vec3(0, 0, 1), vec3(d.d + 0.4, 0, 0), vec3(0, H, 0)],
+        fit: [vec3(d.d + 0.3, H + 0.95, ZB), vec3(0, 0, ZB - 1), vec3(0, 0, ZB + 1), vec3(d.d + 0.4, 0, ZB), vec3(0, H, ZB)],
         d: 2.6,
         w: 3.2
       },
       /* 3 eye on the ring's sun ray, 35 cm in front of the pole: the ring hides the sun disc */
-      [-Math.PI / 2, -Math.atan(k), ((d.d - xp - 0.35) / d.d) * Math.hypot(d.d, H - d.w), d.d, H, 0, 3.2, 4.5, 1],
+      [-Math.PI / 2, -Math.atan(k), ((d.d - xp - 0.35) / d.d) * Math.hypot(d.d, H - d.w), d.d, H, ZB, 3.2, 4.5, 1],
       /* 4 eye on the ray of the post top, 45 cm above the ground */
-      [-Math.PI / 2, -Math.atan(k), ((2 - 0.45) / 2) * Math.hypot(2, d.gs), 8.38, 2, ZG, 3.2, 4.5, 1]
+      [-Math.PI / 2, -Math.atan(k), ((2 - 0.45) / 2) * Math.hypot(2, d.gs), 10.38, 2, ZG, 3.2, 4.5, 1]
     ]
   };
 }

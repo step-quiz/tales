@@ -63,13 +63,18 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
 - Scene 6 (r127, owner sixth-scene review S2, PROTOTYPE): "6 · Al pati de l’Institut" (slug `pati`, sceneIdx 5,
-  `V6_` {gs, d, w, arm}). Court ABCD 16 × 30 m (CD on x = 2, AB on x = 18, short sides z = ±15 with the futsal
-  goals; baskets centred on the long sides, board facing the court, vertical pole + inclined beam); the wall face is
-  x = 0, parallel to CD, 2 m beyond it. Sun along -x (rays perpendicular to the wall = card hypothesis), so the goal
-  shadow is one strip along its goal line: reference = a post (goal 2 m to the TOP = 10 pams of 20 cm; gs = post foot
-  -> shadow end). Unknown: CD ring, H = d·2/gs + w (3,05 / 2,60 minibasket / 3,05); its shadow runs on the ground and
-  climbs the wall; the pole's shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very
-  subtle court lines (owner exception to "no ground lines": painted court markings only, `courtLines`).
+  `V6_` {gs, d, w}). r127c realistic school multi-sport layout (web refs: 40 × 20 m futsal court with two transversal
+  basketball courts): boundary x 2..22, z ±20 (CD on x = 2, AB on x = 22), futsal goals on the short sides z = ±20,
+  FOUR baskets on the long sides at z = ±10 (ring 1.6 m inside the line, pole 1 m outside it: `xp = 1`, d = 3.6 m
+  from the wall face x = 0, 2 m beyond CD); measured basket at z = ZB = -10 on CD; vertical pole + inclined beam.
+  Sun along -x (rays perpendicular to the wall = card hypothesis), so the goal shadow is one strip along its goal
+  line: reference = a post (goal 2 m to the TOP = 10 pams of 20 cm; gs = post foot -> shadow end). Unknown: ring,
+  H = d·2/gs + w (3,05 / 2,60 minibasket / 3,05); its shadow runs on the ground and climbs the wall; the pole's
+  shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very subtle court lines (owner
+  exception to "no ground lines": painted court markings only, `courtLines`). Secondary teens (`teens()`, owner
+  request r127c, overriding the old "figurants" decline for this scene only): urban outfits `URB`, a sitting circle
+  (one eats a sandwich), a joking pair (apple, gentle push), two strollers (walk2/walk3); static poses except the
+  strollers' walker timeline; shadows via `castPerson`.
   Pending: hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts (draft,
   sentence review), tab label wraps to a 2nd row below ~1150 px.
 

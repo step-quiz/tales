@@ -114,3 +114,8 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   baskets centred on the long sides, wall parallel to CD at 2 m; goal reference = post shadow (goal 2 m to the top);
   inclined-beam basket poles; light concrete with very subtle court lines (owner exception, painted markings only);
   `V6_` = {2.5, 3, 0.65} / {2.8, 2.8, 0.6} / {3.2, 3.2, 1.05}; global `goal` (camera) is taken: builder named `futGoal`.
+  r127c (same build, owner: "secondary elements: urban-style teens" + "goal and basket placed realistically, check the
+  web"): 40 × 20 m multi-sport court, futsal goals on the short sides, four transversal baskets at z = ±10 (ring 1.6 m
+  inside the line, pole 1 m outside); `V6_` = {3.2, 3.6, 0.8} / {3.6, 3.6, 0.6} / {4, 3.6, 1.25} (H unchanged);
+  `teens()` (sitting circle, joking pair with apple + push, two strollers), urban outfits, computed shadows;
+  app.js `fmtCard`/`cR` index-5 leftovers from the old thumb scene fixed.
