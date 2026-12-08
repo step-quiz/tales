@@ -44,7 +44,8 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   dashed extension lines, end ticks, `.lb.md` label; surplus data too with `?distractors=1`) and keeps the pink "?"
   mark on the unknown (`midesSet`, `pinkStep` paused). Off at every scene change (`build` -> `midesSet(0)`), may stay on
   during the Tour. Labels avoid each other on screen (`midesLabels`, 11 candidate spots). Never the unknown's value.
-- **URL flags (r120):** `index.html` is the teacher's flags page; `escenes.html` reads `URLQ` (cards.js): `tour=1`
+- **URL flags (r120; start page r121):** `index.html` is the start page (operacions-style, Apple switches, all OFF by
+  default, remembered in localStorage `tales-flags` = the only storage of the project); `escenes.html` reads `URLQ` (cards.js): `tour=1`
   shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `vista` the view read-out;
   hash `#<slug>-<a|b|c>` = scene + data set. Without flags escenes.html shows neither button.
 - Pink target mark (only exception): dashed pink segment + "?" on the unknown, drawn twice in a 7 s window that
