@@ -1,3 +1,9 @@
+/* r144 (owner, top-view picture: the pole and the narrator were too near the home camera, the 82 cm shadow could
+   hardly be zoomed to): pole foot beside the fir on the far side, x = -.39 sh (in sun: the fir shadow runs along -x
+   at z = 0 and is ~1.5 m wide there), z = -4.8 (was .56 sh, -2.2) */
+function polePos(sh) {
+  return [-0.39 * sh, -4.8];
+}
 /* neighbours of the measured fir: placed so that their own shadows (along -x, same sun) never touch the tree, its shadow, the pole or the person */
 function grove(q, sh) {
   const r = makeRng(301),
@@ -8,7 +14,10 @@ function grove(q, sh) {
         x1 = x + 2.7 * s,
         z0 = z - 2.8 * s,
         z1 = z + 2.8 * s;
-      if (x0 < 8 && x1 > -sh - 3.5 && z0 < 5 && z1 > -5.5) return false;
+      if (x0 < 8 && x1 > -sh - 3.5 && z0 < 5 && z1 > -13) return false; /* r144: was -5.5 (pole, route and sheep moved to -z) */
+      /* r144: keep the home sight line clear (camera az 2.5 from the target near the pole, see buildTree) */
+      const ux = x - (-0.39 * sh - 1.2), uz = z + 3.6, al = 0.6 * ux - 0.8 * uz;
+      if (al > 0 && Math.abs(0.8 * ux + 0.6 * uz) < 4 + 0.35 * al + 2.7 * s) return false;
       return T0.every(t => Math.hypot(x - t[0], z - t[1]) > 4.2);
     },
     put = (n, xa, xb, za, zb, sa, sb) => {
@@ -36,7 +45,7 @@ function grove(q, sh) {
   );
   /* r118 (owner): two sheep graze side by side ~5 m behind the narrator's end pose (camera side +z in the home view, so they are seen beyond her; from +x they are to her side), off the pole, the shadows and her route; tufts at their muzzles (head = local +x, world (cos ry, -sin ry)). The 3rd flock sheep moved here (flock 3 -> 2: its own makeRng, the other two keep their spots). Fixed spots; the tufts' rnd() calls are fenced by saving/restoring seed, so seeded layouts do not move. */
   {
-    const sx = 0.56 * sh, sz = -2.2, sv = seed;
+    const sx = -1.29 * sh, sz = 4.2, sv = seed; /* r144 (owner chose option A): the sheep graze in the background on the right of the new home view, ~2.5 m beyond the fir shadow tip */
     [[sx - 0.2, sz - 6.6, 2.5], [sx + 1.1, sz - 7.1, 0.5]].forEach(([x, z, ry]) => {
       sheepA(x, z, ry);
       const hx = Math.cos(ry), hz = -Math.sin(ry);
@@ -67,7 +76,7 @@ function grove(q, sh) {
     t < 0.5 ? bush(x, z, s * 1.3, G) : tuft(x, z, 1.3, Y);
   }
   const fr = (x, z, m) =>
-      !(x > -sh - 5.5 && x < 10 && z > -7 && z < 7) && T0.every(t => Math.hypot(x - t[0], z - t[1]) > m),
+      !(x > -sh - 5.5 && x < 10 && z > -14 && z < 7) && /* r144: was -7 */ T0.every(t => Math.hypot(x - t[0], z - t[1]) > m),
     rr = makeRng(311);
   seed = 311;
   for (let k = 0, t = 0; k < 5 && t < 80; t++) {
@@ -81,7 +90,7 @@ function grove(q, sh) {
   }
   /* Scene 1 has a static grass meadow with a few tiny flowers instead of the tall flower patches. Nothing in the strip of the measured shadows. */
   const clear = (x, z) =>
-      !(x > -sh - 3.5 && x < 0.56 * sh + 3.5 && z > -5 && z < 4.5) &&
+      !(x > -sh - 3.5 && x < 0.56 * sh + 3.5 && z > -8 && z < 4.5) && /* r144: was -5 */
       okz(x, z, 0.3) &&
       T0.every(t => Math.hypot(x - t[0], z - t[1]) > 0.6),
     G1 = [],
@@ -194,8 +203,7 @@ function buildTree() {
   earth(0, 0, 2.6 * q);
   grove(q, d.sh);
   birds(-6, 8.5, -48, 12, 4, 941);
-  const px = 0.56 * d.sh,
-    pz = -2.2;
+  const [px, pz] = polePos(d.sh);
   /* The narrator walks in, plants the pole (drops in, its shadow appears on landing), walks along the pole's shadow to the tip, then goes to the old static pose. Same engine as scene 2 (PEOPLE-MOTION guide): pole + shadow in groups held out of mergeStatic via poles, narrator = walker (walk:1), final pose = r41-r44 static one (px+1.5,pz+.5, facing +z) */
   const mv = n => {
     const g = new T.Group();
@@ -230,8 +238,9 @@ function buildTree() {
       az = pz - 0.8 + jt(-0.04, 0.04),
       tx = px - d.ps,
       tz = pz - jt(0.5, 0.65);
-    /* r74 owner: she ends 3.1 m from the pole, facing it (was 1.6 m, back to it) */ const fx = px + 2.8,
-      fz = pz + 1.3,
+    /* r74 owner: she ends 3.1 m from the pole, facing it (was 1.6 m, back to it); r144: 3.7 m (owner's red mark,
+       beside the fir, sunlit side) */ const fx = px + 3.6,
+      fz = pz + 1,
       fyw = Math.atan2(px - fx, pz - fz);
     walker(np, 1, o1, {
       go: 1,
@@ -263,19 +272,22 @@ function buildTree() {
   {
     const up = vec3(0, 1, 0),
       dl = Math.hypot(px, pz);
-    cota(vec3(0, 0.03, 0), vec3(-d.sh, 0.03, 0), fmtNum(d.sh) + " m", up, vec3(0, 0, 2.6 * q + 0.4));
+    cota(vec3(0, 0.03, 0), vec3(-d.sh, 0.03, 0), fmtNum(d.sh) + " m", up, vec3(0, 0, -(2.6 * q + 0.4))); /* r144: camera side is now -z */
     cota(vec3(px, 0, pz), vec3(px, d.po, pz), fmtNum(d.po) + " m", vec3(0, 0, 1), vec3(0.45, 0, 0));
-    cota(vec3(px, 0.03, pz), vec3(px - d.ps, 0.03, pz), Math.round(d.ps * 100) + " cm", up, vec3(0, 0, 0.6));
+    cota(vec3(px, 0.03, pz), vec3(px - d.ps, 0.03, pz), Math.round(d.ps * 100) + " cm", up, vec3(0, 0, -0.6));
     if (DISTRACTORS)
       cota(vec3(0, 0.03, 0), vec3(px, 0.03, pz), fmtNum(dl) + " m", up, vec3((-pz / dl) * 0.6, 0, (px / dl) * 0.6));
   }
   return {
     /* Home view (r101, owner R1): oblique from the side, so the tree shadow, the pole and its shadow and the
-       narrator are all visible at once (r96 looked along the sun and hid both shadows behind their objects). */
-    az: 0.6,
-    el: 0.16,
+       narrator are all visible at once (r96 looked along the sun and hid both shadows behind their objects).
+       r144 (owner, option A): the pole and the narrator moved to the -z side of the fir, so the camera looks from
+       that side (az .6 -> 2.5): pole in front of the fir near the middle (the + zoom keeps it in frame), the fir
+       shadow behind, to the right */
+    az: 2.5,
+    el: 0.22,
     r: 21 * f,
-    t: [(px + 2.8 - d.sh) / 2, 0.33 * H, -1],
+    t: [px - 1.2, 0.17 * H, 0.75 * pz] /* r144: target near the pole, so the + zoom closes in on the 82 cm shadow */,
     /* r116 (owner, Tour review): 1 the pole and its WHOLE shadow (framed by points); 2 both shadows side by side from
        the shadow side, low (parallel sun rays); 3 eye 1.2 m up on the tree's sun ray, near its shadow tip: the tree tip
        hides the sun disc; 4 the same for the pole: eye .45 m up on the pole's ray (the pole is shorter than 1.2 m, so this
@@ -283,7 +295,7 @@ function buildTree() {
        along the sun rays (from above: the tree hid its own shadow, too close to a plan view). */
     tour: [
       {
-        az: 0.55,
+        az: 2.6 /* r144: was .55, which now looks at the pole through the fir */,
         el: 0.22,
         fit: [vec3(px, 0, pz), vec3(px, d.po + 0.15, pz), vec3(px - d.ps - 0.25, 0, pz), vec3(px + 0.3, 0, pz)],
         d: 2.4,

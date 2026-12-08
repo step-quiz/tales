@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v79 (build r143)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v80 (build r144)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -247,7 +247,8 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
   is not empty. **Fitted home view**: a builder may return `fit:[Vector3...]` (world-local); `setView` then computes
   target and distance with `fitR()` (portrait: azimuth searched ±.7). Used by the river.
 - **r111 building blocks**: clouds = 3 cumulus-family textures `tCl/tCl2/tCl3` (`cloudFill`), materials `cmV`, one per cloud picked with `hs()`, random mirror (`scale.x = -1`); `rainSky()`/`build()` tint ALL of `cmV` + `cmC`. Distant forest = atlas `tPb` 256×128 (3 silhouettes in 64 px slots, slot picked with `hs()`, u shifted by slot/4; never `rnd()`/`r()`). `tuft()` = 5 splayed cards (front + back winding) in the batch `LVt` (texture `tTu`, FrontSide), flushed with the leaves; it still consumes the 12 `rnd()` calls of the old 6-cone tuft. Rule: any new batch of alpha-tested cards lit by Lambert needs FrontSide + both windings (DoubleSide lights the back with the flipped normal: black).
-- **Tab 1 sheep** (r118, owner): `flock(2, ...)` far away + a fixed grazing pair at (0.56 sh − 0.2, −8.8) and (0.56 sh + 1.1, −9.3), each with 3 tufts at the muzzle (rnd() fenced by saving/restoring `seed`). Nothing between the narrator/pole and the camera. Rocks in x 8..20, z −8..4 are pushed 12 m along +x (same rr() calls).
+- **Tab 1 layout** (r144, owner, option A): fir at the origin, sun at (sh, H, 0) so shadows run along −x. Pole at `polePos(sh)` = (−0.39 sh, −4.8) (was (0.56 sh, ·) on the other side); narrator end pose (px+3.6, pz+1). Home view az 2.5, el .22, r 21·f, target (px−1.2, .17 H, .75 pz): looks from the +x/−z side, pole near the middle, fir and its shadow behind; the + zoom closes in on the pole shadow (82 cm cote readable). Mides cote offsets of the tree shadow and the pole shadow point to −z (camera side). Tour stop 1 az 2.6 (.55 now looked through the fir). Kept clear for the home view: grove footprint z1 > −13 plus a widening corridor along the sight line (`grove` ok()), rocks z > −14, meadow z > −8.
+- **Tab 1 sheep** (r118; r144 moved): `flock(2, ...)` far away + a fixed grazing pair at (−1.29 sh − 0.2, −2.4) and (−1.29 sh + 1.1, −2.9), ~2.5 m beyond the fir shadow tip, in the background on the right of the home view; each with 3 tufts at the muzzle (rnd() fenced by saving/restoring `seed`). Nothing between the narrator/pole and the camera. Rocks in x 8..20, z −8..4 are pushed 12 m along +x (same rr() calls).
 - **Bushes** (r108): `bushGeo` solid dome + few leaf cards. **Fountain** (puddle scene): lamps/flowers ≥ 3.6 m away.
 - **Moon** (lamp, evening): waxing crescent, lit side right, direction (−1,.175,.2): higher would leave the frame of
   Tour stop 4 (top of view ≈ 12°).

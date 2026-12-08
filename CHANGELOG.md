@@ -242,3 +242,11 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   compact only when the projected cote < min(.9 x label width, 24 px), full again above min(1.05 x, 27 px). Checked
   with Mides on at every Tour stop of scenes 1 and 6 (400x780): 82 cm, 1 m, 4 pams and 10 pams now show their values;
   the home views keep only the really tiny cotes compact. Static OK; 18 variants, 0 page errors.
+- r144 (`meta build` = "r144 · 2026-12-08"; owner: scene 1 pole and narrator too close to the home camera, the 82 cm
+  shadow was hard to reach with the zoom; owner marked new spots on a screenshot and chose option A): `polePos(sh)`
+  = (−0.39 sh, −4.8) (marks projected with a camera fitted to the screenshot), narrator end pose (px+3.6, pz+1),
+  sheep pair beyond the fir shadow tip (−1.29 sh, sz 4.2). Home view az .6 → 2.5, el .22, r 21·f, target near the
+  pole (px−1.2, .17 H, .75 pz) so + zooms onto the pole shadow. Mides offsets of the two shadow cotes → −z; Tour
+  stop 1 az .55 → 2.6 (the fir hid the pole). Exclusion zones widened to −z (grove, rocks, meadow) plus a grove
+  corridor along the home sight line (variant c had a fir in front of the scene). Checked: check.mjs, 18 variants
+  home + Tour with 0 page errors, Mides home/zoom-in 410x700 and 960x600 (a, c), Mides at the Tour stops.
