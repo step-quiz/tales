@@ -9,7 +9,7 @@ function buildLamp() {
   scene.fog = new T.Fog(hz, 60, 300);
   retroLevels.value = RETRO_LEVELS_NIGHT;
   /* Night: weak sky light (r101, owner R9: was .4, the façades far from the lamp looked like a blue day) */
-  hemi.intensity = 0.22;
+  hemi.intensity = 0.3;
   hemi.color.set(0x7f8fb8);
   hemi.groundColor.set(0x2b3022);
   sun.intensity = 0.1;
@@ -350,8 +350,9 @@ function buildLamp() {
     /* Home view frames lamp (x 0) and the figure from its start (x up to d.x+7) */ tour: [
       [0.5, 0.1, 1.7 * H + 2, 0, 0.5 * H, 0, 2.6, 2.4],
       [0.5, 0.12, Math.max(7, 1.1 * d.s + 6), d.x + d.s / 2, d.h / 2, 0, 2.4, 2.6],
-      [0.5, 0.1, Math.max(12, 1.3 * (d.x + d.s) + 3, 2.1 * H + 2.5), (d.x + d.s) / 2, 0.45 * H, 0, 2.6, 3],
-      [Math.PI / 2, 0.12, d.x + d.s + 8, 0, 0.4 * H, 0, 2.4, 2.6]
+      /* r116 (owner, F1): the light ray. Eye 1.2 m up on the ray bulb -> top of the head -> chalk mark, looking at the
+         bulb: the top of the head just covers it. Removed: the near copy of the home view and the view from behind. */
+      [Math.PI / 2, -Math.atan2(H, d.x + d.s), ((H - 0.35) / H) * Math.hypot(H, d.x + d.s), 0, H, 0, 3, 4.5, 1]
     ]
   };
 }

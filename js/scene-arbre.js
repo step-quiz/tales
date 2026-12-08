@@ -257,13 +257,28 @@ function buildTree() {
     el: 0.16,
     r: 21 * f,
     t: [(px + 2.8 - d.sh) / 2, 0.33 * H, -1],
+    /* r116 (owner, Tour review): 1 the pole and its WHOLE shadow (framed by points); 2 both shadows side by side from
+       the shadow side, low (parallel sun rays); 3 eye 1.2 m up on the tree's sun ray, near its shadow tip: the tree tip
+       hides the sun disc; 4 the same for the pole: eye .45 m up on the pole's ray (the pole is shorter than 1.2 m, so this
+       exact stop may go low), the pole top hides the sun disc. Removed: the near copy of the home view and the view
+       along the sun rays (from above: the tree hid its own shadow, too close to a plan view). */
     tour: [
-      [0.5, 0.15, 3.9 * d.po + 2, px - d.ps / 2, d.po / 2, pz, 2.4, 2.6],
-      [0.5, 0.15, Math.max(16, 2.4 * H), (px - d.sh) / 2, 0.4 * H, 0, 2.4, 2.8],
-      [-1, 0.3, 1.9 * d.sh + 8, (px - d.sh) / 2, 0.2 * H, -1, 2.4, 2.6],
-      [Math.PI / 2, Math.atan2(H, d.sh), 1.7 * H, -d.sh / 2, H / 2, 0, 2.8, 3, 1],
-      /* The same ray seen from the other end: eye 1,2 m up on the ray, near the shadow tip, looking at the tree tip: the sun disc (direction sunDir) sits exactly behind it */
-      [-Math.PI / 2, -Math.atan2(H, d.sh), ((H - 1.2) / H) * Math.hypot(H, d.sh), 0, H, 0, 3.2, 3.2, 1]
+      {
+        az: 0.55,
+        el: 0.22,
+        fit: [vec3(px, 0, pz), vec3(px, d.po + 0.15, pz), vec3(px - d.ps - 0.25, 0, pz), vec3(px + 0.3, 0, pz)],
+        d: 2.4,
+        w: 2.8
+      },
+      {
+        az: -0.95,
+        el: 0.42,
+        fit: [vec3(0, 0, 0), vec3(0, 0.45 * H, 0), vec3(-d.sh - 0.3, 0, 0), vec3(px, d.po, pz), vec3(px - d.ps - 0.3, 0, pz)],
+        d: 2.6,
+        w: 3
+      },
+      [-Math.PI / 2, -Math.atan2(H, d.sh), ((H - 1.2) / H) * Math.hypot(H, d.sh), 0, H, 0, 3.2, 4.5, 1],
+      [Math.PI / 2 + 0.35, Math.atan2(d.po, d.ps), Math.hypot(d.po, d.ps) + 3.2, px - d.ps / 2, d.po / 2, pz, 3.2, 4.5, 1]
     ]
   };
 }

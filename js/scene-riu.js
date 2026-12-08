@@ -339,21 +339,27 @@ function buildRiver() {
       [AC, 0],
       [AC, CD]
     ].flatMap(p => [vec3(p[0], 0, p[1]), vec3(p[0], 3.6, p[1])]),
+    /* r116 (owner, Tour review): 1 eye 1.7 m up, 2.2 m behind A, looking straight across at P (A's pole in front of P:
+       AP crosses the river square to the bank); 2 low oblique view along the bank from beyond C: the poles at A, B, C in a
+       row and CD leaving the bank towards D (framed by points); 3 the companion at B on the red line; 4 from D, B hides P.
+       Removed: the close view of C alone and the near copy of the home view. Local coordinates: the world group is
+       tilted by TH, so a local height y sits at about y + x*TH. */
     tour: [
-      [0.6, 0.5, 15, 2.6, 2.6 * TH + 0.3, -2.6, 2.4, 2.6],
-      [-0.6, 0.5, 15, AC - 2.6, (AC - 2.6) * TH + 0.3, 2.6, 2.4, 2.6],
-      [
-        0.5,
-        0.4,
-        Math.max((AC + 8) / 0.8, (AP + CD + 8) / 1.2),
-        AC / 2,
-        (AC / 2) * TH + 0.3,
-        (CD - AP) / 2,
-        2.6,
-        2.8
-      ],
+      [0, Math.atan2(1.7 - 0.5, AP + 5), Math.hypot(AP + 5, 1.2), 0, 0.5, -AP, 2.6, 3.4, 1],
+      {
+        az: 1.2,
+        el: 0.3,
+        fit: [
+          [0, 0],
+          [AB, 0],
+          [AC, 0],
+          [AC, CD]
+        ].flatMap(p => [vec3(p[0], 0, p[1]), vec3(p[0], 3.4, p[1])]),
+        d: 2.8,
+        w: 3
+      },
       [0.4, 0.6, 16, AB, AB * TH + 0.3, 0, 2.4, 2.8],
-      [Math.atan2(ux, uz), 0.1, (bn + 5) / Math.cos(0.1), AB, AB * TH + 1.3, 0, 3, 3, 1]
+      [Math.atan2(ux, uz), 0.1, (bn + 5) / Math.cos(0.1), AB, AB * TH + 1.3, 0, 3, 4.5, 1]
     ]
   };
 }
