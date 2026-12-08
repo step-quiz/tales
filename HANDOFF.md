@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v62 (build r120)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v63 (build r127)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -17,7 +17,7 @@ REPLACES v60 and every earlier handoff (they described r1–r100 round by round;
 - Rules for a Claude session live in `CLAUDE.md`; this file is the technical reference.
 
 ## 1. What the page is
-Single-file Three.js r128 page (cdnjs with SRI), five indirect-measurement problems for 3r/4t ESO
+Single-file Three.js r128 page (cdnjs with SRI), six indirect-measurement problems for 3r/4t ESO
 (similarity / Thales). The pupil reads the statement card, explores the 3D scene and solves **on paper**
 (draws the 2D scheme, justifies AA, sets up the proportion). Tabs, slugs (`#slug-a|b|c`), builders:
 
@@ -32,7 +32,7 @@ Single-file Three.js r128 page (cdnjs with SRI), five indirect-measurement probl
 **Index trap:** `sceneIdx`, `CARDS[]`, `SLUGS[]` and the tab buttons' `data-s` use the CODE order
 (0 tree, 1 river, 2 puddle, 3 chimney, 4 lamp); the visible tab order is tree, river, puddle, **lamp (4), chimney (5)**.
 Surplus data (each matches a typical error), shown ONLY with `?distractors=1` since r109 (`DISTRACTORS`, `DX()`): tree–pole distance, 3 m poles (river), total height
-(puddle, chimney). Every number derives from `V1_…V5_` (constants: 3 m river poles; eye/total height 1,68/1,8).
+(puddle, chimney). Every number derives from `V1_…V6_` (constants: 3 m river poles; eye/total height 1,68/1,8).
 
 ## 2. Non-negotiable rules (owner)
 - **The pupils make the 2D scheme.** The 3D stage and the Tour never show it: no plan/top view, no flat
@@ -62,6 +62,15 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   r101 review: B1 (river home view) was declined, then asked for in r108 (home view now fits A–D, P),
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
+- Scene 6 (r127, owner sixth-scene review S2, PROTOTYPE): "6 · Al pati de l’Institut" (slug `pati`, sceneIdx 5,
+  `V6_` {gs, d, w, arm}). Futsal goal 3 × 2 m inside (2 m = 10 hand spans of 20 cm; reference, shadow on the ground:
+  gs = goal front -> near edge of the crossbar shadow); basketball ring (unknown, H = d·2/gs + w: 3,05 / 2,60
+  minibasket / 3,05) whose shadow runs on the ground and climbs the wall x = 0. Sun along -x (rays perpendicular to
+  the wall: card hypothesis). The board faces +z (pole 1.2 m behind the ring along -z) so the ring's ray never meets
+  the pole and its wall shadow is a clean annulus (24 tube segments). Court without lines (pupils draw them).
+  Pending: the hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts
+  (draft, sentence review), tab label wraps to a 2nd row below ~1150 px.
+
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
 Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").
 `core` renderer, scene, lights, retro shader, helpers (`vec3 mat bas add dashLine pink label makeRng tex texRepeat hs vn sm`) ·
@@ -70,10 +79,10 @@ Files in `escenes.html` tag order (= load order = dependency order; one shared g
 `props` flowers, `waterFx`, `hay`, `fence`, `bench`, `lamp`, `fountain` · `terrain` `village`, `gax`, `earth`, `grass`, `hills`, `forest` ·
 `people` `shadow`, `pine` + `FIR_TIERS`, `PROT`, `bodyMerge`, `person` · `vegetation` `seed`/`rnd`, `rock`, `bush`, `willow`, `tuft`, `veg` ·
 `walkers` `proj`, `hull`, `cast`, `shadowAt`, `walker` · `motion` `walkPose`, `walkStep`, `idle*`, `lampTurn` ·
-`data` `V1_…V5_`, `fmtNum`, `SLUGS`, `readHash` (**the numbers: edit here**) · `scene-arbre` · `scene-riu` · `scene-mirall` (puddle, campanar, plaza) · `scene-xemeneia` · `scene-fanal` (builders) ·
+`data` `V1_…V6_`, `fmtNum`, `SLUGS`, `readHash` (**the numbers: edit here**) · `scene-arbre` · `scene-riu` · `scene-mirall` (puddle, campanar, plaza) · `scene-xemeneia` · `scene-fanal` · `scene-pati` (r127 tab 6: `buildCourt`, `castW`/`clipH`/`wallShadow` = shadows on a vertical wall, `WALL`) (builders) ·
 `cards` `fmtCard`, `DISTRACTORS`, `CARDS` (**all page text: edit here**; needs the builders, hence after them) · `view` `setView`, `mergeStatic`, `bakeGroup` ·
 `manga` view modes · `app` `mgSet(DEFAULT_MODE)`, `setScene`, `build`, Tour, input, `resize`, `occFade`, `tick`, start line (must stay last).
-`style.css` = all CSS. Add a new scene = new `scene-X.js` between `scene-fanal` and `cards`. Cut points were chosen at top-level statements; the old line numbers in the CHANGELOG (r101–r111) refer to the former single script.
+`style.css` = all CSS. Add a new scene = new `scene-X.js` after the last scene file and before `cards` (r127: `scene-pati`). Cut points were chosen at top-level statements; the old line numbers in the CHANGELOG (r101–r111) refer to the former single script.
 
 
 Narrative order (same as the file order): renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
@@ -85,7 +94,7 @@ ground, decals (`ao`, `damp`, `earth`) → night (`nightSky`, moon `moonT`, `lam
 flowers, water (`waterFx`) → vegetation (`pine` + `FIR_TIERS`/`firTier`/`firHull`, `bush`, `willow`, `rock`/
 `rockGeo`) → people (`PROT`, `NIT`, `COMP`, `person`, `bodyMerge`) → shadows (`proj`, `hull`, `cast`,
 `castPerson`, `shadow`) → motion (`walker`, `walkPose`, `walkStep`, `gait`, `idle`, `idStep`, `lampTurn`) → data
-`V1_…V5_`, `SLUGS`, `readHash` → builders (`buildTree` … `buildLamp`, plus `grove`, `banks`, `campanar`,
+`V1_…V6_`, `SLUGS`, `readHash` → builders (`buildTree` … `buildLamp`, plus `grove`, `banks`, `campanar`,
 `village`, `rainFx`, `umbWalker`) → `CARDS[]` (all page text) → `setView`, `mergeStatic`, view modes (`manga`,
 `MANGA_FRAG`, `mgDraw`, `mgSet`) → `setScene` (text, tabs; 3D build deferred one frame, stale builds dropped by `buildToken`) →
 `build` (dispose, reset globals, `lastView = d.build()`) → Tour, input, `resize`, `fitPanel`, mirror pass,
@@ -194,8 +203,8 @@ Open:
 ## 6. Verification (run before every delivery)
 ```
 (cd tools && npm i)                                    # tools/package.json: three 0.128.0, playwright-core, pngjs
-node tools/check.mjs                                   # static: parse (each file + concatenated), 15 answers, rules, ?r= = build
-CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 15 variants x (home + Tour), errors
+node tools/check.mjs                                   # static: parse (each file + concatenated), 18 answers, rules, ?r= = build
+CHROME_PATH=/path/to/chrome node tools/shots.mjs --out tools/shots/new   # 18 variants x (home + Tour), errors
 node tools/shots.mjs --cmp tools/shots/base tools/shots/new              # pixel compare (refactors: 0 differ)
 ```
 Look at the pictures (home + every Tour stop) before delivering. `tools/shots/` is not committed.

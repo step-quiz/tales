@@ -98,3 +98,15 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
 - r124 (`meta build` = "r124 · 2026-12-08"; owner: for ~0.3 s the Tour/Mides buttons are drawn and then removed). Cause: the buttons were visible by default and app.js (last script, after three.js) hid them without the flags. Fix: `#tb, #mb { display: none }` in style.css; app.js shows them (`display: block`) only with `?tour=1` / `?mides=1`. Checked: three.js held back in a test: both buttons `none` while loading, then `block` with the flags and `none` without; static OK, 0 page errors; buttons look as before.
 - r125 (`meta build` = "r125 · 2026-12-08"; owner: every scene fades in in 1.5 s, already 90 % at 1 s, sqrt-like growth). `sceneFade()` (app.js, called at the end of `build`): canvas + `#labels` opacity = 1 − (1 − t/1.5)^K, K = ln 0.1 / ln(1/3) ≈ 2.096 (0 → 0.13 at 0.1 s, 0.50 at 0.42 s, 0.90 at 1 s, 1 at 1.5 s; concave like √x but with a finite start slope; a pure power t^p would need p ≈ 0.26 and jumps to 50 % in 0.1 s). rAF loop, starts on the 2nd frame after build, cancelled by a newer build (`fadeTok`), inline opacity cleared at the end; Tour/Mides buttons do not fade; reduced motion = no fade (shots unchanged). Checked: static OK, 0 page errors, opacity trace sampled on a tab change.
 - r126 (`meta build` = "r126 · 2026-12-08"; owner: fade-in 2 s, visibility = 100·sqrt(t/2) %). `sceneFade()`: u = t / 2 s, opacity = sqrt(u) (50 % at 0.5 s, 71 % at 1 s, 87 % at 1.5 s, 100 % at 2 s); `FADE_K` removed. Rest unchanged (canvas + labels, 2nd frame after build, `fadeTok`, no fade with reduced motion). Checked: static OK, 0 page errors.
+- r127 (`meta build` = "r127 · 2026-12-08"; owner sixth-scene review: S2 "ombra trencada" in the school playground,
+  his design; prototype on the branch): **new tab 6 "Al pati de l’Institut"** (`js/scene-pati.js`, `buildCourt`,
+  `V6_`, slug `pati`, card 6 "Quina altura té la cistella?", draft texts). Goal 2 m (10 pams × 20 cm) shadow on the
+  ground; ring shadow broken on ground + perpendicular wall. New `castW` (cast with a vertical receiver: ground
+  projection clipped to x ≥ wall + wall-plane projection clipped to the wall rectangle; stencil-shared material via
+  `wallShadow`), `clipH` (one half-plane Sutherland–Hodgman), `pBox`/`pBar` (mesh + shadow). Tour: goal + shadow,
+  basket + broken shadow, eye on the ring ray (ring hides the sun disc), eye on the crossbar-underside ray. Mides:
+  10 pams, gs, d, w (+ goal width 3 m with ?distractors=1). app.js: `fmtCard(g, i == 1)` (index 5 was the archived
+  thumb scene), min orbit radius 4 for index 5. index.html hash regex + `pati`. check.mjs: 18 answers (tab 6
+  3.05/2.60/3.05). shots.mjs default scenes + `pati`. Checked: check.mjs passes; shots.mjs pati a/b/c (home + 4 stops)
+  no page errors; exact stops verified (sun disc centred in the ring / under the crossbar). Other scenes untouched
+  except the index-5 branches in app.js.

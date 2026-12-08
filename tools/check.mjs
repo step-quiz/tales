@@ -1,6 +1,6 @@
 // Static checks of escenes.html (+ index.html, the flags page) (no browser needed).
 //   node tools/check.mjs [path/to/page.html]
-// Checks: the page script parses; the 15 answers recomputed from V1_..V5_ match the table below; no identifier
+// Checks: the page script parses; the 18 answers recomputed from V1_..V6_ match the table below; no identifier
 // named "claude"; no browser storage; scripts/fonts only from allowed hosts; three.js r128 with SRI; build stamp
 // present; no polygonOffset; no flatShading. Exit code 1 if anything fails.
 import fs from 'fs';
@@ -35,7 +35,7 @@ try { new vm.Script(js); ok(true, 'page scripts parse (concatenated)'); } catch 
 
 // answers (tab order in the comments; code order in the arrays)
 const data = {};
-for (const n of ['V1_', 'V2_', 'V3_', 'V4_', 'V5_']) {
+for (const n of ['V1_', 'V2_', 'V3_', 'V4_', 'V5_', 'V6_']) {
   const m = js.match(new RegExp('const ' + n + '\\s*=\\s*(\\[[\\s\\S]*?\\]);'));
   data[n] = m ? vm.runInNewContext(m[1]) : null;
   ok(!!data[n], n + ' found');
@@ -46,7 +46,8 @@ const EXPECT = {
   'tab 2 river  AP = CD·AB/BC': [data.V2_, d => (d.cd * d.ab) / d.bc, ['18.00', '18.67', '15.75']],
   'tab 3 puddle H = ey·d/e': [data.V3_, d => (d.ey * d.d) / d.e, ['19.82', '23.20', '18.49']],
   'tab 4 lamp   H = h(x+s)/s': [data.V5_, d => (d.h * (d.x + d.s)) / d.s, ['5.95', '7.39', '4.58']],
-  'tab 5 chimney H = (h-e)(1+d/(b-f))+e': [data.V4_, d => (d.h - d.e) * (1 + d.d / (d.b - d.f)) + d.e, ['15.83', '13.63', '17.05']]
+  'tab 5 chimney H = (h-e)(1+d/(b-f))+e': [data.V4_, d => (d.h - d.e) * (1 + d.d / (d.b - d.f)) + d.e, ['15.83', '13.63', '17.05']],
+  'tab 6 court  H = d·2/gs + w': [data.V6_, d => (d.d * 2) / d.gs + d.w, ['3.05', '2.60', '3.05']]
 };
 for (const [k, [arr, f, exp]] of Object.entries(EXPECT)) {
   if (!arr) continue;

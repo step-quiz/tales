@@ -35,10 +35,10 @@ Both serve the same files. The cloud sandbox cannot reach either host (egress pr
 
 ## Verification before every delivery
 ```
-node tools/check.mjs                           # static: parse each file + concatenation, 15 answers, rules, ?r= (Node only; CI runs this too)
+node tools/check.mjs                           # static: parse each file + concatenation, 18 answers, rules, ?r= (Node only; CI runs this too)
 cd tools && npm i                              # once: three 0.128.0, playwright-core, pngjs (package.json lives in tools/ ON PURPOSE:
                                                # a root package.json could change how Cloudflare Pages builds the site)
-CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new    # 15 variants x (home + Tour), page errors
+CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new    # 18 variants x (home + Tour), page errors
 node shots.mjs --cmp shots/base shots/new      # refactors: 0 differ
 ```
 Look at the pictures (home + every Tour stop) before delivering; never deliver unviewed visual changes.
