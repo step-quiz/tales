@@ -13,7 +13,7 @@ Audience: cold-start Claude. Read this file, then `HANDOFF.md` (code map + invar
 
 ## File layout (r112; r120 rename)
 `index.html` (r121) = start page in the style of the step-quiz/operacions index (title, one panel, floating author footer pill): three
-Apple-style switches (Tour, Mides, Dades sobrants; all OFF by default, remembered in localStorage key `tales-flags`) + "Començar" ->
+Apple-style switches (Tour, Mides, Dades sobrants; all OFF by default, remembered in localStorage key `tales-flags`) + "Començar" + a folded "Més informació" (`<details>`, r122) ->
 `escenes.html?tour=1&mides=1&distractors=1`. `?vista` and `#<scene>-<variant>` still work by hand on escenes.html. `escenes.html` (was index.html until r119) = markup + `<meta name="build">` + `<link rel="stylesheet" href="style.css?r=N">` + 22 classic `<script src="js/X.js?r=N">`
 (three.js from cdnjs first). **No ES modules, no bundler**: the js files share ONE global scope and run in tag order, so the order IS the
 dependency contract (same order as the old single inline script). A file may only call, at its top level, names defined in the same or an
