@@ -45,6 +45,13 @@ function walkPose(t, dt, w) {
     z = s.z0 + (s.z1 - s.z0) * fr;
     w.pg = { tau, t1, pv, sp: tau < 1 || tau >= t1 ? 0 : Math.min(1, C.n - j) };
   }
+  /* r138 act "chalk" with x1,z1 (scene 6): the crouched figure slides from (x0,z0) to (x1,z1) WHILE the hand draws
+     (same SS window as the stroke), so the line is longer than the arm's reach (owner: the narrator crossed the pole) */
+  if (s.k === "w" && s.act === "chalk" && s.ck && s.ck.ts) {
+    const fr = SS((u * s.T - 1.4) / s.ck.ts);
+    x = s.x0 + (s.x1 - s.x0) * fr;
+    z = s.z0 + (s.z1 - s.z0) * fr;
+  }
   if (s.k === "m") {
     const tt = t - s.t0,
       r = s.rm,
@@ -385,9 +392,11 @@ function walkPose(t, dt, w) {
     if (i === w.cki && s.ck && U.kn) {
       const C = s.ck,
         q = C.q,
-        tau = u * s.T,
+        ts = C.ts || 1.2 /* r138: stroke length in s (longer when the figure slides) */,
+        tau0 = u * s.T,
+        tau = tau0 < 1.4 + ts ? Math.min(tau0, 1.4 + 1.2 * Math.max(0, (tau0 - 1.4) / ts)) : tau0 - (ts - 1.2),
         sc = w.k,
-        pp = SS((tau - 1.4) / 1.2),
+        pp = SS((tau0 - 1.4) / ts),
         wa = SS((tau - 0.25) / 0.9) * (1 - SS((tau - 2.9) / 0.8));
       cr = SS(tau / 1.1) * (1 - SS((tau - 3) / 1.1));
       tl = 1.25 * cr;

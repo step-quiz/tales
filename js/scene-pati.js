@@ -994,7 +994,7 @@ function buildCourt() {
      the shadow tip, she slides along), 2) the ground from the point under the CD ring to the wall (same act), 3) the
      ring shadow on the wall (act "pams": the hand climbs the wall to the centre of the ring shadow, last touch on a
      half span when w / .2 is not whole). She keeps .5 m off each measured line so her own shadow never covers it (the ground run to the wall
-     follows a parallel line .3 m beside the pole: same length);
+     follows a parallel line .65 m beside the pole (r138, was .2: she crossed it): same length);
      her per-frame shadow goes through castW (castVia) so it climbs the wall when she is next to it. */
   /* r130 (owner): the narrator of the school yard dresses urban style: no backpack, no hat; hoodie with two white
      stripes on the sleeves (hood down, drawstrings), blue jeans, white sneakers with a red side band (no brand logos) */
@@ -1014,7 +1014,7 @@ function buildCourt() {
     }),
     gx = 10.545 /* right hand (arm offset .205) on the post's west part, x 10.34 */,
     gz = ZG + 0.5,
-    bz = ZB + 0.7 /* ground run: hand line z = ZB + .2, beside the pole (which stands on the ring's line z = ZB) */,
+    bz = ZB + 1.15 /* ground run: hand line z = ZB + .65 (r138, was .2: her crouched body crossed the pole, which stands on the ring's line z = ZB) */,
     wx = 0.24 /* at the wall: hand .035 m off the wall face */,
     np = person(16, ZG + 5, o1) /* r135: start moved off screen (16, -15), clear of the standing trio */,
     nG = d.gs / 0.2,
@@ -1024,12 +1024,13 @@ function buildCourt() {
     tW = n => 1 + 0.55 * (Math.ceil(n - 1e-6) - 1) + 0.5 + 0.95;
   /* r132 chalk line under the ring (owner: "marca amb guix"): drawn by the narrator's right hand (lateral .231 m)
      facing -z from (cpx, cpz), hand forward .80 -> .56: x = d.d, z from ZB - .02 to ZB + .22 (it crosses the point
-     right under the ring centre and reaches the measuring line z = ZB + .2). Flat box like the lamp scene's chalk
+     right under the ring centre; r138: she slides back cdz while drawing, the line reaches the measuring line z = ZB + .65). Flat box like the lamp scene's chalk
      mark (y .0185, renderOrder -1), grows with walk1.ckp. */
   const cpx = d.d + 0.231,
     cpz = ZB + 0.78,
     cza = cpz - 0.8,
-    czb = cpz - 0.56,
+    cdz = 0.45 /* r138: she slides back .45 m while drawing, so the line reaches the measuring line z = ZB + .65 */,
+    czb = cpz + cdz - 0.56,
     cm = new T.Mesh(
       new T.BoxGeometry(1, 0.004, 1),
       new T.MeshBasicMaterial({ color: 0xf2efe6, transparent: true, opacity: 0.95, depthWrite: false })
@@ -1067,7 +1068,7 @@ function buildCourt() {
         { x: gx, z: gz, w: tG(nG), face: Math.PI, act: "pamsg", x1: gx - d.gs, z1: gz, pm: { q: 1, f: 0.5, n: nG, s: 0.2, dt: 0.36 } },
         { x: cpx, z: cpz, v: vs() },
         { x: cpx, z: cpz, w: 2, face: Math.PI, lk: 1 },
-        { x: cpx, z: cpz, w: 4.4, face: Math.PI, act: "chalk", ck: { q: 1, f0: 0.8, f1: 0.56 } },
+        { x: cpx, z: cpz, w: 4.4 + 1.4, face: Math.PI, act: "chalk", x1: cpx, z1: cpz + cdz, ck: { q: 1, f0: 0.8, f1: 0.56, ts: 2.6 } },
         { x: d.d + 0.205, z: bz, v: 0.4, face: Math.PI },
         { x: d.d + 0.205, z: bz, w: tG(nD), face: Math.PI, act: "pamsg", x1: wx, z1: bz, pm: { q: 1, f: 0.5, n: nD, s: 0.2, dt: 0.36 } },
         { x: wx, z: ZB + 0.5, v: 0.6 },

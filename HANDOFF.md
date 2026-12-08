@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v73 (build r137)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v74 (build r138)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -110,10 +110,13 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   goal post, 10 spans to its top (f .36, she reaches 2 m); 2) act "pamsg" (motion.js; walkers.js lets a w step end
   at x1, z1): crouched, facing the goal line from 0.5 m on the court side, the hand steps from the post foot to the
   shadow tip, she follows with crouched side-steps (leading foot then trailing foot per span); 3) she stands next to
-  the point under the ring and looks up at it (w step with `lk` + walker `pitch`), then act "chalk" draws a 24 cm line
-  through the point right under the ring centre (x = d.d, z ZB-.02..ZB+.22; mesh like the lamp scene's chalk mark,
+  the point under the ring and looks up at it (w step with `lk` + walker `pitch`), then act "chalk" draws a 69 cm line
+  through the point right under the ring centre (x = d.d, z ZB-.02..ZB+.67; r138: the chalk step has x1,z1 and
+  ck.ts = 2.6 s: she slides back .45 m crouched while the hand strokes f .8 -> .56, motion.js stretches the stroke
+  window and shifts the rest of the act timeline, step w = 4.4 + ts - 1.2; mesh like the lamp scene's chalk mark,
   grows with walk1.ckp, `tick`/`fin`) - owner: the ground distance had no visible start; 4) "pamsg" from the chalk
-  line to the wall on z = ZB + .2 (beside the pole, which stands on z = ZB); 5) act "pams" (fractional n) up the wall
+  line to the wall on z = ZB + .65 (r138, was .2: her crouched body crossed the pole, which stands on z = ZB; measured
+  min clearance body-pole now ~.16 m in a/b/c, was -.07); 5) act "pams" (fractional n) up the wall
   to the centre of the ring shadow, standing 0.5 m beside it; then she stands at (2.4, ZB + 2.8) facing the ring.
   Several "pams" steps per walker are allowed (motion.js tests s.act, not w.pmi). Her per-frame shadow goes through
   castW (walker option `cv` -> `castVia` in cast()), so it climbs the wall near it; she never covers a measured shadow. Urban surroundings (`urbanSurround`, `blk`; owner: "we are in a city, no firs"):

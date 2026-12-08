@@ -206,3 +206,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
 - r137 (`meta build` = "r137 · 2026-12-08"; owner: the r136 micro moves are not visible): micro-cycle amplitudes
   x2.5 (`MA` in `tIdle`: head yaw .42, pitch .15, roll .11, torso twist .15, arm .2 rad, weight 2.5), pause between
   cycles 1.5-7 s -> 0.8-3 s. Redraw grid unchanged. Checked: static OK, render rate re-measured, pati shots.
+- r138 (`meta build` = "r138 · 2026-12-08"; owner video: in scene 6 the narrator passes THROUGH the basket pole while
+  she measures the ground in spans): the ground run to the wall moves to hand line z = ZB + .65 (body z = ZB + 1.15;
+  was .2 / .7). To join it, the chalk line under the ring is longer (24 -> 69 cm): the chalk step gets x1,z1 (slide
+  back .45 m) and `ck.ts` = 2.6 s; motion.js: the slide follows the stroke window SS((tau-1.4)/ts), the act's
+  other timings shift by ts-1.2 (default ts 1.2 = old behaviour, lamp scene unchanged). Measured min clearance
+  between any narrator vertex and the pole surface: r137 -.067 m (interpenetration), r138 .157-.159 m (a/b/c).
