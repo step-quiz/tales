@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v66 (build r130)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v67 (build r131)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -90,7 +90,10 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   leading foot then trailing foot per span, the other foot stays on its ground spot; she no longer slides); 2) same act from the point
   under the ring to the wall, on a line 0.3 m beside the pole (the pole stands on the ring's line z = ZB); 3) act
   "pams" (fractional n) up the wall to the centre of the ring shadow, standing 0.5 m beside it; then she stands at
-  (2.4, ZB + 2.8) facing the ring. Her per-frame shadow goes through castW (walker option `cv` -> `castVia` in
+  (2.4, ZB + 2.8) facing the ring. r131 (owner): she dresses urban style in this scene (no backpack, no hat):
+  hoodie with two white sleeve stripes (`ls`, `st`, `hood`), jeans (`jeans`), white sneakers with a red side band
+  (`snk`, `sole`); new `person()` options, no brand logos. Mides: every cote in pams, the surplus goal width too
+  (15 pams, card and cote). Her per-frame shadow goes through castW (walker option `cv` -> `castVia` in
   cast()), so it climbs the wall near it; she never covers a measured shadow. Urban surroundings (`urbanSurround`, `blk`; owner: "we are in a city, no firs"):
   asphalt plane at y = -0.06 (at y = 0 it z-fought with the yard 1 cm above: asphalt blobs on the yard from 40 m),
   pavements, apartment blocks (`tApt` facades) on the north/south/west sides plus a 2nd taller row, brick Institut
@@ -195,7 +198,8 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
   elbow; partner's stop ±.35 s), 20 % never stop. Umbrella of walker 0: 40 % folds it 3 s after entering the frame
   (canopy gathers, arm lowers, carried tip-down), 40 % no umbrella, 20 % keeps it open. Own generator `ur`, so the
   path sequence `q` is unchanged. Arm gestures stay forbidden (owner r81).
-- **People**: edit only through `PROT/NIT/COMP` and `person()` options; walkers use one skinned body
+- **People**: edit only through `PROT/NIT/COMP` and `person()` options (r131 adds `jeans` = trouser colour for shin
+  and knee, `ls` long sleeves, `st` sleeve stripe colour, `snk` sneaker side band + `sole` colour); walkers use one skinned body
   (`bodyMerge`); torso through `setSpine/spineRest`; new gestures add to `eb/ag` after `walkPose`.
 - **Foot-plant IK** (walkPose, move steps; r130 owner: "they slide, like a moonwalk"): weight `wik = SS((env-.04)/.25)`
   (was (env-.12)/.45: the old sinusoid legs, which slide, ruled the start/stop ramps); knee slew limit 10 rad/s kept,

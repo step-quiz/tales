@@ -839,7 +839,22 @@ function buildCourt() {
      half span when w / .2 is not whole). She keeps .5 m off each measured line so her own shadow never covers it (the ground run to the wall
      follows a parallel line .3 m beside the pole: same length);
      her per-frame shadow goes through castW (castVia) so it climbs the wall when she is next to it. */
-  const o1 = Object.assign({}, PROT, { walk: 1 }),
+  /* r130 (owner): the narrator of the school yard dresses urban style: no backpack, no hat; hoodie with two white
+     stripes on the sleeves (hood down, drawstrings), blue jeans, white sneakers with a red side band (no brand logos) */
+  const o1 = Object.assign({}, PROT, {
+      walk: 1,
+      hat: 0,
+      pack: 0,
+      hood: 1,
+      ls: 1,
+      shirt: 0x24448c,
+      st: 0xf4f4f0,
+      shorts: 0x4a6a96,
+      jeans: 0x4a6a96,
+      boots: 0xf6f6f2,
+      sole: 0xe0ded8,
+      snk: 0xd8392b
+    }),
     gx = 10.505 /* post face 10.30 + arm offset .205 */,
     gz = ZG + 0.5,
     bz = ZB + 0.8 /* ground run: hand line z = ZB + .3, beside the pole (which stands on the ring's line z = ZB) */,
@@ -890,7 +905,7 @@ function buildCourt() {
     cota(vec3(10.38, 0.03, ZG), vec3(10.38 - d.gs, 0.03, ZG), PAMS(d.gs), up, vec3(0, 0, 0.7));
     cota(vec3(d.d, 0.03, ZB), vec3(0, 0.03, ZB), PAMS(d.d), up, vec3(0, 0, 1.3));
     cota(vec3(0.03, 0, ZB), vec3(0.03, d.w, ZB), PAMS(d.w), vec3(1, 0, 0), vec3(0, 0, 1.3));
-    if (DISTRACTORS) cota(vec3(10.46, 2, ZG), vec3(13.54, 2, ZG), "3 m", up, vec3(0, 0.35, 0));
+    if (DISTRACTORS) cota(vec3(10.46, 2, ZG), vec3(13.54, 2, ZG), PAMS(3), up, vec3(0, 0.35, 0)); /* r130: pams too */
   }
   return {
     /* Home view: from the court towards the wall: the CD basket and its broken shadow, the DA goal and its shadow,

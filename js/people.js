@@ -459,21 +459,41 @@ function person(x, z, o) {
     G.add(KG);
     KNp[q] = KG;
     AKp[q] = AG;
-    const sh = l(new T.CylinderGeometry(0.056, 0.046, 0.3, 8), sk, lx, 0.36, f * 1.2);
+    /* r130 o.jeans = long trousers: the shin (and knee joint) in the trouser colour, straight leg, down to the shoe */
+    const sh = l(
+      o.jeans ? new T.CylinderGeometry(0.064, 0.06, 0.3, 8) : new T.CylinderGeometry(0.056, 0.046, 0.3, 8),
+      o.jeans || sk,
+      lx,
+      0.36,
+      f * 1.2
+    );
     sh.rotation.x = q * 0.04;
     sh.position.y += 0.36;
     KG.add(sh);
     [
-      l(new T.CylinderGeometry(0.062, 0.066, 0.12, 8), o.sock, lx, 0.2, f * 1.4),
-      l(new T.CylinderGeometry(0.068, 0.072, 0.1, 8), o.boots, lx, 0.14, f * 1.5),
-      l(new T.BoxGeometry(0.115, 0.07, 0.23), o.boots, lx, 0.055, f * 1.5 + 0.04),
-      l(new T.BoxGeometry(0.12, 0.025, 0.25), 0x25201c, lx, 0.015, f * 1.5 + 0.04)
+      l(new T.CylinderGeometry(0.062, 0.066, 0.12, 8), o.jeans || o.sock, lx, 0.2, f * 1.4),
+      o.snk
+        ? l(new T.CylinderGeometry(0.056, 0.06, 0.07, 8), o.boots, lx, 0.115, f * 1.5)
+        : l(new T.CylinderGeometry(0.068, 0.072, 0.1, 8), o.boots, lx, 0.14, f * 1.5),
+      l(new T.BoxGeometry(0.115, o.snk ? 0.08 : 0.07, 0.23), o.boots, lx, o.snk ? 0.06 : 0.055, f * 1.5 + 0.04),
+      l(new T.BoxGeometry(0.12, 0.025, 0.25), o.sole || 0x25201c, lx, 0.015, f * 1.5 + 0.04),
+      /* r130 o.snk = sneaker accent: a slanted band on both sides of the shoe + a toe cap of the sole colour */
+      ...(o.snk
+        ? [
+            ...[-1, 1].map(sd => {
+              const b = l(new T.BoxGeometry(0.006, 0.018, 0.16), o.snk, lx + sd * 0.0585, 0.068, f * 1.5 + 0.03);
+              b.rotation.x = 0.28;
+              return b;
+            }),
+            l(new T.BoxGeometry(0.117, 0.03, 0.03), o.sole, lx, 0.035, f * 1.5 + 0.155)
+          ]
+        : [])
     ].forEach(t => {
       t.position.y += 0.74;
       AG.add(t);
     });
     if (o.walk) {
-      const kj = new T.Mesh(new T.SphereGeometry(0.058, 8, 6), mat(sk));
+      const kj = new T.Mesh(new T.SphereGeometry(o.jeans ? 0.064 : 0.058, 8, 6), mat(o.jeans || sk));
       kj.position.x = 0;
       KG.add(kj);
     }
@@ -508,7 +528,14 @@ function person(x, z, o) {
     am(new T.SphereGeometry(0.052, 10, 8), o.shirt, q * 0.002, -0.022, 0, clT).scale.set(1, 1.2, 1.02);
     am(new T.CylinderGeometry(0.053, 0.052, 0.14, 8), o.shirt, q * 0.004, -0.07, 0, clT).rotation.z =
       q * 0.05;
-    am(new T.CylinderGeometry(0.047, 0.043, 0.095, 8), sk, q * 0.009, -0.1875, 0).rotation.z = q * 0.05;
+    /* r130 o.ls = long sleeves (hoodie): upper arm and forearm in the shirt colour; o.st = two thin stripes down the
+       outer side of each sleeve */
+    am(new T.CylinderGeometry(0.05, 0.047, 0.095, 8), o.ls ? o.shirt : sk, q * 0.009, -0.1875, 0, o.ls ? clT : 0).rotation.z =
+      q * 0.05;
+    if (o.st)
+      [-0.013, 0.013].forEach(dz => {
+        am(new T.BoxGeometry(0.006, 0.2, 0.009), o.st, q * 0.06, -0.13, dz).rotation.z = q * 0.05;
+      });
     /* Elbow pivot EG (child of the arm group, abs (q*.217,1.235,0)); forearm, hand and tape are children of EG; rotation 0 = the rest arm. Elbow flexion = EG.rotation.x = -f (f 0..2.3) */
     const EP = vec3(q * 0.012, -0.235, 0),
       EG = new T.Group();
@@ -521,7 +548,19 @@ function person(x, z, o) {
       EG.add(t);
       return t;
     };
-    le(new T.CylinderGeometry(0.043, 0.033, 0.27, 8), sk, q * 0.022, -0.37, 0.004).rotation.set(
+    if (o.st)
+      [-0.012, 0.012].forEach(dz => {
+        le(new T.BoxGeometry(0.006, 0.24, 0.008), o.st, q * 0.063, -0.36, 0.004 + dz).rotation.set(-0.04, 0, q * 0.07);
+      });
+    if (o.ls) le(new T.CylinderGeometry(0.045, 0.045, 0.035, 8), cl(o.shirt), q * 0.031, -0.49, 0.008);
+    le(
+      o.ls ? new T.CylinderGeometry(0.049, 0.043, 0.27, 8) : new T.CylinderGeometry(0.043, 0.033, 0.27, 8),
+      o.ls ? o.shirt : sk,
+      q * 0.022,
+      -0.37,
+      0.004,
+      o.ls ? clT : 0
+    ).rotation.set(
       -0.04,
       0,
       q * 0.04
@@ -529,7 +568,7 @@ function person(x, z, o) {
     le(new T.BoxGeometry(0.05, 0.08, 0.032), sk, q * 0.026, -0.545, 0.012);
     le(new T.BoxGeometry(0.046, 0.075, 0.026), sk, q * 0.028, -0.623, 0.024).rotation.x = -0.22;
     le(new T.BoxGeometry(0.016, 0.055, 0.022), sk, q * -0.004, -0.565, 0.03).rotation.z = q * 0.12;
-    if (o.walk) EG.add(new T.Mesh(new T.SphereGeometry(0.043, 8, 6), mat(sk)));
+    if (o.walk) EG.add(new T.Mesh(new T.SphereGeometry(o.ls ? 0.05 : 0.043, 8, 6), mat(o.ls ? o.shirt : sk)));
     if (o.tape && q > 0) {
       const nb0 = EG.children.length;
       le(new T.CylinderGeometry(0.055, 0.055, 0.03, 12), 0xe8c53a, 0.06, -0.635, 0.08).rotation.z =
@@ -591,6 +630,8 @@ function person(x, z, o) {
   if (o.hood) {
     m(new T.CylinderGeometry(0.078, 0.1, 0.06, 10), o.shirt, 0, 1.535, -0.01, clT);
     m(new T.SphereGeometry(0.1, 10, 8), o.shirt, 0, 1.5, -0.115, clT).scale.set(1.25, 0.7, 0.8);
+    /* r130 hoodie (o.ls): two drawstrings hanging from the collar */
+    if (o.ls) [-1, 1].forEach(q => m(new T.CylinderGeometry(0.006, 0.006, 0.13, 5), o.st || 0xf2f2ee, q * 0.032, 1.45, 0.1));
   }
   HD.rotation.x = -(o.look || 0);
   HD.rotation.order = "YXZ";

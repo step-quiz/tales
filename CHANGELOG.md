@@ -155,3 +155,10 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   .57 -> .09 m/s, lift <= 5.7 cm). Checked: static OK; teen bursts timeline over 120 s (15 figures, unsynchronised, base
   restored, reduced motion static) and frames of the high five / sitting circle; slip and joint-step measurements in 6
   scenes; shots of all 18 variants (home + Tour), 0 page errors.
+- r131 (`meta build` = "r131 · 2026-12-08"; owner: the protagonist wears no backpack nor hat, urban style: sneakers,
+  sporty hoodie, jeans; every Mides cote in pams). people.js: new `person()` options `jeans`, `ls`, `st`, `snk`, `sole`
+  (skinned walker body merges them like the other parts); scene 6 narrator outfit (blue hoodie with two white
+  stripes, hood down + drawstrings, blue jeans, white sneakers with a red side band; no brand logos); other scenes
+  keep PROT. Surplus goal width now "15 pams" (card sentence and cote). Checked: static OK; narrator viewed front /
+  back / side / feet close-up; Mides with surplus data: 10 / 16 / 18 / 4 / 15 pams; shots of all variants, 0 page
+  errors.
