@@ -183,6 +183,7 @@ function pinkStep() {
 function tourStop() {
   if (!tourRun) return;
   tourRun = null;
+  if (goal) goal.low = 0;
   tpn.style.display = "none";
   tbn.classList.remove("on");
   tbn.setAttribute("aria-pressed", "false");
@@ -199,6 +200,7 @@ function tourStep() {
       cur[f] = goal[f] = K[K.length - 1][f];
     });
     goal.lk = home.lk;
+    goal.low = 0;
     tourStop();
     tpSet(1);
     tpn.style.display = "block";
@@ -214,6 +216,7 @@ function tourStep() {
     a += K[i].d + K[i].w;
     i++;
   }
+  goal.low = K[i].low || K[i - 1].low ? 1 : 0; /* exact eye stops (and the glide out of them) may go below 1.2 m */
   const u = Math.min(1, Math.max(0, (t - a) / K[i].d)),
     e = u * u * (3 - 2 * u); /* u stays 1 while t is inside the hold of key i */
   F.forEach(f => {
@@ -227,6 +230,11 @@ tbn.addEventListener("click", () => {
     return;
   }
   if (!tourStops.length) return;
+  /* r116 (owner, G1): the Tour shows the finished scene: every figure still acting jumps to its final pose (as under
+     reduced motion; walkEnd runs fin, which plants the poles / completes the chalk mark) */
+  [walk1, walk2, walk3].forEach(q => {
+    if (q && !q.done) walkEnd(q);
+  });
   /* The Tour always starts from the initial (home) view; if the camera is elsewhere it first glides there in 1.2 s */
   const away = ["az", "el", "r", "tx", "ty", "tz"].some(f => Math.abs(cur[f] - home[f]) > 1e-3),
     k = [Object.assign({}, cur, { d: 0, w: 0 })].concat(
@@ -753,7 +761,8 @@ function tick() {
       const th = world.rotation.z,
         ct = Math.cos(th),
         ly = cam.position.y * ct - cam.position.x * Math.sin(th);
-      if (ly < 1.2) cam.position.y += (1.2 - ly) / ct;
+      const mY = goal.low ? 0.3 : 1.2; /* r116: 0.3 m only on exact Tour eye stops (pole sun ray, tab 1) */
+      if (ly < mY) cam.position.y += (mY - ly) / ct;
     }
     cam.lookAt(ex, ey, ez);
     if (cur.lk) cam.rotateX(cur.lk);

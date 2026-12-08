@@ -225,7 +225,7 @@ function buildChimney() {
   hills(0, zc, 241);
   forest(0, zc, 190, 1.7 * r, 1.7 * r + 140, 251);
   pink(vec3(0, 0, zT), vec3(0, H, zT), Math.max(0.08, 0.012 * H));
-  const eP = z => [0, -Math.atan2(H - d.e, z - zT), Math.hypot(z - zT, H - d.e), 0, H, zT, 3, 3.2, 1];
+  const eP = z => [0, -Math.atan2(H - d.e, z - zT), Math.hypot(z - zT, H - d.e), 0, H, zT, 3, 4.5, 1];
   return {
     az: 0.3,
     el: 0.06,
@@ -233,7 +233,15 @@ function buildChimney() {
     t: [0, 0.2 * H, zc],
     tour: [
       [1.1, 0.1, r, 0, 0.45 * H, zc, 3, 2.6],
-      [1.1, 0.15, 1.15 * d.d + 7, 0, d.h / 2 + 0.5, zF + d.d / 2, 2.6, 2.8],
+      /* r116 (owner, X1): low oblique side view from the near bank framing both poles, the peg of the 1st observation (E1)
+         and the narrator at the 2nd (E2) */
+      {
+        az: 1.15,
+        el: 0.22,
+        fit: [vec3(0, 0, zF), vec3(0, d.h, zF), vec3(0, 0, zP), vec3(0, d.h, zP), vec3(0, 0, zE1), vec3(0, 0, zE2 + 0.6), vec3(0, 1.8, zE2)],
+        d: 2.6,
+        w: 3
+      },
       eP(zE1),
       eP(zE2)
     ]

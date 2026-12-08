@@ -81,8 +81,18 @@ flowers, water (`waterFx`) → vegetation (`pine` + `FIR_TIERS`/`firTier`/`firHu
 `build` (dispose, reset globals, `lastView = d.build()`) → Tour, input, `resize`, `fitPanel`, mirror pass,
 `occFade`, `tick` → start line.
 
-Builders return the view: `{az, el, r, t:[x,y,z] | (k)=>[x,y,z], lk?, zt?, r0?, r1?, eye?, tour:[[az,el,r,tx,ty,tz,travel,hold,exact?],…]}`.
+Builders return the view: `{az, el, r, t:[x,y,z] | (k)=>[x,y,z], lk?, zt?, r0?, r1?, eye?, tour:[stop,…]}`.
 `r` and non-exact Tour radii are multiplied by `aspectK` (portrait → farther).
+Tour stop = array `[az,el,r,tx,ty,tz,travel,hold,exact?]` OR object `{az, el, fit:[vec3 local], d, w}` (r116): `setView`
+maps `fit` points to world, target = their box centre, `r = fitR(P, az, el, c)` (so the stop frames them at any aspect).
+Exact stops (`exact` = 1) are not scaled and set `goal.low` while travelling to/holding them: the tick clamp lets the
+camera go down to 0.3 m instead of 1.2 m (sight-line views from a shadow tip). Pressing Tour first runs `walkEnd()` on
+unfinished walkers (poles planted, chalk mark done, strollers gone) so every stop shows the final state.
+Stops (r116, owner review G1-X1): tree = pole + its shadow (fit) · both shadows (fit) · along the sun ray from the tree
+shadow tip (exact, 1.2 m) · pole seen from beyond its top on the sun side (exact); river = from behind A towards P
+(exact) · A-B-C-D along the bank (fit) · near B · narrator view (exact); puddle = overview · tower+puddle+narrator from
+the side (fit) · narrator · eye/puddle (hold 4.5); lamp = lamp · both people · along the light ray from the shadow tip
+(exact, 0.35 m: the head hides the bulb); chimney = overview · both observations from the side (fit) · E1 · E2 (holds 4.5).
 
 **Renamed in r101 (old → new), for reading the CHANGELOG:** W→world, S→scene, R→renderer, HL→hemi, V→vec3,
 need→redraw, PK→pinkMark, PKW/PKT→PINK_WAIT/PINK_TOTAL, WK/WK2/WK3→walk1/walk2/walk3, PLS→poles,

@@ -39,16 +39,29 @@ function fitR(P, az, el, c) {
 }
 function setView(v) {
   const k = aspectK;
-  tourStops = (v.tour || []).map(a => ({
-    az: a[0],
-    el: a[1],
-    r: a[2] * (a[8] ? 1 : k),
-    tx: a[3],
-    ty: a[4],
-    tz: a[5],
-    d: a[6],
-    w: a[7] || 0
-  }));
+  /* Tour stops. Array form [az, el, r, tx, ty, tz, travel, hold, exact?]: exact stops (eye poses on a ray) keep r on
+     every screen and may bring the camera down to 0.3 m (low: see tick). Object form (r116) {az, el, fit:[vec3 local],
+     d, w}: target = centre of the points, r = the smallest distance that keeps them all in the view (fitR), so the
+     stop frames what it must show on any aspect. */
+  tourStops = (v.tour || []).map(a => {
+    if (!Array.isArray(a)) {
+      world.updateMatrixWorld(true);
+      const P = a.fit.map(p => world.localToWorld(p.clone())),
+        c = new T.Box3().setFromPoints(P).getCenter(new T.Vector3());
+      return { az: a.az, el: a.el, r: fitR(P, a.az, a.el, c), tx: c.x, ty: c.y, tz: c.z, d: a.d, w: a.w || 0, low: 0 };
+    }
+    return {
+      az: a[0],
+      el: a[1],
+      r: a[2] * (a[8] ? 1 : k),
+      tx: a[3],
+      ty: a[4],
+      tz: a[5],
+      d: a[6],
+      w: a[7] || 0,
+      low: a[8] ? 1 : 0
+    };
+  });
   tourReturn = v.ret || 2.6;
   zoomEye = v.zt ? { p: v.zt, r0: v.r0 * k, r1: v.r1, eye: v.eye } : null;
   let t = typeof v.t === "function" ? v.t(k) : v.t, /* a builder may make the home target depend on the aspect */

@@ -772,9 +772,17 @@ function buildPuddle() {
     eye: [Math.atan2(d.ey, d.e), Math.hypot(d.ey, d.e)],
     tour: [
       [0.5, 0.15, Math.max(1.3 * (px + 6), 1.9 * H), px / 2, 0.45 * H, 0, 3, 2.8],
-      [Math.PI / 2, 0.1, px + 10, 0, 0.4 * H, 0, 3, 2.8],
+      /* r116 (owner, M1): oblique view framing the narrator, the puddle and the foot of the tower together (the plane of
+         the figure), instead of the near-flat front view of the tower that left the puddle and the narrator out */
+      {
+        az: 1.05,
+        el: 0.3,
+        fit: [vec3(0, 0, -2.7), vec3(0, 0, 2.7), vec3(0, H + 1.5, 0), vec3(d.d, 0, -1.2), vec3(d.d, 0, 1.2), vec3(px, 0, 0), vec3(px, 1.9, 0)],
+        d: 3,
+        w: 3
+      },
       [0.6, 0.18, 2.2 * d.e + 5, d.d + d.e / 2, d.ey / 2 + 0.2, 0, 2.6, 2.6],
-      [Math.PI / 2, Math.atan2(d.ey, d.e), Math.hypot(d.ey, d.e), d.d, 0, 0, 2.6, 3.2, 1]
+      [Math.PI / 2, Math.atan2(d.ey, d.e), Math.hypot(d.ey, d.e), d.d, 0, 0, 2.6, 4.5, 1]
     ]
   };
 }
