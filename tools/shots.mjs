@@ -47,7 +47,7 @@ if (args[0] === '--cmp') {
 const { chromium } = await import('playwright-core');
 const out = opt('--out') || path.join(root, 'shots', 'new');
 const page = opt('--page') || path.join(root, '..', 'escenes.html');
-const scenes = (opt('--scenes') || 'arbre,riu,mirall,fanal,xemeneia').split(',');
+const scenes = (opt('--scenes') || 'arbre,riu,mirall,fanal,xemeneia,pati').split(',');
 const variants = (opt('--variants') || 'abc').split('');
 fs.mkdirSync(out, { recursive: true });
 const seedFix = t => t

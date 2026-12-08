@@ -19,7 +19,7 @@ function setScene(i) {
     d
       .giv()
       .filter(Boolean)
-      .map(g => "<li>" + fmtCard(g, i == 1 || i == 5) + "</li>")
+      .map(g => "<li>" + fmtCard(g, i == 1) + "</li>")
       .join("") +
     "</ul>" +
     (d.hyp ? '<p class="hyp">' + d.hyp + "</p>" : "") +
@@ -453,7 +453,7 @@ let pd = 0,
   mvd = 0;
 const cR = r =>
   Math.max(
-    sceneIdx == 2 ? 3.5 : sceneIdx == 5 ? 5 : sceneIdx < 2 ? 11 : 8,
+    sceneIdx == 2 ? 3.5 : sceneIdx == 5 ? 4 : sceneIdx < 2 ? 11 : 8, /* r127: 5 = pati (was the thumb scene) */
     Math.min(home ? home.r * 1.6 : 120, r)
   );
 canvas.addEventListener("pointerdown", e => {

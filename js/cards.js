@@ -108,5 +108,24 @@ const CARDS = [
     ask: "Quina altura té el fanal? Dona el resultat en metres, arrodonit al centímetre.",
     sh: "#2f7f86",
     build: buildLamp
+  },
+  {
+    /* r127 (owner, sixth-scene review S2): draft texts, to be reviewed sentence by sentence */
+    cap: "A l’hora del pati, em pregunto a quina altura és l’anella de la cistella de bàsquet. No hi arribo, però avui el sol fa ombres ben clares.",
+    title: "6 · Quina altura té la cistella?",
+    giv: () => {
+      const d = V6_[variant];
+      return [
+        "La porteria de futbol sala fa 10 pams d’altura. El meu pam fa 20 cm.",
+        DX("La porteria fa 3 m d’amplada."),
+        "L’ombra d’un pal de la porteria arriba a " + fmtNum(d.gs) + " m del seu peu.",
+        "Del punt de terra just sota l’anella fins al mur hi ha " + fmtNum(d.d) + " m.",
+        "L’ombra de l’anella puja pel mur: el seu centre és a " + fmtNum(d.w) + " m del terra."
+      ];
+    },
+    hyp: "El terreny és pla; la porteria i el mur són verticals; els raigs del sol són paral·lels i arriben perpendiculars al mur.",
+    ask: "A quina altura és l’anella de la cistella? Dona el resultat en metres, arrodonit al centímetre.",
+    sh: "#2f7f86",
+    build: buildCourt
   }
 ];

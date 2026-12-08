@@ -23,11 +23,19 @@ const V5_ = [
   { h: 1.65, x: 7.3, s: 2.1, b: 3.7 },
   { h: 1.8, x: 5.1, s: 3.3, b: 6.2 }
 ];
+/* r127 scene 6 (pati): gs = shadow of a goal post (from its foot to the end of the shadow, m; the goal is 2 m high
+   = 10 pams), d = ground distance from the point under the ring to the wall, w = height of the centre of the ring
+   shadow on the wall; d = 2 m (wall to CD) + 1.6 m (ring centre inside the line). Ring height H = d * 2 / gs + w (3,05 m; b = minibasket 2,60 m). */
+const V6_ = [
+  { gs: 3.2, d: 3.6, w: 0.8 },
+  { gs: 3.6, d: 3.6, w: 0.6 },
+  { gs: 4, d: 3.6, w: 1.25 }
+];
 const fmtNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
-const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal"];
+const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal", "pati"];
 function readHash() {
   const h = location.hash.slice(1).replace(/[-&]?vista$/, ""),
-    m = h.match(/^(arbre|riu|mirall|xemeneia|fanal)-([abc])$/);
+    m = h.match(/^(arbre|riu|mirall|xemeneia|fanal|pati)-([abc])$/);
   if (m) {
     variant = "abc".indexOf(m[2]);
     return SLUGS.indexOf(m[1]);

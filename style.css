@@ -79,6 +79,26 @@ h1 {
   padding: 3px 14px;
   cursor: pointer;
 }
+/* r128: six scene tabs. Tablets: smaller tabs so the six fit in one row (768 px); phones: a 2-column grid (3 rows) */
+@media (max-width: 1000px) {
+  .tabs {
+    gap: 6px;
+  }
+  .tabs .btn {
+    font-size: clamp(13px, 1.95vw, 19px);
+    padding: 3px 8px;
+  }
+}
+@media (max-width: 600px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs .btn {
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+}
 .btn.on {
   background: var(--cap);
   color: #1c1c1a;

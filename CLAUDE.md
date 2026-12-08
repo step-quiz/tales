@@ -26,7 +26,7 @@ Canonical `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo
 Both serve the same files. The cloud sandbox cannot reach either host (egress proxy).
 
 ## Non-negotiable page rules (details: `HANDOFF.md` §2, §4)
-- Pupils draw the 2D scheme: no plan/top view, flat elevation, drawn triangles, ground lines, right-angle marks, rays, solutions, hints or measures in the 3D canvas. Only drawn line: the red dashed sight line (river, chimney 2nd observation); the pink target mark (`pink()`) is the other exception. **r120 exception (owner):** the yellow cotes of the card data (`cota()`), only while the Mides button is on (button shown only with `?mides=1`; off at every scene change); never the unknown's value nor a solving step.
+- Pupils draw the 2D scheme: no plan/top view, flat elevation, drawn triangles, ground lines, right-angle marks, rays, solutions, hints or measures in the 3D canvas. Only drawn line: the red dashed sight line (river, chimney 2nd observation); the pink target mark (`pink()`) is the other exception. **r120 exception (owner):** the yellow cotes of the card data (`cota()`), only while the Mides button is on (button shown only with `?mides=1`; off at every scene change); never the unknown's value nor a solving step. **r127 exception (owner):** very subtle painted court markings in scene 6 (playground), not scheme lines.
 - No browser storage (only exception, owner r121: index.html remembers its 3 switches under `tales-flags`), no alert/confirm/prompt, no `window.claude` / `api.anthropic.com`; **never an identifier named `claude`**. Scripts only from cdnjs (three r128 + SRI), fonts from Google Fonts.
 - No always-on motion (battery): every motion lives in a walker timeline or an idle burst and ends on the rest pose; `prefers-reduced-motion` = final poses.
 - Shadows are always computed (`cast`/`shadow`), never hand-drawn. Seeded layouts: never add `rnd()` calls inside existing seeded blocks.
@@ -35,10 +35,10 @@ Both serve the same files. The cloud sandbox cannot reach either host (egress pr
 
 ## Verification before every delivery
 ```
-node tools/check.mjs                           # static: parse each file + concatenation, 15 answers, rules, ?r= (Node only; CI runs this too)
+node tools/check.mjs                           # static: parse each file + concatenation, 18 answers, rules, ?r= (Node only; CI runs this too)
 cd tools && npm i                              # once: three 0.128.0, playwright-core, pngjs (package.json lives in tools/ ON PURPOSE:
                                                # a root package.json could change how Cloudflare Pages builds the site)
-CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new    # 15 variants x (home + Tour), page errors
+CHROME_PATH=/path/to/chrome node shots.mjs --out shots/new    # 18 variants x (home + Tour), page errors
 node shots.mjs --cmp shots/base shots/new      # refactors: 0 differ
 ```
 Look at the pictures (home + every Tour stop) before delivering; never deliver unviewed visual changes.
