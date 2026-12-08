@@ -649,16 +649,16 @@ function teens() {
   castPerson(ax, az, 1, URB[3]);
   castPerson(bx, bz, 1, URB[4]);
   tPair(tIdle(A, ["laugh", "turn", "shift", "talk"]), 1, tIdle(B, ["turn", "nod", "shift", "step"]), 1, [actPush]);
-  /* 3 two sitting on the bench (24, -4), facing the court, turned towards each other (owner photo: bench chat) */
+  /* 3 two sitting on the bench (8, -5), facing the court (+x), turned towards each other (owner photo: bench chat) */
   [
-    [-4.42, URB[7], 0.35],
-    [-3.58, URB[8], -0.35]
+    [-5.42, URB[7], -0.35],
+    [-4.58, URB[8], 0.35]
   ].forEach(([z, o, tw]) => {
-    const g = teen(23.97, z, -Math.PI / 2, o);
+    const g = teen(8.03, z, Math.PI / 2, o);
     benchPose(g);
     g.U.tr.rotation.y = tw;
     g.U.hd.rotation.y = tw * 0.9;
-    castPerson(23.97, z, 1, { sy: 0.72 });
+    castPerson(8.03, z, 1, { sy: 0.72 });
     tIdle(g, ["turn", "nod", "laugh", "talk"]);
   });
   /* 4 two friends face to face (owner: the high five only a moment; they may practise a choreography): standing at
@@ -673,13 +673,14 @@ function teens() {
     const KC = ["turn", "laugh", "shift", "step"];
     tPair(tIdle(C, KC), 1, tIdle(D, KC), -1, [actHi, actDance, actHi]);
   }
-  /* 5 three standing by the fence (z = 26), chatting in a small triangle (owner photo: group by the fence) */
+  /* 5 three standing, chatting in a small triangle (owner photo: group by the fence; r135: moved into the right
+     foreground of the home view, clear of the zoom buttons and of the goal posts) */
   [
-    [14.45, 25.45, URB[11]],
-    [15.0, 24.35, URB[12]],
-    [15.6, 25.4, URB[2]]
+    [12.85, -9.62, URB[11]],
+    [13.4, -10.72, URB[12]],
+    [14.0, -9.67, URB[2]]
   ].forEach(([x, z, o], i) => {
-    const g = teen(x, z, Math.atan2(15 - x, 25.07 - z), o);
+    const g = teen(x, z, Math.atan2(13.4 - x, -10 - z), o);
     if (i === 1) [-1, 1].forEach(q => (g.U.ag[q].rotation.z = q * 0.08));
     castPerson(x, z, 1, o);
     tIdle(g, ["turn", "nod", "laugh", "talk", "shift", "step"]);
@@ -905,7 +906,11 @@ function buildCourt() {
     cast(boxPts(x0, x0 + bw, 0, bh + 0.5, -bl / 2, bl / 2), 0, 0);
   }
   bench(24, 15, -Math.PI / 2);
-  bench(24, -4, -Math.PI / 2);
+  bench(8, -5, Math.PI / 2) /* r135 (owner): inside the home view, facing the court; was (24, -4) */;
+  /* its shadow (seat, back, two leg slabs): the benches had none */
+  cast(boxPts(7.75, 8.25, 0.425, 0.495, -5.9, -4.1), 0, 0);
+  cast(boxPts(7.735, 7.785, 0.52, 0.92, -5.9, -4.1), 0, 0);
+  [-0.8, 0.8].forEach(u => cast(boxPts(7.77, 8.23, 0, 0.46, -5 + u - 0.04, -5 + u + 0.04), 0, 0));
   /* four baskets (two transversal courts, FIBA-like: ring centre 1.6 m inside the side line, poles 1 m outside) */
   /* r128 (owner): only the two baskets on side CD (their shadow climbs the wall); the two on side AB cast whole
      ground shadows = noise with no teaching value: removed */
@@ -939,7 +944,7 @@ function buildCourt() {
     gz = ZG + 0.5,
     bz = ZB + 0.7 /* ground run: hand line z = ZB + .2, beside the pole (which stands on the ring's line z = ZB) */,
     wx = 0.24 /* at the wall: hand .035 m off the wall face */,
-    np = person(15, ZG + 8, o1),
+    np = person(16, ZG + 5, o1) /* r135: start moved off screen (16, -15), clear of the standing trio */,
     nG = d.gs / 0.2,
     nD = d.d / 0.2,
     nW = d.w / 0.2,
@@ -974,8 +979,8 @@ function buildCourt() {
       fyw = Math.atan2(d.d - fx, ZB - fz);
     walker(np, 1, o1, {
       go: 1,
-      x0: 15,
-      z0: ZG + 8,
+      x0: 16,
+      z0: ZG + 5,
       fy: fyw,
       cv: (pts, x, z) => castW(pts.map(p => [p[0] + x, p[1], p[2] + z])),
       pitch: (x, z) => Math.min(0.85, Math.atan2(H - 1.55, Math.hypot(d.d - x, ZB - z))),

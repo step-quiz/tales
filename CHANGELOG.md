@@ -187,3 +187,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   them with the home camera (az .72, el .17, r 18.5, t 6.5/1.3/-13): clear of the narrator's runs (>= 1.4 m, all three
   variants), of the camera->basket and camera->goal sight lines and of the goal Tour stop; shadows stay on the ground
   (x > 0). No seeded block touched. Checked: static OK; shots of pati a/b/c (home + Tour), 0 page errors.
+- r135 (`meta build` = "r135 · 2026-12-08"; owner: move the bench and fence groups closer too): bench (24, -4) ->
+  (8, -5) facing the court (+x), its pair on it (turn signs flipped for the new facing); the bench gets a computed
+  shadow (`cast(boxPts…)` for seat, back and the two leg slabs; benches had none). The fence trio -> right foreground
+  (centre 13.4, -10), clear of the zoom buttons and of the goal posts on screen; the narrator's start (15, -12) ->
+  (16, -15), off screen, so her first walk does not cross the trio. Now all six teen groups are in the home view.
+  Checked: static OK; shots of pati a/b/c (home + Tour), 0 page errors; the goal and basket Tour stops unchanged.

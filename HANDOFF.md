@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v70 (build r134)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v71 (build r135)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -76,12 +76,14 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   outfits `URB`, no food in their hands (r133). Placement (r134, owner: the groups must be seen from the home view): the sitting circle (centre 9.3, -14.5), the
   high-five pair (3.6..4.2, -16, in front of the mural; also seen from the basket Tour stop) and the strollers' stop
   (9.5..10.2, -7.5, right of the basket) are inside the home frame, off the narrator's runs, off the camera->basket and
-  camera->goal sight lines and out of the goal Tour stop; the joking pair is the near group; bench and fence groups are
-  seen when the user orbits. Groups: a sitting circle where one talks (speaker chosen per build,
+  camera->goal sight lines and out of the goal Tour stop; the joking pair is the near group. r135: the bench (8, -5,
+  facing +x, now with a computed shadow: seat, back, leg slabs) and its pair are in the left foreground, the standing
+  trio (centre 13.4, -10) in the right foreground clear of the zoom buttons and of the goal posts; the narrator starts
+  off screen at (16, -15). All six groups are in the home frame; the bench at (24, 15) stays (no shadow, never seen). Groups: a sitting circle where one talks (speaker chosen per build,
   clock rng `idleRnd`) and the other two turn their heads to the speaker and listen; a joking pair 0.7 m apart (now and
-  then a gentle playful push, `actPush`); two on the bench at (24, -4) (`benchPose`, turned to each other); two friends
+  then a gentle playful push, `actPush`); two on the bench at (8, -5) (`benchPose`, turned to each other); two friends
   face to face, standing at rest, now and then a 2 s high five (`actHi`) or a 4.4 s choreography
-  (`actDance`, arms out / forward / up / clap); three chatting by the z = 26 fence; two strollers (walk2/walk3, lane x 9.5/10.2 from z 12) who walk,
+  (`actDance`, arms out / forward / up / clap); three standing and chatting; two strollers (walk2/walk3, lane x 9.5/10.2 from z 12) who walk,
   stop 4-7 s face to face at z 3 (behind the home camera), walk on to z = -7.5 and end facing each other. Shadows via `castPerson`. Motion (r130/r133):
   `tIdle(g, kinds, gp)` stores each built pose as its BASE and runs its own bursts in `a.ov` (base + offsets, last frame
   = base; between bursts ov returns 2 = no redraw); `tPair` runs the shared pair acts; scheduler `TSC`: at most 2
