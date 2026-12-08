@@ -467,7 +467,8 @@ function walker(g, k, o, P) {
         pl: mv.pl,
         ck: mv.ck,
         pm: mv.pm,
-        chat: mv.chat
+        chat: mv.chat,
+        lk: mv.lk /* r132: a wait step may look at the pitch() target too */
       });
       t += mv.w;
       /* r128: a w step may end elsewhere (x1, z1: act "pamsg" slides the crouched figure along the measured line) */

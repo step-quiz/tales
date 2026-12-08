@@ -162,3 +162,11 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   keep PROT. Surplus goal width now "15 pams" (card sentence and cote). Checked: static OK; narrator viewed front /
   back / side / feet close-up; Mides with surplus data: 10 / 16 / 18 / 4 / 15 pams; shots of all variants, 0 page
   errors.
+- r132 (`meta build` = "r132 · 2026-12-08"; owner video review: she forgot to measure the goal height; the ground
+  measurement under the basket started from nothing visible; dialog: "marca amb guix"). Scene 6 narrator: measures the
+  post (10 pams, act "pams" at the post) before its shadow; under the ring she looks up (wait step with `lk`; walkers.js
+  copies `lk` to w steps) and draws a chalk line through the point right under the ring centre (act "chalk", mark mesh
+  grown by walk1.ckp), then measures from the chalk line to the wall (hand line z = ZB + .2) and the wall shadow as
+  before. motion.js: act "pams" keyed on s.act (several per walker). Card texts unchanged. Checked: static OK; timeline
+  printed; post climb, look-up, chalk stroke and the mark (centre of the painted semicircle, under the ring) viewed with
+  the virtual clock; shots of all variants, 0 page errors.

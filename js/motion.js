@@ -433,7 +433,7 @@ function walkPose(t, dt, w) {
      (hand .06 m off the face, SS). Crouch follows the hand: full squat (thigh 1.5, torso lean .7) while h <= .25 m,
      standing from 1.1 m. Same planar 2-link arm IK as "chalk" (shoulder (.86-dr+.61 cos L, .61 sin L), upper arm .235,
      forearm+hand .425); head pitched towards the hand. T = 1 + .55 (n-1) + .5 + .95. No random numbers. */
-  if (w.pmi >= 0 && i === w.pmi && s.pm && U.kn) {
+  if (s.k === "w" && s.act === "pams" && s.pm && U.kn) { /* r132: any number of pams steps (post, then wall) */
     const C = s.pm,
       q = C.q,
       tau = u * s.T,

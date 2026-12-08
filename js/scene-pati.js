@@ -855,9 +855,9 @@ function buildCourt() {
       sole: 0xe0ded8,
       snk: 0xd8392b
     }),
-    gx = 10.505 /* post face 10.30 + arm offset .205 */,
+    gx = 10.545 /* right hand (arm offset .205) on the post's west part, x 10.34 */,
     gz = ZG + 0.5,
-    bz = ZB + 0.8 /* ground run: hand line z = ZB + .3, beside the pole (which stands on the ring's line z = ZB) */,
+    bz = ZB + 0.7 /* ground run: hand line z = ZB + .2, beside the pole (which stands on the ring's line z = ZB) */,
     wx = 0.24 /* at the wall: hand .035 m off the wall face */,
     np = person(15, ZG + 8, o1),
     nG = d.gs / 0.2,
@@ -865,6 +865,26 @@ function buildCourt() {
     nW = d.w / 0.2,
     tG = n => 1 + 0.36 * Math.ceil(n - 1e-6) + 1.3,
     tW = n => 1 + 0.55 * (Math.ceil(n - 1e-6) - 1) + 0.5 + 0.95;
+  /* r132 chalk line under the ring (owner: "marca amb guix"): drawn by the narrator's right hand (lateral .231 m)
+     facing -z from (cpx, cpz), hand forward .80 -> .56: x = d.d, z from ZB - .02 to ZB + .22 (it crosses the point
+     right under the ring centre and reaches the measuring line z = ZB + .2). Flat box like the lamp scene's chalk
+     mark (y .0185, renderOrder -1), grows with walk1.ckp. */
+  const cpx = d.d + 0.231,
+    cpz = ZB + 0.78,
+    cza = cpz - 0.8,
+    czb = cpz - 0.56,
+    cm = new T.Mesh(
+      new T.BoxGeometry(1, 0.004, 1),
+      new T.MeshBasicMaterial({ color: 0xf2efe6, transparent: true, opacity: 0.95, depthWrite: false })
+    );
+  cm.renderOrder = -1;
+  cm.visible = false;
+  add(cm, d.d, 0.0185, cza);
+  const ckS = p => {
+    cm.visible = p > 0.001;
+    cm.scale.set(0.05, 1, Math.max(Math.abs(czb - cza) * p, 0.001));
+    cm.position.set(d.d, 0.0185, cza + ((czb - cza) * p) / 2);
+  };
   {
     const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
       jt = (a, b) => a + (b - a) * rq(),
@@ -878,10 +898,20 @@ function buildCourt() {
       z0: ZG + 8,
       fy: fyw,
       cv: (pts, x, z) => castW(pts.map(p => [p[0] + x, p[1], p[2] + z])),
+      pitch: (x, z) => Math.min(0.85, Math.atan2(H - 1.55, Math.hypot(d.d - x, ZB - z))),
+      tick: () => ckS(walk1.ckp || 0),
+      fin: () => ckS(1),
       moves: [
-        { x: gx, z: gz, v: vs() },
+        /* r132 (owner): 1) the post height in spans (10 pams), 2) the post shadow, 3) under the ring she looks up and
+           marks the point below it with a chalk line, 4) chalk line -> wall, 5) the ring shadow on the wall */
+        { x: gx, z: ZG + 0.44, v: vs() },
+        { x: gx, z: ZG + 0.44, w: tW(10), face: Math.PI, act: "pams", pm: { q: 1, f: 0.36, n: 10, s: 0.2 } },
+        { x: gx, z: gz, v: 0.4, face: Math.PI },
         { x: gx, z: gz, w: tG(nG), face: Math.PI, act: "pamsg", x1: gx - d.gs, z1: gz, pm: { q: 1, f: 0.5, n: nG, s: 0.2, dt: 0.36 } },
-        { x: d.d + 0.205, z: bz, v: vs() },
+        { x: cpx, z: cpz, v: vs() },
+        { x: cpx, z: cpz, w: 2, face: Math.PI, lk: 1 },
+        { x: cpx, z: cpz, w: 4.4, face: Math.PI, act: "chalk", ck: { q: 1, f0: 0.8, f1: 0.56 } },
+        { x: d.d + 0.205, z: bz, v: 0.4, face: Math.PI },
         { x: d.d + 0.205, z: bz, w: tG(nD), face: Math.PI, act: "pamsg", x1: wx, z1: bz, pm: { q: 1, f: 0.5, n: nD, s: 0.2, dt: 0.36 } },
         { x: wx, z: ZB + 0.5, v: 0.6 },
         { x: wx, z: ZB + 0.5, w: tW(nW), face: Math.PI, act: "pams", pm: { q: 1, f: 0.5, n: nW, s: 0.2 } },
