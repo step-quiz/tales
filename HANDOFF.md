@@ -73,7 +73,7 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   H = d·2/gs + w (3,05 / 2,60 minibasket / 3,05); its shadow runs on the ground and climbs the wall; the pole's
   shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very subtle court lines (owner
   exception to "no ground lines": painted court markings only, `courtLines`). Secondary teens (`teens()`, owner request r127c, overriding the old "figurants" decline for this scene only): urban
-  outfits `URB`, no food in their hands (r133). Placement (r134, owner: the groups must be seen from the home view): the sitting circle (centre 9.3, -14.5), the
+  outfits `URB`, no food in their hands (r133). Home view (r140, owner's phone picture): az 1.05, el .55, r 20.5 x aspectK, from above the court towards the wall (basket left, goal right); target `t(k)` lerps with aspectK from (8.9, .5, -13.6) on wide screens to (6.8, .5, -13.1) on phone portrait, so all five groups and the narrator's final spot are framed. Placement (r134, owner: the groups must be seen from the home view; chosen with the old r134 home view az .72 / el .17): the sitting circle (centre 9.3, -14.5), the
   high-five pair (3.6..4.2, -16, in front of the mural; also seen from the basket Tour stop) and the strollers' stop
   (9.5..10.2, -7.5, right of the basket) are inside the home frame, off the narrator's runs, off the camera->basket and
   camera->goal sight lines and out of the goal Tour stop. r136 (owner): the bench stands AGAINST THE WALL at (0.3, -12.8),
