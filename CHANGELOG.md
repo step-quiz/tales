@@ -218,3 +218,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   mesh (sphere r .12 at 1.68, y x1.1, hair cap to 1.83): rings r .07/.11/.125/.10/.045 at y 1.56/1.61/1.69/1.78/1.83.
   Affects every static figure and every walker shadow drawn through castPerson. Checked: static OK; 18 variants,
   0 page errors; scene 6 shadows compared before/after.
+- r140 (`meta build` = "r140 · 2026-12-08"; owner picture from his phone): scene 6 home view higher and more
+  frontal, wall across the top, basket left, goal right, groups below: az .72 -> 1.05, el .17 -> .55, r 18.5 ->
+  20.5 (x aspectK); target `t(k)` lerps with aspectK (1 wide .. 1.5 phone portrait) from (8.9, .5, -13.6) to
+  (6.8, .5, -13.1) so the group of five fits on wide screens and the narrator's final spot fits in portrait.
+  Tour stops unchanged. tools/shots.mjs: new `--vp WxH` viewport option. Checked: static OK; pati a/b/c at
+  410x590, 768x1024, 960x600 and 1280x720, 0 page errors.

@@ -62,7 +62,7 @@ const browser = await chromium.launch({
 });
 let errors = 0;
 async function one(job) {
-  const ctx = await browser.newContext({ viewport: { width: 960, height: 600 }, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: (v => ({ width: +v[0], height: +v[1] }))((opt('--vp') || '960x600').split('x')), reducedMotion: 'reduce' });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));

@@ -1096,12 +1096,17 @@ function buildCourt() {
     if (DISTRACTORS) cota(vec3(10.46, 2, ZG), vec3(13.54, 2, ZG), PAMS(3), up, vec3(0, 0.35, 0)); /* r130: pams too */
   }
   return {
-    /* Home view: from the court towards the wall: the CD basket and its broken shadow, the DA goal and its shadow,
-       the narrator */
-    az: 0.72,
-    el: 0.17,
-    r: 18.5,
-    t: [6.5, 1.3, -13],
+    /* Home view: from above the court towards the wall: the CD basket and its broken shadow, the DA goal and its
+       shadow, the narrator and the five teen groups */
+    az: 1.05,
+    el: 0.55,
+    r: 20.5,
+    /* r140 (owner picture from his phone): higher and more frontal home view; the target slides with the aspect
+       (k 1 = wide, 1.5 = phone portrait) so on wide screens the group of five is in the frame too */
+    t: k => {
+      const u = Math.min(1, Math.max(0, (k - 1) / 0.5));
+      return [8.9 - 2.1 * u, 0.5, -13.6 + 0.5 * u];
+    },
     tour: [
       /* 1 the goal and the shadow of its post, from the court side */
       {
