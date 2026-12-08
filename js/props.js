@@ -82,22 +82,42 @@ function flushFlowers() {
    drifts downstream in bands of 1 m with their own speed and slow gusts. Kept from r101: the natural colour (grey
    green, deeper and darker mid-river, lighter at the banks). Contrast is softer than r100: no cyan, few glints.
    kind 0 = river of scene 2 (moving), kind 1 = calm river of scene 5 (animTime is 0 there: static, half contrast).
-   vUv includes the texture repeat (1 unit = 8 m); vUv.y runs across the river (0..aw). */
+   aw = river width / 8 (the plane is 900 x 8aw m, centred on x = 0).
+   r145 (owner video, phone): on phone GPUs the cells merged into long thin streaks along the flow. Cause: the cell
+   index came from vUv (0..112 units x 64 = up to 7200) and the hash was sin() of numbers up to ~2e5, both beyond
+   mobile float / sin precision, so neighbouring cells got the same value. Now the cell index comes from the plane's
+   local metres (small near x = 0, where every view looks), the drift is wrapped mod 512 (a multiple of the hash
+   period: seamless) and the hash is a 64x64 random texture read with NEAREST (no trig). Same look on desktop. */
+let waterNoise = null;
 function waterFx(mt, kind, aw) {
+  if (!waterNoise) {
+    const r = makeRng(9091),
+      a = new Uint8Array(64 * 64 * 4);
+    for (let k = 0; k < a.length; k++) a[k] = Math.floor(r() * 256);
+    waterNoise = new T.DataTexture(a, 64, 64, T.RGBAFormat);
+    waterNoise.magFilter = waterNoise.minFilter = T.NearestFilter;
+    waterNoise.wrapS = waterNoise.wrapT = T.RepeatWrapping;
+    waterNoise.generateMipmaps = false;
+    waterNoise.needsUpdate = true;
+  }
   mt.onBeforeCompile = sh => {
     sh.uniforms.uT = animTime;
     sh.uniforms.uRQ = retroOn;
     sh.uniforms.uRQL = retroLevels;
     sh.uniforms.uK = { value: kind };
     sh.uniforms.uAW = { value: aw };
+    sh.uniforms.uN = { value: waterNoise };
+    sh.vertexShader = sh.vertexShader
+      .replace("void main() {", "varying vec2 vWq;\nvoid main() {")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvWq=position.xy;");
     sh.fragmentShader = sh.fragmentShader
       .replace(
         "void main() {",
-        "uniform float uT;uniform float uK;uniform float uAW;\nfloat wh(vec2 c,float n){return fract(sin(dot(c,vec2(269.5,183.3))+n*17.31)*43758.5453);}\nvoid main() {"
+        "uniform float uT;uniform float uK;uniform float uAW;uniform sampler2D uN;varying vec2 vWq;\nfloat wh(vec2 c){return texture2D(uN,(mod(c,64.)+.5)/64.).r;}\nvoid main() {"
       )
       .replace(
         "#include <map_fragment>",
-        "#include <map_fragment>\nfloat fy=clamp(vUv.y/uAW,0.,1.);float dp=sin(3.1416*fy);vec3 deep=mix(vec3(.19,.29,.29),vec3(.14,.21,.22),uK),shal=mix(vec3(.40,.45,.39),vec3(.31,.35,.31),uK);vec3 w=mix(shal,deep,smoothstep(0.,.6,dp))*(.94+.06*diffuseColor.r);float wbd=floor(vUv.y*8.);float wsp=.7+.6*fract(sin(wbd*91.7)*437.5);float wdr=uT*5.*wsp*(.55+.45*dp)+1.8*sin(uT*.55+wbd*1.7)+1.1*sin(uT*1.45+wbd*3.1+1.3);vec2 c=mod(vec2(floor(vUv.x*64.+wdr),floor(vUv.y*64.)),512.);float h1=fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);float tt=uT/(.5+1.2*fract(h1*13.7))+h1*40.;float n=floor(tt);float h2=mix(wh(c,n),wh(c,n+1.),smoothstep(0.,1.,fract(tt)));float cs=1.-.5*uK;w=mix(w,vec3(.56,.64,.60),smoothstep(.8,.93,h2)*.5*cs);w=mix(w,deep*.75,(1.-smoothstep(.05,.16,h2))*.45*cs);w+=vec3(.85,.9,.88)*smoothstep(.975,.995,h2)*.28*(1.-uK);diffuseColor.rgb=w;"
+        "#include <map_fragment>\nfloat fy=clamp(vWq.y/(8.*uAW)+.5,0.,1.);float dp=sin(3.1416*fy);vec3 deep=mix(vec3(.19,.29,.29),vec3(.14,.21,.22),uK),shal=mix(vec3(.40,.45,.39),vec3(.31,.35,.31),uK);vec3 w=mix(shal,deep,smoothstep(0.,.6,dp))*(.94+.06*diffuseColor.r);float wbd=floor(vWq.y);float wsp=.7+.6*wh(vec2(wbd,5.));float wdr=uT*5.*wsp*(.55+.45*dp)+1.8*sin(uT*.55+wbd*1.7)+1.1*sin(uT*1.45+wbd*3.1+1.3);vec2 c=floor(vec2(vWq.x*8.+mod(wdr,512.),vWq.y*8.));float h1=wh(c);float tt=uT/(.5+1.2*fract(h1*13.7))+h1*40.;float n=floor(tt);float h2=mix(wh(c+mod(n,64.)*vec2(17.,29.)),wh(c+mod(n+1.,64.)*vec2(17.,29.)),smoothstep(0.,1.,fract(tt)));float cs=1.-.5*uK;w=mix(w,vec3(.56,.64,.60),smoothstep(.8,.93,h2)*.5*cs);w=mix(w,deep*.75,(1.-smoothstep(.05,.16,h2))*.45*cs);w+=vec3(.85,.9,.88)*smoothstep(.975,.995,h2)*.28*(1.-uK);diffuseColor.rgb=w;"
       );
   };
 }

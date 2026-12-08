@@ -250,3 +250,9 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   stop 1 az .55 → 2.6 (the fir hid the pole). Exclusion zones widened to −z (grove, rocks, meadow) plus a grove
   corridor along the home sight line (variant c had a fir in front of the scene). Checked: check.mjs, 18 variants
   home + Tour with 0 page errors, Mides home/zoom-in 410x700 and 960x600 (a, c), Mides at the Tour stops.
+- r145 (`meta build` = "r145 · 2026-12-09"; owner phone video of scene 2: the river shows long thin lines, "neither
+  moving water nor foam"): `waterFx` (props.js) unchanged in look but made precision-safe. The phone GPU merged the
+  12.5 cm cells along the flow because the cell index came from vUv (up to 112 x 64 = 7200) and the hash was
+  sin() of arguments up to ~2e5. Now: varying `vWq` = plane-local metres, `c = floor(vWq.x*8 + mod(drift,512),
+  vWq.y*8)`, hash = 64x64 random texture `waterNoise` (NEAREST, repeat), flip counter `mod(n,64)`. Desktop
+  render matches r144 by eye (zoomed river, chimney). Not checkable here: a real phone GPU (SwiftShader is fp32).

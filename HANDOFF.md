@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v80 (build r144)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v81 (build r145)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -219,6 +219,9 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
 - **Water** (`waterFx(mat, kind, acrossUV)`): r105 = the old PIXEL shimmer (12.5 cm cells flipping lighter/darker,
   drifting downstream in 1 m bands) on the r101 natural colours (grey-green, darker mid-river). The owner rejected
   the r101 foam streaks: do not bring back streaks or "perfect" lines. kind 0 river (moving), 1 chimney (static).
+  r145 precision rule (phone GPUs showed the cells as long streaks): keep shader numbers small. Cell index from the
+  plane-local metres `vWq` (varying, = position.xy), drift wrapped mod 512 (multiple of the 64-cell hash period),
+  hash = `waterNoise` 64x64 random DataTexture read NEAREST; never sin()-hashes of large arguments or vUv x 64.
 - **Sight lines** (`dashLine`): unit cylinders, radius set each frame by `dashWidth()` ≈ 2.5 CSS px, ≥ 2 cm.
   Chimney line hidden within 4 m of E2 and of E1 (`sightLine.p`, `.p2`).
 - **Camera**: orbit target fixed; `cur` eases to `goal`; `lk` = extra pitch (look up). Camera ≥ 1.2 m above
