@@ -645,6 +645,8 @@ function urbanSurround() {
     }
   });
 }
+/* r128: lengths of scene 6 given in hand spans of 20 cm (half spans allowed): "16 pams", "6,5 pams" */
+const PAMS = m => fmtNum(Math.round((m / 0.2) * 2) / 2) + " pams";
 function buildCourt() {
   const d = V6_[variant],
     k = 2 / d.gs,
@@ -699,27 +701,44 @@ function buildCourt() {
   [-10, 10].forEach(z => basket(d.d, H, 1, d.d - 0.405 - xp, z));
   futGoal(ZG, 1);
   futGoal(-ZG, -1);
-  /* the narrator: walks to the goal of side DA, measures its post in hand spans (act "pams": squat, the hand climbs
-     the post 10 x 20 cm), then stands beside it facing the basket. */
+  /* r128 (owner): the narrator measures everything in hand spans (20 cm): 1) the shadow of the DA goal post on the
+     ground (act "pamsg": crouched, facing the goal line from the court side, the hand steps from the post foot to
+     the shadow tip, she slides along), 2) the ground from the point under the CD ring to the wall (same act), 3) the
+     ring shadow on the wall (act "pams": the hand climbs the wall to the centre of the ring shadow, last touch on a
+     half span when w / .2 is not whole). She keeps .5 m off each measured line so her own shadow never covers it (the ground run to the wall
+     follows a parallel line .3 m beside the pole: same length);
+     her per-frame shadow goes through castW (castVia) so it climbs the wall when she is next to it. */
   const o1 = Object.assign({}, PROT, { walk: 1 }),
-    sx = 10.66 /* post axis 10.38 + .28: the post is just in front of her right arm (q 1) */,
-    sz = ZG + 0.08 + 0.36 /* post face + .36 m */,
-    np = person(sx, sz, o1);
+    gx = 10.505 /* post face 10.30 + arm offset .205 */,
+    gz = ZG + 0.5,
+    bz = ZB + 0.8 /* ground run: hand line z = ZB + .3, beside the pole (which stands on the ring's line z = ZB) */,
+    wx = 0.24 /* at the wall: hand .035 m off the wall face */,
+    np = person(15, ZG + 8, o1),
+    nG = d.gs / 0.2,
+    nD = d.d / 0.2,
+    nW = d.w / 0.2,
+    tG = n => 1 + 0.36 * Math.ceil(n - 1e-6) + 1.3,
+    tW = n => 1 + 0.55 * (Math.ceil(n - 1e-6) - 1) + 0.5 + 0.95;
   {
     const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
       jt = (a, b) => a + (b - a) * rq(),
       vs = () => jt(1.6, 2.05),
-      fx = 9.3,
-      fz = ZG + 2.8,
+      fx = 2.4,
+      fz = ZB + 2.8,
       fyw = Math.atan2(d.d - fx, ZB - fz);
     walker(np, 1, o1, {
       go: 1,
       x0: 15,
       z0: ZG + 8,
       fy: fyw,
+      cv: (pts, x, z) => castW(pts.map(p => [p[0] + x, p[1], p[2] + z])),
       moves: [
-        { x: sx, z: sz, v: vs() },
-        { x: sx, z: sz, w: 1 + 0.55 * 9 + 0.5 + 0.95, face: Math.PI, act: "pams", pm: { q: 1, f: 0.36, n: 10, s: 0.2 } },
+        { x: gx, z: gz, v: vs() },
+        { x: gx, z: gz, w: tG(nG), face: Math.PI, act: "pamsg", x1: gx - d.gs, z1: gz, pm: { q: 1, f: 0.5, n: nG, s: 0.2, dt: 0.36 } },
+        { x: d.d + 0.205, z: bz, v: vs() },
+        { x: d.d + 0.205, z: bz, w: tG(nD), face: Math.PI, act: "pamsg", x1: wx, z1: bz, pm: { q: 1, f: 0.5, n: nD, s: 0.2, dt: 0.36 } },
+        { x: wx, z: ZB + 0.5, v: 0.6 },
+        { x: wx, z: ZB + 0.5, w: tW(nW), face: Math.PI, act: "pams", pm: { q: 1, f: 0.5, n: nW, s: 0.2 } },
         { x: fx, z: fz, v: vs() },
         { x: fx, z: fz, w: 0.6, face: fyw }
       ]
@@ -727,7 +746,7 @@ function buildCourt() {
     if (!reducedMotion.matches) walkPose(0, 0.1, walk1);
     idle(np, o1, 1).tg = [
       { x: d.d, y: H, z: ZB, wt: 3 },
-      { x: 10.42, y: 2, z: ZG, wt: 2 },
+      { x: 0, y: d.w, z: ZB, wt: 2 },
       { hz: 1, wt: 1.5 }
     ];
   }
@@ -737,9 +756,9 @@ function buildCourt() {
   {
     const up = vec3(0, 1, 0);
     cota(vec3(10.42, 0, ZG), vec3(10.42, 2, ZG), "10 pams", vec3(1, 0, 0), vec3(0, 0, 0.5));
-    cota(vec3(10.38, 0.03, ZG), vec3(10.38 - d.gs, 0.03, ZG), fmtNum(d.gs) + " m", up, vec3(0, 0, 0.7));
-    cota(vec3(d.d, 0.03, ZB), vec3(0, 0.03, ZB), fmtNum(d.d) + " m", up, vec3(0, 0, 1.3));
-    cota(vec3(0.03, 0, ZB), vec3(0.03, d.w, ZB), fmtNum(d.w) + " m", vec3(1, 0, 0), vec3(0, 0, 1.3));
+    cota(vec3(10.38, 0.03, ZG), vec3(10.38 - d.gs, 0.03, ZG), PAMS(d.gs), up, vec3(0, 0, 0.7));
+    cota(vec3(d.d, 0.03, ZB), vec3(0, 0.03, ZB), PAMS(d.d), up, vec3(0, 0, 1.3));
+    cota(vec3(0.03, 0, ZB), vec3(0.03, d.w, ZB), PAMS(d.w), vec3(1, 0, 0), vec3(0, 0, 1.3));
     if (DISTRACTORS) cota(vec3(10.46, 2, ZG), vec3(13.54, 2, ZG), "3 m", up, vec3(0, 0.35, 0));
   }
   return {

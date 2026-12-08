@@ -47,7 +47,7 @@ const EXPECT = {
   'tab 3 puddle H = ey·d/e': [data.V3_, d => (d.ey * d.d) / d.e, ['19.82', '23.20', '18.49']],
   'tab 4 lamp   H = h(x+s)/s': [data.V5_, d => (d.h * (d.x + d.s)) / d.s, ['5.95', '7.39', '4.58']],
   'tab 5 chimney H = (h-e)(1+d/(b-f))+e': [data.V4_, d => (d.h - d.e) * (1 + d.d / (d.b - d.f)) + d.e, ['15.83', '13.63', '17.05']],
-  'tab 6 court  H = d·2/gs + w': [data.V6_, d => (d.d * 2) / d.gs + d.w, ['3.05', '2.60', '3.05']]
+  'tab 6 court  H = d·2/gs + w': [data.V6_, d => (d.d * 2) / d.gs + d.w, ['3.05', '2.60', '3.10']]
 };
 for (const [k, [arr, f, exp]] of Object.entries(EXPECT)) {
   if (!arr) continue;

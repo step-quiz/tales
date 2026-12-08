@@ -134,3 +134,12 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   animation viewed frame by frame (virtual clock). Same round (owner): the two baskets on side AB removed (their
   shadows lie wholly on the ground: noise), with their restricted-area arcs. Six scenes everywhere: tabs fit one row
   down to 768 px (font clamp below 1000 px), 2-column grid on phones (< 600 px); meta description "Sis problemes".
+- r129 (`meta build` = "r129 · 2026-12-08"; owner: the girl measures in hand spans the goal shadow, then the ground
+  shadow and the wall shadow of the basket; dialog: all in spans, half spans allowed, card in spans only). V6_ c
+  w 1.25 -> 1.3 (6,5 pams, ring 3,10 m; check.mjs table updated). Card 6 data: "fa X pams", "hi ha X pams", "a X pams
+  del terra" (`PAMS()` in scene-pati.js; fmtCard bolds "pams" like m/cm). Mides cotes in pams. New act "pamsg"
+  (crouched ground measuring with a sliding figure; walkers.js: w steps may end at x1, z1); act "pams" accepts a
+  fractional n. Narrator sequence goal shadow -> ground to the wall (0.3 m beside the pole) -> wall; her shadow uses
+  castW through the new `castVia` hook in cast() (walker option `cv`). Checked: static OK; a/b/c home + Tour viewed,
+  0 page errors; the three measuring phases viewed frame by frame (virtual clock), hand on the post-shadow line, on
+  the ground line beside the pole and on the ring-shadow centre on the wall; her shadow never covers them.

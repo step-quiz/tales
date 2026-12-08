@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v64 (build r128)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v65 (build r129)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -78,10 +78,14 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   two strollers (walk2/walk3); static poses except the
   strollers' walker timeline; shadows via `castPerson`.
   r128 (owner): goal bars 16 cm (real 8 cm, so the post shadow reads), red/white bands, post axes still 10.38 /
-  13.62, top 2 m. Narrator: walks to (10.66, ZG + .44) facing the post and measures it in hand spans (walker
-  act "pams", motion.js: squat while the hand is low, planar 2-link arm IK as "chalk", the hand climbs the post face
-  10 x 20 cm, then she stands; post just in front of her right arm so her head passes beside it), then walks to her
-  final spot facing the basket. Urban surroundings (`urbanSurround`, `blk`; owner: "we are in a city, no firs"):
+  13.62, top 2 m. r129 (owner): everything measured in hand spans of 20 cm; the card gives the three lengths in
+  pams only (`PAMS`, half spans allowed): a 16/18/4, b 18/18/3, c 20/18/6,5 pams (c ring 3,10 m). Narrator: 1) act
+  "pamsg" (motion.js; walkers.js lets a w step end at x1, z1): crouched, facing the goal line from 0.5 m on the
+  court side, the hand steps from the post foot to the shadow tip and she slides along; 2) same act from the point
+  under the ring to the wall, on a line 0.3 m beside the pole (the pole stands on the ring's line z = ZB); 3) act
+  "pams" (fractional n) up the wall to the centre of the ring shadow, standing 0.5 m beside it; then she stands at
+  (2.4, ZB + 2.8) facing the ring. Her per-frame shadow goes through castW (walker option `cv` -> `castVia` in
+  cast()), so it climbs the wall near it; she never covers a measured shadow. Urban surroundings (`urbanSurround`, `blk`; owner: "we are in a city, no firs"):
   asphalt plane at y = -0.06 (at y = 0 it z-fought with the yard 1 cm above: asphalt blobs on the yard from 40 m),
   pavements, apartment blocks (`tApt` facades) on the north/south/west sides plus a 2nd taller row, brick Institut
   (`tIns`) at x -22..-7 behind the wall, gym (brick + white cladding) on the south side, low houses on the sunny +x

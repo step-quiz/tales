@@ -25,11 +25,12 @@ const V5_ = [
 ];
 /* r127 scene 6 (pati): gs = shadow of a goal post (from its foot to the end of the shadow, m; the goal is 2 m high
    = 10 pams), d = ground distance from the point under the ring to the wall, w = height of the centre of the ring
-   shadow on the wall; d = 2 m (wall to CD) + 1.6 m (ring centre inside the line). Ring height H = d * 2 / gs + w (3,05 m; b = minibasket 2,60 m). */
+   shadow on the wall; d = 2 m (wall to CD) + 1.6 m (ring centre inside the line). Ring height H = d * 2 / gs + w (3,05 m; b = minibasket 2,60 m; c 3,10 m).
+   r128 (owner): the card gives them in spans of 20 cm, half spans allowed: a 16/18/4, b 18/18/3, c 20/18/6,5 pams. */
 const V6_ = [
   { gs: 3.2, d: 3.6, w: 0.8 },
   { gs: 3.6, d: 3.6, w: 0.6 },
-  { gs: 4, d: 3.6, w: 1.25 }
+  { gs: 4, d: 3.6, w: 1.3 }
 ];
 const fmtNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
 const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal", "pati"];

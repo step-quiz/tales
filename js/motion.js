@@ -28,6 +28,23 @@ function walkPose(t, dt, w) {
     envm = 0,
     ef = 0,
     y = s.y0 + (s.y1 - s.y0) * u * u * (3 - 2 * u);
+  /* r128 act "pamsg" (scene 6): crouched, the hand steps along a ground line in spans; the figure slides with it
+     from (x0,z0) to (x1,z1) in N = ceil(n) span moves (touch .45 dt, move .55 dt, SS). w.pg = {tau, t1, pv}. */
+  if (s.k === "w" && s.act === "pamsg" && s.pm) {
+    const C = s.pm,
+      dt = C.dt,
+      tau = u * s.T,
+      N = Math.ceil(C.n - 1e-6),
+      t1 = 1 + dt * N,
+      j = Math.max(0, Math.min(N - 1, Math.floor((tau - 1) / dt))),
+      tj = 1 + dt * j,
+      pv = tau < 1 || tau >= t1 ? 0 : SS((tau - tj - 0.45 * dt) / (0.55 * dt)),
+      m = tau < 1 ? 0 : tau >= t1 ? C.n : Math.min(C.n, j + pv),
+      fr = m / C.n;
+    x = s.x0 + (s.x1 - s.x0) * fr;
+    z = s.z0 + (s.z1 - s.z0) * fr;
+    w.pg = { tau, t1, pv };
+  }
   if (s.k === "m") {
     const tt = t - s.t0,
       r = s.rm,
@@ -404,11 +421,12 @@ function walkPose(t, dt, w) {
       q = C.q,
       tau = u * s.T,
       sc = w.k,
-      t1 = 1 + 0.55 * (C.n - 1),
-      j = Math.max(0, Math.min(C.n - 1, Math.floor((tau - 1) / 0.55))),
+      N = Math.ceil(C.n - 1e-6) /* r128: n may end on a half span: the last touch is at n s */,
+      t1 = 1 + 0.55 * (N - 1),
+      j = Math.max(0, Math.min(N - 1, Math.floor((tau - 1) / 0.55))),
       tj = 1 + 0.55 * j,
       pv = tau < 1 || tau >= t1 ? 0 : SS((tau - tj - 0.3) / 0.25),
-      h = C.s * (tau < 1 ? 1 : tau >= t1 ? C.n : j + 1 + pv),
+      h = C.s * Math.min(C.n, tau < 1 ? 1 : tau >= t1 ? C.n : j + 1 + pv),
       crh = 1 - SS((h - 0.25) / 0.85),
       wa = SS(tau / 0.9) * (1 - SS((tau - t1 - 0.5) / 0.85));
     cr = (tau < 1 ? SS(tau) : 1) * crh;
@@ -444,6 +462,48 @@ function walkPose(t, dt, w) {
     if (U.eb[-q]) U.eb[-q].rotation.x = -0.4 * cr;
     const up = Math.atan2(h - (1.62 - dr), f);
     U.hd.rotation.x = (-w.hp + ahp) * (1 - wa) + Math.max(-0.9, Math.min(0.6, -(up + tl))) * wa;
+  }
+  /* r128 act "pamsg" pose: chalk-like crouch (thigh 1.3, lean 1.25), arm q IK to the ground at forward C.f (hand
+     lifted .06 m during each move), other arm hanging forward; stands up after the last span. */
+  if (s.k === "w" && s.act === "pamsg" && s.pm && U.kn && w.pg) {
+    const C = s.pm,
+      q = C.q,
+      P = w.pg,
+      tau = P.tau,
+      sc = w.k,
+      wa = SS((tau - 0.2) / 0.8) * (1 - SS((tau - P.t1 - 0.1) / 0.7));
+    cr = SS(tau) * (1 - SS((tau - P.t1 - 0.3) / 0.9));
+    tl = 1.25 * cr;
+    const al = 1.3 * cr,
+      th = Math.asin(Math.max(-1, Math.min(1, (0.36 * Math.sin(al) - 0.04 * cr) / 0.38))),
+      dr = 0.86 - (0.36 * Math.cos(al) + 0.38 * Math.cos(th) + 0.12);
+    for (const p of [-1, 1]) {
+      U.lg[p].rotation.x = -al;
+      U.kn[p].rotation.x = al + th;
+      U.ak[p].rotation.x = -th;
+    }
+    g.position.y = (bob - dr) * sc;
+    if (U.ap) U.ap.position.y = 0.016 + dr - bob;
+    w.sy = 1 - 0.45 * cr;
+    const ys = 0.86 - dr + 0.61 * Math.cos(tl),
+      zs = 0.61 * Math.sin(tl),
+      hy = 0.02 + 0.06 * Math.sin(Math.PI * P.pv),
+      dy = hy / sc - ys,
+      dz = C.f - zs,
+      d = Math.hypot(dy, dz),
+      a1 = 0.235,
+      b1 = 0.425,
+      dm = Math.min(a1 + b1 - 0.002, Math.max(Math.abs(a1 - b1) + 0.01, d)),
+      psi = Math.atan2(dz, -dy),
+      al2 = Math.acos(Math.max(-1, Math.min(1, (a1 * a1 + dm * dm - b1 * b1) / (2 * a1 * dm)))),
+      ga = Math.acos(Math.max(-1, Math.min(1, (a1 * a1 + b1 * b1 - dm * dm) / (2 * a1 * b1)))),
+      ikx = -(psi - al2) - tl,
+      hgx = -(tl + 0.25 * cr);
+    U.ag[q].rotation.x = hgx + (ikx - hgx) * wa;
+    if (U.eb[q]) U.eb[q].rotation.x = -(Math.PI - ga) * wa;
+    if (U.ag[-q]) U.ag[-q].rotation.x = hgx;
+    if (U.eb[-q]) U.eb[-q].rotation.x = 0;
+    U.hd.rotation.x = (-w.hp + ahp) * (1 - cr) - 0.32 * cr;
   }
   if (U.tr)
     setSpine(U, tl + ntl, tr + ntr, s.k === "w" && s.act && i !== w.si ? 1 : cr, {

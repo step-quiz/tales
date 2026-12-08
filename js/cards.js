@@ -1,5 +1,5 @@
 const fmtCard = (t, p) => {
-  t = t.replace(/(\d+(?:,\d+)?) (cm|m)(?![\wÀ-ÿ])/g, "<b>$1\u00A0$2</b>");
+  t = t.replace(/(\d+(?:,\d+)?) (cm|m|pams)(?![\wÀ-ÿ])/g, "<b>$1\u00A0$2</b>");
   return p ? t.replace(/(^|[^\wÀ-ÿ])([ABCDP])(?![\wÀ-ÿ])/g, '$1<span class="pt">$2</span>') : t;
 };
 /* r109 (owner): surplus data (distractors) appear only with ?distractors=1 in the URL: tree-pole distance (tab 1),
@@ -110,7 +110,8 @@ const CARDS = [
     build: buildLamp
   },
   {
-    /* r127 (owner, sixth-scene review S2): draft texts, to be reviewed sentence by sentence */
+    /* r127 (owner, sixth-scene review S2): draft texts, to be reviewed sentence by sentence. r128 (owner): the three
+       measured lengths in hand spans only (PAMS, scene-pati.js); pupils convert to metres at the end. */
     cap: "A l’hora del pati, em pregunto a quina altura és l’anella de la cistella de bàsquet. No hi arribo, però avui el sol fa ombres ben clares.",
     title: "6 · Quina altura té la cistella?",
     giv: () => {
@@ -118,9 +119,9 @@ const CARDS = [
       return [
         "La porteria de futbol sala fa 10 pams d’altura. El meu pam fa 20 cm.",
         DX("La porteria fa 3 m d’amplada."),
-        "L’ombra d’un pal de la porteria arriba a " + fmtNum(d.gs) + " m del seu peu.",
-        "Del punt de terra just sota l’anella fins al mur hi ha " + fmtNum(d.d) + " m.",
-        "L’ombra de l’anella puja pel mur: el seu centre és a " + fmtNum(d.w) + " m del terra."
+        "L’ombra d’un pal de la porteria fa " + PAMS(d.gs) + ", des del peu del pal.",
+        "Del punt de terra just sota l’anella fins al mur hi ha " + PAMS(d.d) + ".",
+        "L’ombra de l’anella puja pel mur: el seu centre és a " + PAMS(d.w) + " del terra."
       ];
     },
     hyp: "El terreny és pla; la porteria i el mur són verticals; els raigs del sol són paral·lels i arriben perpendiculars al mur.",

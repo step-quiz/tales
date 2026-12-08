@@ -22,7 +22,11 @@ function hull(a) {
   }
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
+/* r128: castVia (set by shadowAt from walker option P.cv) reroutes a walker's per-frame hulls, e.g. to castW in
+   scene 6 so the narrator's shadow climbs the wall when she stands next to it. null = plain ground cast. */
+let castVia = null;
 function cast(pts, x, z) {
+  if (castVia) return castVia(pts, x, z);
   shadow(
     hull(pts.map(q => proj(q, x, z))).map(q => [q[0], -q[1]]),
     x,
@@ -129,7 +133,9 @@ function shadowAt(x, z, w, o) {
     c.material.dispose();
   }
   const n = world.children.length;
+  castVia = w.cv || null;
   castPerson(x, z, w.k, o);
+  castVia = null;
   while (world.children.length > n) sg.add(world.children[n]);
 }
 /* Spine helpers. SPN = tunables (pelvis yaw = -py x chest gait yaw; pelvis roll pr rad x cos(phase); twist share of the relative twist per segment d (TP/TM/TC); lean share l; counter lateral bend b; chest phase lag rad). Chest cumulative lean and roll equal the r75 U.tr values, so the carried pole (rho = phi - tl) stays vertical; the cumulative chest yaw is .4 tw + .6 tw(lagged) + gaze. */
@@ -447,8 +453,8 @@ function walker(g, k, o, P) {
         k: "w",
         x0: x,
         z0: z,
-        x1: x,
-        z1: z,
+        x1: mv.x1 !== undefined ? mv.x1 : x,
+        z1: mv.z1 !== undefined ? mv.z1 : z,
         y0: yaw,
         y1: yaw,
         t0: t,
@@ -464,6 +470,11 @@ function walker(g, k, o, P) {
         chat: mv.chat
       });
       t += mv.w;
+      /* r128: a w step may end elsewhere (x1, z1: act "pamsg" slides the crouched figure along the measured line) */
+      if (mv.x1 !== undefined) {
+        x = mv.x1;
+        z = mv.z1;
+      }
       continue;
     }
     if (isFree(mv)) {
@@ -597,6 +608,7 @@ function walker(g, k, o, P) {
     sy: 1,
     cki: ST.findIndex(q => q.act === "chalk"),
     pmi: ST.findIndex(q => q.act === "pams"),
+    cv: P.cv,
     ckp: 0,
     tk: P.tick
   };
