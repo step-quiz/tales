@@ -326,10 +326,14 @@ function buildRiver() {
   const tx = 0.48 * AC;
   /* In portrait (ak>1, phones) the home view was centred at .48*AC and the protagonists (x~-.6, start of the baseline) fell outside the frame: the target slides towards x=0 as ak grows (ak 1 = unchanged) */
   const txh = k => tx * (1 - 0.85 * Math.min(1, Math.max(0, (k - 1) / 0.5)));
-  /* r119 Mides: data of the card */
-  cota(vec3(0, 0.08, 0.7), vec3(AB, 0.08, 0.7), "AB = " + fmtNum(AB) + " m", vec3(0, 1, 0));
-  cota(vec3(AB, 0.08, 0.7), vec3(AC, 0.08, 0.7), "BC = " + fmtNum(d.bc) + " m", vec3(0, 1, 0));
-  cota(vec3(AC + 0.7, 0.08, 0), vec3(AC + 0.7, 0.08, CD), "CD = " + fmtNum(CD) + " m", vec3(0, 1, 0));
+  /* r119-r120 Mides: data of the card (+ pole height with ?distractors=1) */
+  {
+    const up = vec3(0, 1, 0);
+    cota(vec3(0, 0.08, 0), vec3(AB, 0.08, 0), "AB = " + fmtNum(AB) + " m", up, vec3(0, 0, 0.7));
+    cota(vec3(AB, 0.08, 0), vec3(AC, 0.08, 0), "BC = " + fmtNum(d.bc) + " m", up, vec3(0, 0, 0.7));
+    cota(vec3(AC, 0.08, 0), vec3(AC, 0.08, CD), "CD = " + fmtNum(CD) + " m", up, vec3(0.7, 0, 0));
+    if (DISTRACTORS) cota(vec3(0, 0, 0), vec3(0, 3, 0), "3 m", vec3(0, 0, 1), vec3(-0.45, 0, 0));
+  }
   return {
     az: 0.324,
     el: 0.492,

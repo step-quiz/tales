@@ -1,6 +1,6 @@
-# index.html + style.css + js/*.js — Technical Handoff v61 (build r115)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v62 (build r120)
 
-Audience: cold-start Claude. **Source of truth = the code (index.html, style.css, js/*.js)**; code wins over this document. This file
+Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
 `CHANGELOG.md` and `archive/CHANGELOG-r1-r100.md`). Keep this document short and current: rewrite sections, do not append round diaries.
 
@@ -39,6 +39,14 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   elevation (az 0/π/2 with el≈0), no drawn triangles, ground lines, right-angle marks or rays. Since r101 the only
   drawn line is the red dashed sight line the statement mentions (river P–B–D; chimney 2nd observation).
 - No solutions, hints, steps or measures in the canvas. Labels only A–D, P (river).
+- **Mides exception (r120, owner review N1-S5):** with `?mides=1` a "Mides" button (top right, mirror of Tour) shows
+  yellow cotes of the card data only (`cota(a, b, text, n, o)` in core.js: cote line offset by `o` to the camera side,
+  dashed extension lines, end ticks, `.lb.md` label; surplus data too with `?distractors=1`) and keeps the pink "?"
+  mark on the unknown (`midesSet`, `pinkStep` paused). Off at every scene change (`build` -> `midesSet(0)`), may stay on
+  during the Tour. Labels avoid each other on screen (`midesLabels`, 11 candidate spots). Never the unknown's value.
+- **URL flags (r120):** `index.html` is the teacher's flags page; `escenes.html` reads `URLQ` (cards.js): `tour=1`
+  shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `vista` the view read-out;
+  hash `#<slug>-<a|b|c>` = scene + data set. Without flags escenes.html shows neither button.
 - Pink target mark (only exception): dashed pink segment + "?" on the unknown, drawn twice in a 7 s window that
   starts 2 s after the scene opens (`PINK_WAIT`, `PINK_TOTAL`, `pink()`, `pinkStep()`). Never on data or steps.
 - Nothing physically implausible. Shadows are always computed (§4), never hand-drawn.
@@ -53,7 +61,7 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
-Files in `index.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").
+Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").
 `core` renderer, scene, lights, retro shader, helpers (`vec3 mat bas add dashLine pink label makeRng tex texRepeat hs vn sm`) ·
 `textures` all `t…` canvas textures, `mkWn` · `sky` `tSk`, `skyGroup`, `updCl`, forest billboards · `buildings` `patch`, `house`, `gable`, `ao`, `damp` ·
 `atmosphere` `skyFollow`, `sunLight`, `rainSky`, `nightSky`, `lampGlow`, `moth` · `animals` `litWindows`, `windF`, `birds`, `smoke`, `beast`, `sheep`, `ducks`, `flock` ·

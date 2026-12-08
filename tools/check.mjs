@@ -1,4 +1,4 @@
-// Static checks of index.html (no browser needed).
+// Static checks of escenes.html (+ index.html, the flags page) (no browser needed).
 //   node tools/check.mjs [path/to/page.html]
 // Checks: the page script parses; the 15 answers recomputed from V1_..V5_ match the table below; no identifier
 // named "claude"; no browser storage; scripts/fonts only from allowed hosts; three.js r128 with SRI; build stamp
@@ -7,7 +7,7 @@ import fs from 'fs';
 import vm from 'vm';
 import path from 'path';
 
-const file = process.argv[2] || new URL('../index.html', import.meta.url).pathname;
+const file = process.argv[2] || new URL('../escenes.html', import.meta.url).pathname;
 const html = fs.readFileSync(file, 'utf8');
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); else console.log('ok  ', msg); };
@@ -29,7 +29,7 @@ for (const m of tags) {
 }
 const listed = new Set(tags.map(m => m[1]));
 const orphans = fs.readdirSync(path.join(dir, 'js')).filter(f => f.endsWith('.js') && !listed.has('js/' + f));
-ok(orphans.length === 0, 'every js/*.js is loaded by index.html' + (orphans.length ? ' (orphans: ' + orphans.join(', ') + ')' : ''));
+ok(orphans.length === 0, 'every js/*.js is loaded by escenes.html' + (orphans.length ? ' (orphans: ' + orphans.join(', ') + ')' : ''));
 ok(fs.existsSync(path.join(dir, 'style.css')), 'style.css exists');
 try { new vm.Script(js); ok(true, 'page scripts parse (concatenated)'); } catch (e) { ok(false, 'page scripts parse: ' + e.message); }
 
@@ -65,6 +65,16 @@ const bs = html.match(/<meta name="build" content="([^"]+)"/);
 ok(!!bs, 'build stamp: ' + (bs ? bs[1] : 'missing'));
 ok(!/polygonOffset/.test(js), 'no polygonOffset');
 ok(!/flatShading/.test(js), 'no flatShading');
+
+// r120: index.html = the teacher's flags page; it opens escenes.html with ?tour/?mides/?distractors/?vista
+{
+  const ix = fs.readFileSync(new URL('../index.html', import.meta.url).pathname, 'utf8'),
+    ib = (ix.match(/<meta name="build" content="r(\d+)/) || [])[1];
+  ok(/escenes\.html/.test(ix), 'index.html (flags page) links escenes.html');
+  ok(ib === buildNum && new RegExp('style\\.css\\?r=' + buildNum).test(ix), 'index.html build and ?r= equal escenes.html (r' + ib + ')');
+  ok(!/localStorage|sessionStorage|indexedDB|alert\(|confirm\(|prompt\(|api\.anthropic\.com/.test(ix), 'index.html: no storage / dialogs');
+  ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(ix), 'index.html: no identifier named claude');
+}
 
 if (fails.length) { console.log('\nFAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('\nall static checks passed');

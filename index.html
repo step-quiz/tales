@@ -3,55 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesures indirectes</title>
-<meta name="description" content="Cinc problemes de mesura indirecta en 3D (semblança i teorema de Tales) per resoldre sobre paper.">
+<title>Mesures indirectes · configuració</title>
+<meta name="description" content="Configuració de les escenes de mesura indirecta: botons Tour i Mides, dades sobrants, joc de dades.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#e9e4d6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
-<meta name="build" content="r119 · 2026-12-08">
+<meta name="build" content="r120 · 2026-12-08">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?r=119">
+<link rel="stylesheet" href="style.css?r=120">
+<style>
+/* r120 flags page (owner): the teacher sets the URL flags of escenes.html here. No storage: the choices live in this
+   page's own query string (history.replaceState), so a bookmark of this page keeps them. */
+.cfg{max-width:720px}
+.cfg h1{margin:0 0 4px}
+.cfg .sub{margin:0 0 18px}
+.cfg fieldset{background:var(--card);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:0 0 22px;padding:12px 16px 14px}
+.cfg legend{font:700 22px/1 "Barlow Condensed",sans-serif;padding:0 6px;background:var(--bg);border:3px solid var(--ink)}
+.cfg label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.cfg input[type=checkbox],.cfg input[type=radio]{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:#9c3b2e}
+.cfg .hint{display:block;font-size:15px;opacity:.8}
+.cfg .row2{display:flex;flex-wrap:wrap;gap:6px 22px}
+.cfg select{font:inherit;padding:4px 8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.cfg .go{display:inline-block;font:700 26px/1 "Barlow Condensed",sans-serif;padding:12px 22px;background:var(--cap);color:#1c1c1a;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none}
+.cfg .go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.cfg .link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
+.cfg code{font-size:14px;word-break:break-all;background:var(--card);border:2px solid var(--ink);padding:4px 8px}
+.cfg button.cp{font:700 18px/1 "Barlow Condensed",sans-serif;padding:7px 12px;background:var(--card);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
+.cfg #ok{font-size:15px}
+</style>
 </head>
 <body>
-<main>
+<main class="cfg">
 <h1>Mesures indirectes</h1>
-<nav class="tabs" id="tabs" role="tablist" aria-label="Escenes">
-<button class="btn on" role="tab" id="tab-0" aria-controls="panel" data-s="0">1 · L’arbre</button>
-<button class="btn" role="tab" id="tab-1" aria-controls="panel" data-s="1">2 · El riu</button>
-<button class="btn" role="tab" id="tab-2" aria-controls="panel" data-s="2">3 · El bassal</button>
-<button class="btn" role="tab" id="tab-4" aria-controls="panel" data-s="4">4 · El fanal</button>
-<button class="btn" role="tab" id="tab-3" aria-controls="panel" data-s="3">5 · La xemeneia</button>
-
-</nav>
-<div class="row" id="panel" role="tabpanel" aria-labelledby="tab-0"><div class="c1"><figure class="panel"><div id="cap"></div><div id="stage"><canvas id="c" role="application" tabindex="0" aria-label="Escena en 3D" aria-describedby="mission"></canvas><div id="labels" aria-hidden="true"></div><div id="sv"></div><button id="tb" type="button" aria-pressed="false" title="Visita guiada de l’escena">Tour</button><button id="mb" type="button" aria-pressed="false" title="Mostra les mides conegudes">Mides</button><svg id="tp" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="8" stroke-dasharray="0 50.27"/></svg><div id="viewinfo"><span></span><button type="button">Copia</button></div><div id="zm"><button id="zi" aria-label="Apropa" title="Apropa">+</button><button id="zo" aria-label="Allunya" title="Allunya">−</button></div></div></figure>
+<p class="sub">Configuració per al professorat. Tria les opcions i obre les escenes, o copia l’enllaç per passar-lo als alumnes.</p>
+<form id="f">
+<fieldset><legend>Botons de l’escena</legend>
+<label><input type="checkbox" name="tour" checked><span>Botó «Tour»<span class="hint">Visita guiada de cada escena, amb parades als llocs clau.</span></span></label>
+<label><input type="checkbox" name="mides"><span>Botó «Mides»<span class="hint">Mostra a l’escena les mides de la fitxa i marca la incògnita amb «?».</span></span></label>
+</fieldset>
+<fieldset><legend>Fitxa</legend>
+<label><input type="checkbox" name="distractors"><span>Dades sobrants<span class="hint">La fitxa afegeix dades que no calen per resoldre el problema.</span></span></label>
+</fieldset>
+<fieldset><legend>Inici</legend>
+<label style="align-items:center">Escena inicial
+<select name="sc">
+<option value="arbre">1 · L’arbre</option>
+<option value="riu">2 · El riu</option>
+<option value="mirall">3 · El bassal</option>
+<option value="fanal">4 · El fanal</option>
+<option value="xemeneia">5 · La xemeneia</option>
+</select></label>
+<div class="row2" role="radiogroup" aria-label="Joc de dades">
+<span>Joc de dades:</span>
+<label><input type="radio" name="v" value="a" checked>a</label>
+<label><input type="radio" name="v" value="b">b</label>
+<label><input type="radio" name="v" value="c">c</label>
 </div>
-<section class="card" id="mission"></section></div>
-
+</fieldset>
+<fieldset><legend>Eines</legend>
+<label><input type="checkbox" name="vista"><span>Lectura de la vista<span class="hint">Mostra l’angle de la càmera (per triar vistes). No és per als alumnes.</span></span></label>
+</fieldset>
+</form>
+<a class="go" id="go" href="escenes.html">Obre les escenes</a>
+<div class="link"><code id="url"></code><button class="cp" id="cp" type="button">Copia l’enllaç</button><span id="ok" aria-live="polite"></span></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="js/core.js?r=119"></script>
-<script src="js/textures.js?r=119"></script>
-<script src="js/sky.js?r=119"></script>
-<script src="js/buildings.js?r=119"></script>
-<script src="js/atmosphere.js?r=119"></script>
-<script src="js/animals.js?r=119"></script>
-<script src="js/props.js?r=119"></script>
-<script src="js/terrain.js?r=119"></script>
-<script src="js/people.js?r=119"></script>
-<script src="js/vegetation.js?r=119"></script>
-<script src="js/walkers.js?r=119"></script>
-<script src="js/motion.js?r=119"></script>
-<script src="js/data.js?r=119"></script>
-<script src="js/scene-arbre.js?r=119"></script>
-<script src="js/scene-riu.js?r=119"></script>
-<script src="js/scene-mirall.js?r=119"></script>
-<script src="js/scene-xemeneia.js?r=119"></script>
-<script src="js/scene-fanal.js?r=119"></script>
-<script src="js/cards.js?r=119"></script>
-<script src="js/view.js?r=119"></script>
-<script src="js/manga.js?r=119"></script>
-<script src="js/app.js?r=119"></script>
+<script>
+(() => {
+  const f = document.getElementById("f"),
+    go = document.getElementById("go"),
+    out = document.getElementById("url"),
+    ok = document.getElementById("ok"),
+    FL = ["tour", "mides", "distractors"],
+    q = new URLSearchParams(location.search),
+    hm = location.hash.slice(1).match(/^(arbre|riu|mirall|xemeneia|fanal)-([abc])/);
+  /* initial state: this page's own query (a bookmark), else the defaults in the markup; an old #scene-variant link keeps its scene */
+  if ([...q.keys()].length) {
+    FL.forEach(k => (f.elements[k].checked = q.get(k) === "1"));
+    f.elements.vista.checked = q.has("vista");
+    if (q.get("sc")) f.elements.sc.value = q.get("sc");
+    if (/^[abc]$/.test(q.get("v") || "")) f.elements.v.value = q.get("v");
+  }
+  if (hm) {
+    f.elements.sc.value = hm[1];
+    f.elements.v.value = hm[2];
+  }
+  function upd() {
+    const p = new URLSearchParams(),
+      me = new URLSearchParams();
+    FL.forEach(k => {
+      if (f.elements[k].checked) p.set(k, "1");
+      me.set(k, f.elements[k].checked ? "1" : "0");
+    });
+    if (f.elements.vista.checked) p.set("vista", ""), me.set("vista", "");
+    me.set("sc", f.elements.sc.value);
+    me.set("v", f.elements.v.value);
+    const s = p.toString().replace(/vista=(&|$)/, "vista$1"),
+      href = "escenes.html" + (s ? "?" + s : "") + "#" + f.elements.sc.value + "-" + f.elements.v.value;
+    go.href = href;
+    out.textContent = new URL(href, location.href).href;
+    ok.textContent = "";
+    try {
+      history.replaceState(null, "", "?" + me.toString().replace(/vista=(&|$)/, "vista$1"));
+    } catch (_) {}
+  }
+  f.addEventListener("change", upd);
+  document.getElementById("cp").addEventListener("click", () => {
+    const t = out.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(() => (ok.textContent = "Copiat"), () => (ok.textContent = "No s’ha pogut copiar: selecciona l’enllaç"));
+    else ok.textContent = "Selecciona l’enllaç i copia’l";
+  });
+  upd();
+})();
+</script>
 </body>
 </html>

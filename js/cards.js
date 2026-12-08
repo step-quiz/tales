@@ -4,7 +4,12 @@ const fmtCard = (t, p) => {
 };
 /* r109 (owner): surplus data (distractors) appear only with ?distractors=1 in the URL: tree-pole distance (tab 1),
    pole height (tab 2), total height (tabs 3 and 5). DX(s) returns the sentence or null; giv() drops the nulls. */
-const DISTRACTORS = new URLSearchParams(location.search).get("distractors") === "1",
+/* r120 (owner): escenes.html reads its flags from the URL, set by the teacher on index.html: ?tour=1 shows the Tour
+   button, ?mides=1 the Mides button, ?distractors=1 the surplus data, ?vista the view read-out (app.js). */
+const URLQ = new URLSearchParams(location.search),
+  SHOW_TOUR = URLQ.get("tour") === "1",
+  SHOW_MIDES = URLQ.get("mides") === "1",
+  DISTRACTORS = URLQ.get("distractors") === "1",
   DX = s => (DISTRACTORS ? s : null);
 const CARDS = [
   {
