@@ -224,3 +224,10 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   (6.8, .5, -13.1) so the group of five fits on wide screens and the narrator's final spot fits in portrait.
   Tour stops unchanged. tools/shots.mjs: new `--vp WxH` viewport option. Checked: static OK; pati a/b/c at
   410x590, 768x1024, 960x600 and 1280x720, 0 page errors.
+- r141 (`meta build` = "r141 · 2026-12-08"; owner video, Mides in scene 3: zoomed out, "164 cm" and "2,35 m" pile up
+  on lines that can no longer be seen): a cote too small on screen to be read becomes a compact yellow pill with an
+  arrow "↔" and no value; its lines are hidden. Rule (`cotaFit`, app.js, per rendered frame while Mides is on):
+  compact when the projected cote length < 1.3 x the full label width, full again above 1.5 x. `cota()` (core.js)
+  stores ends, text and its line groups on the label; CSS `.lb.md.mc`. Owner choices: pill with arrow (not a dot, not
+  nothing), no action on tap. Checked: static OK; Mides zoom in/mid/out in scenes 2, 3, 6 (phone 410x800 and
+  1100x700); 18 variants, 0 page errors (window.claude defined in the Mides test).

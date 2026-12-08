@@ -92,11 +92,13 @@ let midesOn = 0,
 function cota(a, b, t, n, o) {
   const A = o ? a.clone().add(o) : a,
     B = o ? b.clone().add(o) : b,
-    L = [[A, B]];
+    L = [[A, B]],
+    G = [];
   [A, B].forEach(p => L.push([p.clone().addScaledVector(n, -0.2), p.clone().addScaledVector(n, 0.2)]));
   const put = g => {
     g.visible = !!midesOn;
     midesG.push(g);
+    G.push(g);
   };
   L.forEach(([p, q]) => put(dashLine(p, q, p.distanceTo(q), 1, 0xffd23f)));
   if (o)
@@ -107,6 +109,14 @@ function cota(a, b, t, n, o) {
   const l = label(A.clone().add(B).multiplyScalar(0.5), t);
   l.md = 1;
   l.e.className = "lb md";
+  /* r141 (owner video: zoomed out, the cote line gets shorter than its label and the values pile up): the label
+     keeps the cote's ends (ca, cb), text and lines; tick (app.js, cotaFit) shows a compact pill with an arrow
+     and hides the lines while the cote is shorter on screen than 1.3 x its label */
+  l.ca = A;
+  l.cb = B;
+  l.ct = t;
+  l.cg = G;
+  l.cmp = 0;
 }
 const _dw = new T.Vector3();
 function dashWidth() {

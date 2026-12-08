@@ -207,6 +207,34 @@ function midesLabels() {
     if (x !== x0 || y !== y0) l.e.style.transform = "translate(" + (x + 2) + "px," + y + "px)";
   }
 }
+/* r141 (owner): a cote too small on screen to be read becomes a compact pill (an arrow, no value, no lines): compact
+   when its screen length < 1.3 x the full label width, full again above 1.5 x (no flicker at the limit). The full
+   width is measured while the label shows its value. Returns 1 when a cote changed (one more redraw). */
+const _ca = new T.Vector3(),
+  _cb = new T.Vector3();
+function cotaFit(l, w, h) {
+  if (!l.ca) return 0;
+  const a = world.localToWorld(_ca.copy(l.ca)).project(cam),
+    b = world.localToWorld(_cb.copy(l.cb)).project(cam);
+  let c = l.cmp;
+  if (!l.cmp && l.e.offsetWidth) l.fw = l.e.offsetWidth;
+  if (a.z < 1 && b.z < 1 && l.fw) {
+    const s = Math.hypot(((a.x - b.x) * w) / 2, ((a.y - b.y) * h) / 2);
+    c = l.cmp ? (s < 1.5 * l.fw ? 1 : 0) : s < 1.3 * l.fw ? 1 : 0;
+  }
+  let ch = 0;
+  if (c !== l.cmp) {
+    l.cmp = c;
+    l.e.textContent = c ? "\u2194" : l.ct;
+    l.e.classList.toggle("mc", !!c);
+  }
+  for (const g of l.cg)
+    if (g.visible === !!c) {
+      g.visible = !c;
+      ch = 1;
+    }
+  return ch;
+}
 function midesSet(v) {
   midesOn = v ? 1 : 0;
   mbn.classList.toggle("on", !!midesOn);
@@ -928,7 +956,12 @@ function tick() {
         (l.q ? "10px,-50%" : "-50%,-110%") +
         ")";
     }
-    if (midesOn) midesLabels(w, h);
+    if (midesOn) {
+      let ch = 0;
+      for (const l of labels) if (l.vis && l.md) ch |= cotaFit(l, w, h);
+      if (ch) redraw = Math.max(redraw, 1);
+      midesLabels(w, h);
+    }
   }
   requestAnimationFrame(tick);
 }
