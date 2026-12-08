@@ -23,13 +23,13 @@ const V5_ = [
   { h: 1.65, x: 7.3, s: 2.1, b: 3.7 },
   { h: 1.8, x: 5.1, s: 3.3, b: 6.2 }
 ];
-/* r127 scene 6 (pati): gs = goal shadow (from the goal to the near edge of the crossbar shadow, m; the goal is
-   2 m high inside), d = ground distance from the point under the ring to the wall, w = height of the centre of the
-   ring shadow on the wall, arm = board-to-pole reach. Ring height H = d * 2 / gs + w (3,05 m; b = minibasket 2,60 m). */
+/* r127 scene 6 (pati): gs = shadow of a goal post (from its foot to the end of the shadow, m; the goal is 2 m high
+   = 10 pams), d = ground distance from the point under the ring to the wall, w = height of the centre of the ring
+   shadow on the wall, arm = board-to-pole reach. Ring height H = d * 2 / gs + w (3,05 m; b = minibasket 2,60 m). */
 const V6_ = [
-  { gs: 2.5, d: 2.2, w: 1.29, arm: 1.2 },
-  { gs: 2.4, d: 1.8, w: 1.1, arm: 1 },
-  { gs: 3.2, d: 2.4, w: 1.55, arm: 1.2 }
+  { gs: 2.5, d: 3, w: 0.65, arm: 1.2 },
+  { gs: 2.8, d: 2.8, w: 0.6, arm: 1 },
+  { gs: 3.2, d: 3.2, w: 1.05, arm: 1.2 }
 ];
 const fmtNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
 const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal", "pati"];

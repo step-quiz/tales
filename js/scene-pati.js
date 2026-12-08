@@ -1,6 +1,6 @@
 /* r127 scene 6 "Al pati de l’Institut" (owner, sixth-scene review S2): the school playground at break time.
-   Reference: the futsal goal (2 m from the ground to the underside of the crossbar = 10 hand spans of 20 cm), whose
-   shadow lies on the ground. Unknown: the height of the basketball ring, whose shadow runs along the ground and climbs
+   Reference: the futsal goal (2 m = 10 hand spans of 20 cm); the shadow of its post lies on the ground (the rays
+   are parallel to the crossbar, so the whole goal shadow is one strip along the goal line). Unknown: the height of the basketball ring, whose shadow runs along the ground and climbs
    the perpendicular wall (sun rays perpendicular to the wall, along -x). Layout: wall face on x = 0 (court x > 0),
    ring centre (d, H, 0) (board on z = -0.375, facing +z), goal posts on the line x = XG, z = ZG +- 1.5. H = d * 2 / gs + w.
    Shadows are computed (castW = cast with a vertical receiver): the ground part is the ground projection clipped to
@@ -10,7 +10,7 @@ const tCt = tex(
   64,
   64,
   (x, r) => {
-    x.fillStyle = "#c2b9a6";
+    x.fillStyle = "#cfc9bc";
     x.fillRect(0, 0, 64, 64);
     for (let i = 0; i < 1100; i++) {
       x.fillStyle = r() < 0.5 ? "rgba(70,60,45,.10)" : "rgba(255,250,236,.10)";
@@ -163,62 +163,50 @@ function pBar(a, b, r, m) {
     }
   castW(P);
 }
-function buildCourt() {
-  const d = V6_[variant],
-    k = 2 / d.gs,
-    H = d.d * k + d.w,
-    XG = 8.2,
-    ZG = -6.2,
-    zp = -0.405 - d.arm /* pole axis (z), behind the board */;
-  WALL = { x: 0, h: 3.2, z0: -13, z1: 13 };
-  scene.background = new T.Color(HORIZON);
-  scene.fog = new T.Fog(HORIZON, 70, 360);
-  grass(900, 900, 0, 0, 0, 0, 0, 1);
-  hills(0, 0, 611);
-  forest(0, 0, 150, 60, 190, 623);
-  sun.position.set(d.gs * 20, 40, 0);
-  sunDir = sun.position.clone();
-  /* court (light concrete, no lines: the pupils draw every line), wall, Institut behind the wall */
-  patch(0, 30, -13, 13, 0.01, tCt, 4, 0xffffff);
-  const wm = new T.MeshLambertMaterial({ map: texRepeat(tWl, 26 / 3, 1) });
-  add(new T.Mesh(new T.BoxGeometry(0.3, WALL.h, 26), wm), -0.15, WALL.h / 2, 0);
-  add(new T.Mesh(new T.BoxGeometry(0.4, 0.08, 26.1), mat(0xbdb4a0)), -0.15, WALL.h + 0.04, 0);
-  cast(boxPts(-0.3, 0, 0, WALL.h, -13, 13), 0, 0);
-  {
-    const bw = 15,
-      bh = 10.5,
-      bl = 44,
-      x0 = -48,
-      fm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bl / 4, 3) }),
-      sm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bw / 4, 3) }),
-      tm = mat(0xcabba0),
-      b = new T.Mesh(new T.BoxGeometry(bw, bh, bl), [fm, sm, tm, tm, sm, sm]);
-    add(b, x0 + bw / 2, bh / 2, 0);
-    add(new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.5, bl + 0.4), mat(0xb8a98d)), x0 + bw / 2, bh + 0.25, 0);
-    cast(boxPts(x0, x0 + bw, 0, bh, -bl / 2, bl / 2), 0, 0);
-  }
-  [-16, 16].forEach(z => fence(-0.3, 30, z));
-  [
-    [33, -9, 1],
-    [34, 6, 0.9],
-    [12, 18, 1.1],
-    [24, 19, 0.85],
-    [5, -19, 1]
-  ].forEach(([x, z, s]) => {
-    pine(x, z, s);
-    cast(firHull(s, 12), x, z);
-  });
-  bench(16, 14.6, 0);
-  bench(22, 14.6, 0);
-  /* basketball: ring (orange), backboard, two arms, pole on a base plate. No net (its shadow would hide the ring's). */
-  const steel = mat(0x2f5d8a),
-    rg = new T.Mesh(new T.TorusGeometry(0.225, 0.012, 6, 28), mat(0xd9541e));
+/* very subtle painted court lines (owner: "molt subtils"): one flat mesh, 5 cm wide, pale and half transparent */
+function courtLines(S) {
+  const P = [],
+    I = [],
+    w = 0.025,
+    seg = (x0, z0, x1, z1) => {
+      const dx = x1 - x0,
+        dz = z1 - z0,
+        L = Math.hypot(dx, dz),
+        nx = (-dz / L) * w,
+        nz = (dx / L) * w,
+        n = P.length / 3;
+      P.push(x0 + nx, 0.013, z0 + nz, x0 - nx, 0.013, z0 - nz, x1 + nx, 0.013, z1 + nz, x1 - nx, 0.013, z1 - nz);
+      I.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+    },
+    arc = (cx, cz, r, a0, a1) => {
+      const N = Math.max(8, Math.round((Math.abs(a1 - a0) * r) / 0.5));
+      for (let i = 0; i < N; i++) {
+        const u = a0 + ((a1 - a0) * i) / N,
+          v = a0 + ((a1 - a0) * (i + 1)) / N;
+        seg(cx + r * Math.cos(u), cz + r * Math.sin(u), cx + r * Math.cos(v), cz + r * Math.sin(v));
+      }
+    };
+  S(seg, arc);
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  world.add(new T.Mesh(g, new T.MeshLambertMaterial({ color: 0xf3efe6, transparent: true, opacity: 0.45, depthWrite: false })));
+}
+/* Basket: ring at (x, H, 0), board facing s (+1 = +x), pole 'arm' m behind the board; vertical pole + inclined beam
+   (owner photos), all with computed shadows */
+function basket(x, H, s, arm) {
+  const steel = mat(0x2f3d4a),
+    rg = new T.Mesh(new T.TorusGeometry(0.225, 0.012, 6, 28), mat(0xd9541e)),
+    bf = x - s * 0.375 /* board face */,
+    bb = x - s * 0.405 /* board back */,
+    xp = bb - s * arm /* pole axis */;
   rg.rotation.x = Math.PI / 2;
-  add(rg, d.d, H, 0);
+  add(rg, x, H, 0);
   for (let i = 0; i < 24; i++) {
     const P = [];
     for (const a of [(i * Math.PI) / 12, ((i + 1) * Math.PI) / 12]) {
-      const cx = d.d + 0.225 * Math.cos(a),
+      const cx = x + 0.225 * Math.cos(a),
         cz = 0.225 * Math.sin(a);
       for (const [dr, dy] of [
         [-0.012, 0],
@@ -230,51 +218,115 @@ function buildCourt() {
     }
     castW(P);
   }
-  /* the board faces +z (the court runs along the wall), so the pole stands 1.2 m behind the ring along -z: the
-     ring's ray to the wall (along -x) never meets the pole, and the board (edge-on to the sun) casts a thin line */
-  pBox(d.d - 0.05, d.d + 0.05, H - 0.012, H + 0.012, -0.375, -0.215, mat(0xd9541e));
-  add(new T.Mesh(new T.BoxGeometry(1.8, 1.05, 0.03), mat(0xf6f6f2)), d.d, H + 0.375, -0.39);
+  const o = (a, b) => [Math.min(a, b), Math.max(a, b)];
+  pBox(...o(bf, x - s * 0.215), H - 0.012, H + 0.012, -0.05, 0.05, mat(0xd9541e));
+  add(new T.Mesh(new T.BoxGeometry(0.03, 1.05, 1.8), mat(0xf6f6f2)), (bf + bb) / 2, H + 0.375, 0);
   {
-    const f = new T.Mesh(new T.PlaneGeometry(1.8, 1.05), new T.MeshLambertMaterial({ map: tBd, emissive: 0x3a3a36 })); /* grazing sun: lift the white a little */
-    add(f, d.d, H + 0.375, -0.374);
+    const f = new T.Mesh(new T.PlaneGeometry(1.8, 1.05), new T.MeshLambertMaterial({ map: tBd }));
+    f.rotation.y = (s * Math.PI) / 2;
+    add(f, bf + s * 0.001, H + 0.375, 0);
   }
-  castW(boxPts(d.d - 0.9, d.d + 0.9, H - 0.15, H + 0.9, -0.405, -0.375));
-  pBox(d.d - 0.04, d.d + 0.04, H + 0.06, H + 0.14, zp, -0.405, steel);
-  pBox(d.d - 0.04, d.d + 0.04, H + 0.56, H + 0.64, zp, -0.405, steel);
-  pBar(vec3(d.d, 0, zp), vec3(d.d, H + 0.7, zp), 0.07, steel);
-  pBox(d.d - 0.25, d.d + 0.25, 0, 0.03, zp - 0.25, zp + 0.25, mat(0x5a5f66));
-  /* futsal goal: 3 m x 2 m inside, square 8 cm posts and crossbar (white), ground frame and back struts (red) */
+  castW(boxPts(...o(bf, bb), H - 0.15, H + 0.9, -0.9, 0.9));
+  pBar(vec3(xp, 0, 0), vec3(xp, H - 0.45, 0), 0.075, steel);
+  pBar(vec3(xp, H - 0.5, 0), vec3(bb - s * 0.04, H + 0.25, 0), 0.06, steel);
+  pBox(xp - 0.25, xp + 0.25, 0, 0.03, -0.25, 0.25, mat(0x5a5f66));
+}
+/* Futsal goal on the short side z = zl, opening towards the court (sz = +1: +z); posts at x = 10 -+ 1.54 (3 m inside),
+   2 m to the top of the crossbar, square 8 cm; back frame and struts (red) 0.9 m behind */
+function futGoal(zl, sz) {
   const gw = mat(0xf2f2ee),
-    gr = mat(0xb0362c);
-  [-1, 1].forEach(s => pBox(XG - 0.04, XG + 0.04, 0, 2.08, ZG + s * 1.5 - (s < 0 ? 0.08 : 0), ZG + s * 1.5 + (s > 0 ? 0.08 : 0), gw));
-  pBox(XG - 0.04, XG + 0.04, 2, 2.08, ZG - 1.58, ZG + 1.58, gw);
-  [-1, 1].forEach(s => {
-    const z = ZG + s * 1.54;
-    pBar(vec3(XG - 0.04, 0.02, z), vec3(XG - 0.9, 0.02, z), 0.02, gr);
-    pBar(vec3(XG - 0.04, 1.6, z), vec3(XG - 0.9, 0.02, z), 0.02, gr);
+    gr = mat(0xb0362c),
+    zb = zl - sz * 0.9;
+  pBox(8.38, 8.46, 0, 2, zl - 0.04, zl + 0.04, gw);
+  pBox(11.54, 11.62, 0, 2, zl - 0.04, zl + 0.04, gw);
+  pBox(8.38, 11.62, 1.92, 2, zl - 0.04, zl + 0.04, gw);
+  [8.42, 11.58].forEach(x => {
+    pBar(vec3(x, 0.02, zl), vec3(x, 0.02, zb), 0.02, gr);
+    pBar(vec3(x, 1.6, zl), vec3(x, 0.02, zb), 0.02, gr);
   });
-  pBar(vec3(XG - 0.9, 0.02, ZG - 1.54), vec3(XG - 0.9, 0.02, ZG + 1.54), 0.02, gr);
-  /* the narrator: walks to the near post of the goal, looks at it (she measured it in hand spans), then steps back
-     and turns to the basket. TODO (owner chose an animation of the hand-span measurement): prototype = walk + look. */
+  pBar(vec3(8.42, 0.02, zb), vec3(11.58, 0.02, zb), 0.02, gr);
+}
+function buildCourt() {
+  const d = V6_[variant],
+    k = 2 / d.gs,
+    H = d.d * k + d.w,
+    xp = d.d - 0.405 - d.arm,
+    ZG = -15;
+  WALL = { x: 0, h: 3.2, z0: -20, z1: 20 };
+  scene.background = new T.Color(HORIZON);
+  scene.fog = new T.Fog(HORIZON, 70, 360);
+  grass(900, 900, 0, 0, 0, 0, 0, 1);
+  hills(0, 0, 611);
+  forest(0, 0, 150, 60, 190, 623);
+  sun.position.set(d.gs * 20, 40, 0);
+  sunDir = sun.position.clone();
+  /* playground (light concrete), court ABCD 16 x 30 m with subtle lines, wall 2 m beyond CD, Institut behind it */
+  patch(0, 21, -19, 19, 0.01, tCt, 4, 0xffffff);
+  courtLines((seg, arc) => {
+    seg(2, -15, 18, -15);
+    seg(18, -15, 18, 15);
+    seg(18, 15, 2, 15);
+    seg(2, 15, 2, -15);
+    seg(2, 0, 18, 0);
+    arc(10, 0, 3, 0, 2 * Math.PI);
+    arc(10, -15, 6, 0, Math.PI);
+    arc(10, 15, 6, Math.PI, 2 * Math.PI);
+  });
+  const wm = new T.MeshLambertMaterial({ map: texRepeat(tWl, 40 / 3, 1) });
+  add(new T.Mesh(new T.BoxGeometry(0.3, WALL.h, 40), wm), -0.15, WALL.h / 2, 0);
+  add(new T.Mesh(new T.BoxGeometry(0.4, 0.08, 40.1), mat(0xbdb4a0)), -0.15, WALL.h + 0.04, 0);
+  cast(boxPts(-0.3, 0, 0, WALL.h, -20, 20), 0, 0);
+  {
+    const bw = 15,
+      bh = 10.5,
+      bl = 50,
+      x0 = -48,
+      fm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bl / 4, 3) }),
+      sm = new T.MeshLambertMaterial({ map: texRepeat(tIns, bw / 4, 3) }),
+      tm = mat(0xcabba0),
+      b = new T.Mesh(new T.BoxGeometry(bw, bh, bl), [fm, sm, tm, tm, sm, sm]);
+    add(b, x0 + bw / 2, bh / 2, 0);
+    add(new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.5, bl + 0.4), mat(0xb8a98d)), x0 + bw / 2, bh + 0.25, 0);
+    cast(boxPts(x0, x0 + bw, 0, bh, -bl / 2, bl / 2), 0, 0);
+  }
+  [-20, 20].forEach(z => fence(0, 22, z));
+  [
+    [27, -12, 1],
+    [28, 6, 0.9],
+    [25, 22, 1.1],
+    [12, 25, 0.85],
+    [8, -25, 1]
+  ].forEach(([x, z, s]) => {
+    pine(x, z, s);
+    cast(firHull(s, 12), x, z);
+  });
+  bench(20, 17, Math.PI / 2);
+  bench(20, -9, Math.PI / 2);
+  basket(d.d, H, 1, d.arm);
+  basket(20 - d.d, H, -1, d.arm);
+  futGoal(ZG, 1);
+  futGoal(-ZG, -1);
+  /* the narrator: walks to the goal of side DA, looks at its post (she measured it in hand spans), then stands
+     beside it facing the basket. TODO (owner chose an animation of the hand-span measurement). */
   const o1 = Object.assign({}, PROT, { walk: 1 }),
-    sx = XG + 0.55,
-    sz = ZG + 1.95,
+    sx = 7.7,
+    sz = ZG + 0.6,
     np = person(sx, sz, o1);
   {
     const rq = makeRng((((performance.now() * 1000) | 0) % 2147483000) + 7),
       jt = (a, b) => a + (b - a) * rq(),
       vs = () => jt(1.6, 2.05),
-      fx = XG + 1.4,
-      fz = ZG - 2.5,
+      fx = 7.4,
+      fz = ZG + 2.6,
       fyw = Math.atan2(d.d - fx, -fz);
     walker(np, 1, o1, {
       go: 1,
-      x0: XG + 6,
-      z0: ZG + 6.5,
+      x0: 12,
+      z0: ZG + 7,
       fy: fyw,
       moves: [
         { x: sx, z: sz, v: vs() },
-        { x: sx, z: sz, w: jt(2.6, 3.2), face: Math.atan2(XG - sx, ZG + 1.54 - sz), act: "look" },
+        { x: sx, z: sz, w: jt(2.6, 3.2), face: Math.atan2(8.42 - sx, ZG - sz), act: "look" },
         { x: fx, z: fz, v: vs() },
         { x: fx, z: fz, w: 0.6, face: fyw }
       ]
@@ -282,49 +334,48 @@ function buildCourt() {
     if (!reducedMotion.matches) walkPose(0, 0.1, walk1);
     idle(np, o1, 1).tg = [
       { x: d.d, y: H, z: 0, wt: 3 },
-      { x: XG, y: 2, z: ZG, wt: 2 },
+      { x: 8.42, y: 2, z: ZG, wt: 2 },
       { hz: 1, wt: 1.5 }
     ];
   }
   pink(vec3(d.d, 0, 0), vec3(d.d, H, 0), 0.05);
-  /* Mides: the card data (and the surplus data with ?distractors=1), cote lines beside the shadows, camera side */
+  /* Mides: the card data (and the goal width with ?distractors=1), cote lines beside, camera side */
   {
-    const up = vec3(0, 1, 0),
-      zc = ZG + 1.58;
-    cota(vec3(XG + 0.04, 0, zc), vec3(XG + 0.04, 2, zc), "10 pams", vec3(0, 0, 1), vec3(0.45, 0, 0.1));
-    cota(vec3(XG + 0.04, 0.03, zc), vec3(XG + 0.04 - d.gs, 0.03, zc), fmtNum(d.gs) + " m", up, vec3(0, 0, 0.7));
-    cota(vec3(d.d, 0.03, 0), vec3(0, 0.03, 0), fmtNum(d.d) + " m", up, vec3(0, 0, 1.25));
-    cota(vec3(0.03, 0, 0), vec3(0.03, d.w, 0), fmtNum(d.w) + " m", vec3(1, 0, 0), vec3(0, 0, 1.25));
-    if (DISTRACTORS) cota(vec3(XG + 0.04, 2.08, ZG - 1.5), vec3(XG + 0.04, 2.08, ZG + 1.5), "3 m", up, vec3(0, 0.35, 0));
+    const up = vec3(0, 1, 0);
+    cota(vec3(8.42, 0, ZG), vec3(8.42, 2, ZG), "10 pams", vec3(1, 0, 0), vec3(0, 0, 0.5));
+    cota(vec3(8.38, 0.03, ZG), vec3(8.38 - d.gs, 0.03, ZG), fmtNum(d.gs) + " m", up, vec3(0, 0, 0.7));
+    cota(vec3(d.d, 0.03, 0), vec3(0, 0.03, 0), fmtNum(d.d) + " m", up, vec3(0, 0, 1.3));
+    cota(vec3(0.03, 0, 0), vec3(0.03, d.w, 0), fmtNum(d.w) + " m", vec3(1, 0, 0), vec3(0, 0, 1.3));
+    if (DISTRACTORS) cota(vec3(8.46, 2, ZG), vec3(11.54, 2, ZG), "3 m", up, vec3(0, 0.35, 0));
   }
   return {
-    /* Home view: from the court, oblique, so the goal and its shadow, the basket and its shadow on the ground and on
-       the wall, and the narrator are all in the frame */
+    /* Home view: from the court towards the wall: the CD basket and its broken shadow, the DA goal and its shadow,
+       the narrator */
     az: 0.72,
-    el: 0.22,
-    r: 14.8,
-    t: [4.4, 1.4, -3.2],
+    el: 0.17,
+    r: 18.5,
+    t: [3.6, 1.3, -6],
     tour: [
-      /* 1 the goal and its whole shadow */
+      /* 1 the goal and the shadow of its post, from the court side */
       {
-        az: 0.5,
-        el: 0.62,
-        fit: [vec3(XG + 0.6, 2.7, ZG - 2.2), vec3(XG + 0.6, 2.7, ZG + 2.2), vec3(XG - d.gs - 1, 0, ZG - 2.2), vec3(XG - d.gs - 1, 0, ZG + 2.2), vec3(XG + 0.6, 0, ZG + 2.2)],
+        az: 0.35,
+        el: 0.55,
+        fit: [vec3(11.8, 2.2, ZG), vec3(8.38 - d.gs - 0.6, 0, ZG), vec3(8, 0, ZG - 1), vec3(11.8, 0, ZG + 0.5)],
         d: 2.6,
         w: 3
       },
-      /* 2 the basket and its broken shadow: ground part and wall part, from the side */
+      /* 2 the basket and its broken shadow: ground and wall */
       {
-        az: 0.8,
+        az: 0.75,
         el: 0.14,
-        fit: [vec3(d.d + 0.3, H + 0.95, 0), vec3(0, 0, -0.95), vec3(0, 0, 0.95), vec3(d.d + 0.4, 0, 0), vec3(0, H + 0.6, 0)],
+        fit: [vec3(d.d + 0.3, H + 0.95, 0), vec3(0, 0, -1), vec3(0, 0, 1), vec3(d.d + 0.4, 0, 0), vec3(0, H, 0)],
         d: 2.6,
         w: 3.2
       },
-      /* 3 eye on the ring's sun ray, 40 cm in front of the wall: the ring hides the sun disc */
-      [-Math.PI / 2, -Math.atan(k), ((d.d - 0.4) / d.d) * Math.hypot(d.d, H - d.w), d.d, H, 0, 3.2, 4.5, 1],
-      /* 4 eye on the ray of the crossbar's underside, 45 cm above the ground */
-      [-Math.PI / 2, -Math.atan(k), ((2 - 0.45) / 2) * Math.hypot(2, d.gs), XG + 0.04, 2, ZG, 3.2, 4.5, 1]
+      /* 3 eye on the ring's sun ray, 35 cm in front of the pole: the ring hides the sun disc */
+      [-Math.PI / 2, -Math.atan(k), ((d.d - xp - 0.35) / d.d) * Math.hypot(d.d, H - d.w), d.d, H, 0, 3.2, 4.5, 1],
+      /* 4 eye on the ray of the post top, 45 cm above the ground */
+      [-Math.PI / 2, -Math.atan(k), ((2 - 0.45) / 2) * Math.hypot(2, d.gs), 8.38, 2, ZG, 3.2, 4.5, 1]
     ]
   };
 }

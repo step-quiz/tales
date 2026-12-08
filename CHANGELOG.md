@@ -110,3 +110,7 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   3.05/2.60/3.05). shots.mjs default scenes + `pati`. Checked: check.mjs passes; shots.mjs pati a/b/c (home + 4 stops)
   no page errors; exact stops verified (sun disc centred in the ring / under the crossbar). Other scenes untouched
   except the index-5 branches in app.js.
+  r127b (same build, owner answers on the playground layout + photos): court ABCD with goals on the short sides and
+  baskets centred on the long sides, wall parallel to CD at 2 m; goal reference = post shadow (goal 2 m to the top);
+  inclined-beam basket poles; light concrete with very subtle court lines (owner exception, painted markings only);
+  `V6_` = {2.5, 3, 0.65} / {2.8, 2.8, 0.6} / {3.2, 3.2, 1.05}; global `goal` (camera) is taken: builder named `futGoal`.

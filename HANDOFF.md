@@ -63,13 +63,15 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   **R2 No** (scene-1 pole keeps its 18 cm diameter).
 
 - Scene 6 (r127, owner sixth-scene review S2, PROTOTYPE): "6 · Al pati de l’Institut" (slug `pati`, sceneIdx 5,
-  `V6_` {gs, d, w, arm}). Futsal goal 3 × 2 m inside (2 m = 10 hand spans of 20 cm; reference, shadow on the ground:
-  gs = goal front -> near edge of the crossbar shadow); basketball ring (unknown, H = d·2/gs + w: 3,05 / 2,60
-  minibasket / 3,05) whose shadow runs on the ground and climbs the wall x = 0. Sun along -x (rays perpendicular to
-  the wall: card hypothesis). The board faces +z (pole 1.2 m behind the ring along -z) so the ring's ray never meets
-  the pole and its wall shadow is a clean annulus (24 tube segments). Court without lines (pupils draw them).
-  Pending: the hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts
-  (draft, sentence review), tab label wraps to a 2nd row below ~1150 px.
+  `V6_` {gs, d, w, arm}). Court ABCD 16 × 30 m (CD on x = 2, AB on x = 18, short sides z = ±15 with the futsal
+  goals; baskets centred on the long sides, board facing the court, vertical pole + inclined beam); the wall face is
+  x = 0, parallel to CD, 2 m beyond it. Sun along -x (rays perpendicular to the wall = card hypothesis), so the goal
+  shadow is one strip along its goal line: reference = a post (goal 2 m to the TOP = 10 pams of 20 cm; gs = post foot
+  -> shadow end). Unknown: CD ring, H = d·2/gs + w (3,05 / 2,60 minibasket / 3,05); its shadow runs on the ground and
+  climbs the wall; the pole's shadow crosses the ring's on the wall (real, kept by the owner). Light concrete, very
+  subtle court lines (owner exception to "no ground lines": painted court markings only, `courtLines`).
+  Pending: hand-span measuring animation (owner chose it; the narrator only walks and looks), card texts (draft,
+  sentence review), tab label wraps to a 2nd row below ~1150 px.
 
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
 Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").

@@ -116,9 +116,9 @@ const CARDS = [
     giv: () => {
       const d = V6_[variant];
       return [
-        "La porteria de futbol sala fa 10 pams d’altura, del terra a sota del travesser. El meu pam fa 20 cm.",
+        "La porteria de futbol sala fa 10 pams d’altura. El meu pam fa 20 cm.",
         DX("La porteria fa 3 m d’amplada."),
-        "L’ombra del travesser comença a " + fmtNum(d.gs) + " m de la porteria.",
+        "L’ombra d’un pal de la porteria arriba a " + fmtNum(d.gs) + " m del seu peu.",
         "Del punt de terra just sota l’anella fins al mur hi ha " + fmtNum(d.d) + " m.",
         "L’ombra de l’anella puja pel mur: el seu centre és a " + fmtNum(d.w) + " m del terra."
       ];
