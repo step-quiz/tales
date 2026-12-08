@@ -89,7 +89,8 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   posts cast, the x = 26 mesh casts no hull), two floodlight poles, painted panels on the wall away from the ring
   shadows (z +-10). All buildings cast (box hulls). The two AB baskets were removed (owner: whole ground shadows =
   noise), so only the two CD baskets remain. `MIXK[5] = 0` (scene 6 had no entry: plain Clàssic, as seen).
-  Pending: card texts (draft, sentence review), tab label wraps to a 2nd row below ~1150 px.
+  Pending: card texts (draft, sentence review). Tabs (r128, style.css): six in one row from 768 px (smaller font
+  below 1000 px), 2-column grid below 600 px.
 
 ## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
 Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").

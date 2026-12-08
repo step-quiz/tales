@@ -132,4 +132,5 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   asphalt plane at y = 0 z-fought with the yard patch (y .01) from ~40 m (now y = -0.06); `MIXK` had no scene-6 entry
   (now 0 = Clàssic). Checked: static OK; pati a/b/c home + 4 Tour stops viewed, 0 page errors; the measuring
   animation viewed frame by frame (virtual clock). Same round (owner): the two baskets on side AB removed (their
-  shadows lie wholly on the ground: noise), with their restricted-area arcs.
+  shadows lie wholly on the ground: noise), with their restricted-area arcs. Six scenes everywhere: tabs fit one row
+  down to 768 px (font clamp below 1000 px), 2-column grid on phones (< 600 px); meta description "Sis problemes".
