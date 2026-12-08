@@ -203,3 +203,6 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   scene 6 sets 83.3 ms) puts the narrator's and strollers' generic bursts on the same grid; laugh shake 4.5 -> 2.5 Hz.
   Measured with the virtual-clock script (120 s after the walks): 12.4 renders/s (r135 13.1). Checked: static OK;
   shots of pati a/b/c (home + Tour), 0 page errors; 16 motion frames show small natural pose changes.
+- r137 (`meta build` = "r137 · 2026-12-08"; owner: the r136 micro moves are not visible): micro-cycle amplitudes
+  x2.5 (`MA` in `tIdle`: head yaw .42, pitch .15, roll .11, torso twist .15, arm .2 rad, weight 2.5), pause between
+  cycles 1.5-7 s -> 0.8-3 s. Redraw grid unchanged. Checked: static OK, render rate re-measured, pati shots.

@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v72 (build r136)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v73 (build r137)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -95,8 +95,8 @@ Surplus data (each matches a typical error), shown ONLY with `?distractors=1` si
   (`idleState.gate`, motion.js). r136 micro cycle (owner: many small pseudo-random moves, a cycle of 16 that restarts
   after a short random pause, forwards or backwards by a random bit): per teen, 17 key poses MK[0..16] built once
   from `idleState.r` (MK[0] = MK[16] = base; each changes ONE feature of the previous: head yaw/pitch/roll, torso
-  twist `U.tr` <= .06 rad, weight shift (standing only), one arm); move k eases MT[k] (380-800 ms, last 900-1320) and
-  holds MH[k] (150-900 ms); pause between cycles 1.5-7 s; it never overlaps a burst or a pair act (a burst waits for
+  twist `U.tr` <= .15 rad, weight shift (standing only), one arm); move k eases MT[k] (380-800 ms, last 900-1320) and
+  holds MH[k] (150-900 ms); pause between cycles 0.8-3 s; r137 amplitudes x2.5: head yaw <= .42 rad, pitch .15, roll .11, arm .2, weight 2.5 x (.05/.025/.09); it never overlaps a burst or a pair act (a burst waits for
   the cycle's end) and is not counted in TSC. Redraw budget: every teen redraw (micro moves, bursts, pair acts) is
   taken only when a new tick of a shared 12 fps grid starts (`Math.floor(now/83.3)`), holds are drawn once, and
   `idleState.gm = 83.3` (set by teens(); motion.js idStep) puts the generic bursts of the narrator and strollers on

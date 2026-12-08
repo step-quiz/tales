@@ -450,7 +450,7 @@ function benchPose(g) {
    turn (head yaw to a side, dwell), nod (two small nods), laugh (head back, small shake), talk (one forearm rises and
    beats), shift (weight shift, hip/knee only), step (one foot steps sideways and back). Pairs (tPair): occasional
    shared bursts of both figures (high five, a short choreography; r136: the playful push went with its pair), run by the first figure, counted
-   as one slot of TSC. The body never moves or yaws (the micro torso twist is .06 rad at most), so the static cast shadows stay valid. Reduced motion: no bursts
+   as one slot of TSC. The body never moves or yaws (the micro torso twist is .15 rad at most), so the static cast shadows stay valid. Reduced motion: no bursts
    (the base pose). idStep (motion.js) updates idle poses at most 30 times a second. */
 let TSC = { n: 0, nx: 0 };
 const TSG = () => 3000 + idleState.r() * 6000; /* spacing between burst starts, ms */
@@ -473,7 +473,7 @@ function tIdle(g, K, gp, sit) {
      MK[16] = the base; each key pose changes ONE feature of the previous one (head yaw / pitch / roll, torso twist,
      weight shift (standing only), one arm); move k = MK[k] -> MK[k+1] eases in MT[k] ms then holds MH[k] ms. */
   const MF = sit ? ["hy", "hx", "hz", "ty", "a"] : ["hy", "hx", "hz", "ty", "w", "w", "a"],
-    MA = { hy: 0.17, hx: 0.06, hz: 0.045, ty: 0.06, w: 1, a: 0.08 },
+    MA = { hy: 0.42, hx: 0.15, hz: 0.11, ty: 0.15, w: 2.5, a: 0.2 } /* r137: x2.5 (owner: r136 moves not visible) */,
     M0 = { hy: 0, hx: 0, hz: 0, ty: 0, w: 0, a: 0, q: 1 },
     MK = [M0];
   for (let k = 1; k < 16; k++) {
@@ -531,7 +531,7 @@ function tIdle(g, K, gp, sit) {
       }
       mc = null;
       rest();
-      mnx = now + 1500 + r() * 5500;
+      mnx = now + 800 + r() * 2200;
       return true;
     };
   a.ov = now => {
