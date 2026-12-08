@@ -760,6 +760,15 @@ function buildPuddle() {
   pink(vec3(0, 0, 0), vec3(0, H, 0), Math.max(0.08, 0.012 * H));
   const r0 = 1.1 * Math.max(2.2 * H, 1.2 * (px + 6));
   umbWalker(px, r0);
+  /* r119-r120 Mides: data of the card (+ total height with ?distractors=1) */
+  {
+    const up = vec3(0, 1, 0),
+      ht = (d.ey * 1.8) / 1.68;
+    cota(vec3(px, 0, 0), vec3(px, d.ey, 0), Math.round(d.ey * 100) + " cm", vec3(1, 0, 0), vec3(0, 0, 0.45));
+    cota(vec3(d.d, 0.03, 0), vec3(px, 0.03, 0), fmtNum(d.e) + " m", up, vec3(0, 0, 0.6));
+    cota(vec3(0, 0.03, 0), vec3(d.d, 0.03, 0), fmtNum(d.d) + " m", up, vec3(0, 0, 0.6));
+    if (DISTRACTORS) cota(vec3(px, 0, 0), vec3(px, ht, 0), Math.round(ht * 100) + " cm", vec3(1, 0, 0), vec3(0, 0, 0.9));
+  }
   return {
     az: 1.882,
     el: 0.03,

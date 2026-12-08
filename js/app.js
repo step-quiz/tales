@@ -82,6 +82,8 @@ function build(i, d) {
   pinkMark = null;
   sightLine = null;
   dashLines = [];
+  midesG = [];
+  midesSet(0);
   sheepAnim = [];
   ducks = [];
   mothState = null;
@@ -141,10 +143,72 @@ document.getElementById("tabs").addEventListener("keydown", e => {
   B[j].click();
 });
 /* "Tour" button: camera flies through the stops of the scene (v.tour = [az,el,r,tx,ty,tz,travel s,hold s,exact]) and HOLDS still at each one (maths: right angles, parallels, alignments, equal angles; NEVER a plan/top-down view nor a flat orthogonal elevation: the pupils must draw the 2D scheme themselves), then returns home; ~20-27 s. Any user input stops it where it is. */
+/* r119-r120 "Mides" button (top right, mirror of Tour; shown only with ?mides=1, see the flags below): toggles the cotes
+   and keeps the pink "?" mark on the unknown while on (owner N2). Off at every scene change (owner C1: build calls
+   midesSet(0)); it may stay on during the Tour (C2). */
+const mbn = document.getElementById("mb");
+/* Mides labels (owner A2): each visible .lb.md label takes the first free spot among its own place and 10 neighbours
+   (one label height up/down, 0.6 width left/right, then 2 heights) so it never covers a label already placed (letters
+   A-D/P, the pink "?", earlier cote labels); none free = it stays put. Screen pixels. */
+function midesLabels() {
+  const R = [],
+    hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const l of labels) {
+    if (!l.vis || l.md) continue;
+    const ew = l.e.offsetWidth,
+      eh = l.e.offsetHeight,
+      x = l.q ? l.sx + 10 : l.sx - ew / 2,
+      y = l.q ? l.sy - eh / 2 : l.sy - 1.1 * eh;
+    R.push([x, y, x + ew, y + eh]);
+  }
+  for (const l of labels) {
+    if (!l.vis || !l.md) continue;
+    const ew = l.e.offsetWidth + 4,
+      eh = l.e.offsetHeight + 2;
+    const x0 = l.sx - ew / 2,
+      y0 = l.sy - 1.1 * eh,
+      C = [[0, 0], [0, -1], [0, 1], [-0.6, 0], [0.6, 0], [-0.6, -1], [0.6, -1], [-0.6, 1], [0.6, 1], [0, -2], [0, 2]];
+    let x = x0,
+      y = y0;
+    for (const [cx, cy] of C) {
+      const tx = x0 + cx * ew,
+        ty = y0 + cy * eh;
+      if (!R.some(r => hit(r, [tx, ty, tx + ew, ty + eh]))) {
+        x = tx;
+        y = ty;
+        break;
+      }
+    }
+    R.push([x, y, x + ew, y + eh]);
+    if (x !== x0 || y !== y0) l.e.style.transform = "translate(" + (x + 2) + "px," + y + "px)";
+  }
+}
+function midesSet(v) {
+  midesOn = v ? 1 : 0;
+  mbn.classList.toggle("on", !!midesOn);
+  mbn.setAttribute("aria-pressed", midesOn ? "true" : "false");
+  midesG.forEach(g => (g.visible = !!midesOn));
+  if (pinkMark) {
+    if (midesOn) {
+      pinkMark.g.visible = true;
+      pinkMark.set(1);
+      pinkMark.m.opacity = 1;
+      pinkMark.q.style.visibility = "";
+      pinkMark.q.style.opacity = 1;
+    } else if (pinkMark.off) {
+      pinkMark.g.visible = false;
+      pinkMark.q.style.visibility = "hidden";
+    }
+  }
+  redraw = Math.max(redraw, 2);
+}
+mbn.addEventListener("click", () => midesSet(!midesOn));
+if (!SHOW_MIDES) mbn.style.display = "none";
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),
   tpf = tpn.querySelector(".fg"),
   TPC = 2 * Math.PI * 8;
+if (!SHOW_TOUR) tbn.style.display = tpn.style.display = "none";
 function tpSet(u) {
   tpf.setAttribute("stroke-dasharray", (Math.min(1, Math.max(0, u)) * TPC).toFixed(2) + " " + TPC.toFixed(2));
 }
@@ -152,7 +216,7 @@ function tpSet(u) {
 const PINK_WAIT = 2,
   PINK_TOTAL = 5 + PINK_WAIT;
 function pinkStep() {
-  if (!pinkMark || pinkMark.off) return;
+  if (!pinkMark || pinkMark.off || midesOn) return;
   if (pinkMark.t0 === null) pinkMark.t0 = performance.now();
   const t = (performance.now() - pinkMark.t0) / 1000;
   if (t >= PINK_TOTAL) {
@@ -820,20 +884,25 @@ function tick() {
       h = stage.clientHeight;
     for (const l of labels) {
       const v = world.localToWorld(l.p.clone()).project(cam);
-      if (v.z > 1 || l.h) {
+      l.vis = 0;
+      if (v.z > 1 || l.h || (l.md && !midesOn)) {
         l.e.style.display = "none";
         continue;
       }
       l.e.style.display = "";
+      l.vis = 1;
+      l.sx = (v.x * 0.5 + 0.5) * w;
+      l.sy = (-v.y * 0.5 + 0.5) * h;
       l.e.style.transform =
         "translate(" +
-        (v.x * 0.5 + 0.5) * w +
+        l.sx +
         "px," +
-        (-v.y * 0.5 + 0.5) * h +
+        l.sy +
         "px) translate(" +
         (l.q ? "10px,-50%" : "-50%,-110%") +
         ")";
     }
+    if (midesOn) midesLabels(w, h);
   }
   requestAnimationFrame(tick);
 }

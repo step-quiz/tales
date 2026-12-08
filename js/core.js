@@ -82,6 +82,32 @@ function dashLine(a, b, dash, gap, c) {
   dashLines.push({ g, ds });
   return g;
 }
+/* r119-r120 "Mides" (owner): dimension lines (cotes) of the statement data, drawn only while the Mides button is on.
+   cota(a, b, text, n, o): the measured points a, b (local); the cote line is a+o .. b+o (o = side offset, parallel, on
+   the camera side, so it never covers a computed shadow), with dashed extension lines a -> a+o, b -> b+o when o is not
+   null; end ticks along n (unit); yellow, screen-constant width (dashLines); label at the middle of the cote line
+   (.lb.md, pushed apart on screen in tick when labels overlap). */
+let midesOn = 0,
+  midesG = [];
+function cota(a, b, t, n, o) {
+  const A = o ? a.clone().add(o) : a,
+    B = o ? b.clone().add(o) : b,
+    L = [[A, B]];
+  [A, B].forEach(p => L.push([p.clone().addScaledVector(n, -0.2), p.clone().addScaledVector(n, 0.2)]));
+  const put = g => {
+    g.visible = !!midesOn;
+    midesG.push(g);
+  };
+  L.forEach(([p, q]) => put(dashLine(p, q, p.distanceTo(q), 1, 0xffd23f)));
+  if (o)
+    [
+      [a, A],
+      [b, B]
+    ].forEach(([p, q]) => put(dashLine(p, q, 0.12, 0.1, 0xffd23f)));
+  const l = label(A.clone().add(B).multiplyScalar(0.5), t);
+  l.md = 1;
+  l.e.className = "lb md";
+}
 const _dw = new T.Vector3();
 function dashWidth() {
   if (!dashLines.length) return;

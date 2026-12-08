@@ -342,6 +342,13 @@ function buildLamp() {
     ]; /* Lamp head, moth (when visible), planters, house fronts */
   }
   pink(vec3(0, 0, 0), vec3(0, H, 0), Math.max(0.06, 0.012 * H));
+  /* r119-r120 Mides: data of the card */
+  {
+    const up = vec3(0, 1, 0);
+    cota(vec3(d.x, 0, 0), vec3(d.x, d.h, 0), Math.round(d.h * 100) + " cm", vec3(1, 0, 0), vec3(0, 0, 0.45));
+    cota(vec3(0, 0.03, 0), vec3(d.x, 0.03, 0), fmtNum(d.x) + " m", up, vec3(0, 0, 0.6));
+    cota(vec3(d.x, 0.03, 0), vec3(d.x + d.s, 0.03, 0), Math.round(d.s * 100) + " cm", up, vec3(0, 0, 0.6));
+  }
   return {
     az: 0.92,
     el: 0.288,

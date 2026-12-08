@@ -1,7 +1,7 @@
 # tales
 Situacions de Tales a partir d'escenes realistes
 
-Static page (`index.html` + `style.css` + `js/*.js`, classic scripts in one global scope, no build step; Three.js r128 from cdnjs with SRI): five indirect-measurement problems for 3r/4t ESO
+Static page (`escenes.html` + `style.css` + `js/*.js`; `index.html` = teacher flags page, classic scripts in one global scope, no build step; Three.js r128 from cdnjs with SRI): five indirect-measurement problems for 3r/4t ESO
 (similarity / Thales). The pupil explores a 3D scene and solves **on paper**; the page never shows the 2D scheme.
 
 - Canonical deployment: https://tales.step-quiz.net/ (Cloudflare Pages). Mirror: https://step-quiz.github.io/tales/ (GitHub Pages, same files).

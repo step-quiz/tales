@@ -1,7 +1,7 @@
-# CLAUDE.md — tales (index.html + style.css + js/*.js)
+# CLAUDE.md — tales (escenes.html + index.html + style.css + js/*.js)
 
 Audience: cold-start Claude. Read this file, then `HANDOFF.md` (code map + invariants) before touching the page.
-**The code (`index.html`, `style.css`, `js/*.js`) is the source of truth; code wins over documents.** History: `CHANGELOG.md` (r101+), `archive/`.
+**The code (`escenes.html`, `index.html`, `style.css`, `js/*.js`) is the source of truth; code wins over documents.** History: `CHANGELOG.md` (r101+), `archive/`.
 
 ## Owner and communication
 - Owner: secondary maths teacher (Catalonia), programs in C, tech level 6/10. Talk to him in **Catalan**.
@@ -11,25 +11,26 @@ Audience: cold-start Claude. Read this file, then `HANDOFF.md` (code map + invar
 - Git/ZIP steps: explain in detail, copy-paste blocks. ZIPs go to `_upload`; ZIP root = repo root.
 - Commit messages NEVER contain `[skip ci]`, `[ci skip]`, `[cf-pages-skip]` (Cloudflare Pages would not publish the commit).
 
-## File layout (r112)
-`index.html` = markup + `<meta name="build">` + `<link rel="stylesheet" href="style.css?r=N">` + 22 classic `<script src="js/X.js?r=N">`
+## File layout (r112; r120 rename)
+`index.html` (r120) = the teacher's flags page: checkboxes that build the link `escenes.html?tour=1&mides=1&distractors=1&vista#<scene>-<variant>`
+(no storage: its own choices live in its query string). `escenes.html` (was index.html until r119) = markup + `<meta name="build">` + `<link rel="stylesheet" href="style.css?r=N">` + 22 classic `<script src="js/X.js?r=N">`
 (three.js from cdnjs first). **No ES modules, no bundler**: the js files share ONE global scope and run in tag order, so the order IS the
 dependency contract (same order as the old single inline script). A file may only call, at its top level, names defined in the same or an
 earlier file (function declarations are hoisted per file, not across files); function bodies may use later names. Each file must parse on its
 own (whole top-level statements only). `N` = build number: bump `meta build`, `?r=` on style.css and on every script together (check.mjs enforces it;
-it avoids a stale cached js file mixed with a new index.html). New file → add its tag in order; HANDOFF §3 has the file map.
+it avoids a stale cached js file mixed with a new escenes.html; index.html carries the same build and ?r=). New file → add its tag in order; HANDOFF §3 has the file map.
 
 ## Deployment
-Canonical `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo); mirror `https://step-quiz.github.io/tales/`.
+Canonical `https://tales.step-quiz.net/` (Cloudflare Pages, built from this repo; `/` = flags page, scenes at `/escenes.html`); mirror `https://step-quiz.github.io/tales/`.
 Both serve the same files. The cloud sandbox cannot reach either host (egress proxy).
 
 ## Non-negotiable page rules (details: `HANDOFF.md` §2, §4)
-- Pupils draw the 2D scheme: no plan/top view, flat elevation, drawn triangles, ground lines, right-angle marks, rays, solutions, hints or measures in the 3D canvas. Only drawn line: the red dashed sight line (river, chimney 2nd observation); the pink target mark (`pink()`) is the only other exception.
+- Pupils draw the 2D scheme: no plan/top view, flat elevation, drawn triangles, ground lines, right-angle marks, rays, solutions, hints or measures in the 3D canvas. Only drawn line: the red dashed sight line (river, chimney 2nd observation); the pink target mark (`pink()`) is the other exception. **r120 exception (owner):** the yellow cotes of the card data (`cota()`), only while the Mides button is on (button shown only with `?mides=1`; off at every scene change); never the unknown's value nor a solving step.
 - No browser storage, no alert/confirm/prompt, no `window.claude` / `api.anthropic.com`; **never an identifier named `claude`**. Scripts only from cdnjs (three r128 + SRI), fonts from Google Fonts.
 - No always-on motion (battery): every motion lives in a walker timeline or an idle burst and ends on the rest pose; `prefers-reduced-motion` = final poses.
 - Shadows are always computed (`cast`/`shadow`), never hand-drawn. Seeded layouts: never add `rnd()` calls inside existing seeded blocks.
 - Declined (do not re-propose): see `HANDOFF.md` §2 list.
-- Bump `<meta name="build">` every round; add a `CHANGELOG.md` entry; keep `HANDOFF.md` current (rewrite sections, no round diaries).
+- Bump `<meta name="build">` every round (escenes.html and index.html); add a `CHANGELOG.md` entry; keep `HANDOFF.md` current (rewrite sections, no round diaries).
 
 ## Verification before every delivery
 ```
