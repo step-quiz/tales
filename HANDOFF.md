@@ -80,6 +80,9 @@ flowers, water (`waterFx`) → vegetation (`pine` + `FIR_TIERS`/`firTier`/`firHu
 `MANGA_FRAG`, `mgDraw`, `mgSet`) → `setScene` (text, tabs; 3D build deferred one frame, stale builds dropped by `buildToken`) →
 `build` (dispose, reset globals, `lastView = d.build()`) → Tour, input, `resize`, `fitPanel`, mirror pass,
 `occFade`, `tick` → start line.
+`fitPanel` (landscape): stage width `--pw` = available height × 1.6, capped since r117 at `.row` width − 350 px (card
+min 320 + gap 30) when that is ≥ 480, so on 16:10 / 4:3 screens (projectors, 1280×800, 1024×768) the statement card stays
+beside the stage instead of wrapping below it. Night ambient (lamp scene `hemi.intensity`) = 0.3 since r117 (projectors).
 
 Builders return the view: `{az, el, r, t:[x,y,z] | (k)=>[x,y,z], lk?, zt?, r0?, r1?, eye?, tour:[stop,…]}`.
 `r` and non-exact Tour radii are multiplied by `aspectK` (portrait → farther).

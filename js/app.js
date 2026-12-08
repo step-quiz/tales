@@ -499,7 +499,11 @@ function fitPanel() {
   const top = pn.getBoundingClientRect().top + scrollY,
     cp = document.getElementById("cap").offsetHeight,
     av = innerHeight - top - cp - 8 - 12;
-  r.style.setProperty("--pw", Math.max(480, Math.round(av * 1.6) + 8) + "px");
+  let pw = Math.max(480, Math.round(av * 1.6) + 8);
+  /* projector screens 16:10 / 4:3: shrink the stage so the statement card (min 320 px + 30 px gap) stays beside it */
+  const rw = document.querySelector(".row").clientWidth - 350;
+  if (rw >= 480 && pw > rw) pw = rw;
+  r.style.setProperty("--pw", pw + "px");
 }
 window.addEventListener("resize", fitPanel);
 if (window.ResizeObserver) {

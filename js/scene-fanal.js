@@ -9,7 +9,7 @@ function buildLamp() {
   scene.fog = new T.Fog(hz, 60, 300);
   retroLevels.value = RETRO_LEVELS_NIGHT;
   /* Night: weak sky light (r101, owner R9: was .4, the façades far from the lamp looked like a blue day) */
-  hemi.intensity = 0.22;
+  hemi.intensity = 0.3;
   hemi.color.set(0x7f8fb8);
   hemi.groundColor.set(0x2b3022);
   sun.intensity = 0.1;
