@@ -300,3 +300,7 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   (switches, Començar, Copia l’enllaç, «Més informació»), right = «Resoldre triangles semblants» (description, Començar -> `triangles.html`,
   Copia l’enllaç). The view-switching JS (`#escenes` hash, back link) is removed; scene hashes only feed the left Començar. Stacks under 760 px.
   Checked: check.mjs; desktop 1100 px and phone 420 px captures, both copy buttons, no page errors.
+- r151 (`meta build` = "r151 · 2026-12-09"; owner): `triangles.html`: (1) font Atkinson Hyperlegible -> **Inter** everywhere (page, sheet `SHEET_CSS`,
+  exported HTML and SVG): Atkinson draws a slashed zero, wrong for a maths sheet; Inter has a plain zero. (2) Unknown-segment letters
+  (`#fig .un`, `.pg .un`, legend) orange -> dark grey 80 % (`#333`; dark theme on screen `--unk` #ddd) so a black-and-white print keeps them.
+  Build bumped to r151 on all pages. Checked: check.mjs; sheet captured (zero plain, letters grey). Not checked: real print.
