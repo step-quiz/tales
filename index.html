@@ -43,16 +43,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 .info dl{margin:0;padding:2px 16px 14px;font-size:15px;line-height:1.45}
 .info dt{font-weight:700;margin-top:8px}
 .info dd{margin:2px 0 0;color:var(--text-soft)}
-/* r150 (owner): the start page now chooses between two sub-projects; the switches below belong to "escenes" */
-.triar{width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px}
-.card{display:block;width:100%;text-align:left;padding:16px 20px;border:1px solid var(--border-heavy);border-radius:16px;background:#eff6ff;color:inherit;font:inherit;text-decoration:none;cursor:pointer;box-shadow:0 10px 25px -5px rgba(0,0,0,.05);transition:transform .2s,border-color .2s;animation:puja .3s var(--corba) .45s both}
-.card:hover{transform:translateY(-2px);border-color:var(--accent)}
-.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.card b{display:block;font-size:20px;color:#0f172a}
-.card span{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:var(--text-soft)}
-.enrere{display:block;margin:0 auto 12px;padding:4px 8px;border:0;background:none;color:var(--text-soft);font:15px 'Segoe UI',system-ui,sans-serif;text-decoration:underline;cursor:pointer}
-.enrere:hover{color:var(--text-main)}
-.vista[hidden]{display:none}
+/* r150 (owner): two columns: left = scenes (switches + Començar + Copia l’enllaç), right = triangles generator (Començar + Copia l’enllaç) */
+.cols{display:flex;gap:28px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%}
+.col{width:340px;max-width:100%;display:flex;flex-direction:column;align-items:center}
+.col h2{margin:0 0 10px;font-size:21px;font-weight:800;color:#0f172a;text-align:center}
+.col .panel{width:100%}
+.desc{margin:12px 0 0;padding:13px 0 0;font-size:16px;line-height:1.45;color:var(--text-soft)}
+.col .info{width:100%}
+@media (max-width:760px){.cols{flex-direction:column;align-items:center}}
 @keyframes puja{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 /* footer pill: same as step-quiz/operacions css/peu.css */
 .peu{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:5px 16px 5px 7px;border:1px solid var(--border-light);border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 8px 24px -10px rgba(15,23,42,.3),0 1px 3px rgba(15,23,42,.08);color:var(--text-soft);font-size:13px;line-height:1.3;white-space:nowrap}
@@ -71,14 +69,9 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <h1><span class="ic" aria-hidden="true">📐</span>Mesurar indirectament</h1>
 <p>Teorema de Tales</p>
 </header>
-<div class="vista" id="vTriar">
-<nav class="triar" aria-label="Sub-projectes">
-<button class="card" id="cEscenes" type="button"><b>Escenes de mesura indirecta</b><span>Exemple resolt (el semàfor) i sis problemes en 3D: arbre, riu, mirall, xemeneia, fanal i pati.</span></button>
-<a class="card" href="triangles.html"><b>Resoldre triangles semblants</b><span>Generador d’exercicis: construeix la figura, tria les dades i obté el full A4 amb la solució.</span></a>
-</nav>
-</div>
-<div class="vista" id="vEscenes" hidden>
-<button class="enrere" id="enrere" type="button">← Tria un altre sub-projecte</button>
+<div class="cols">
+<section class="col" aria-labelledby="hEsc">
+<h2 id="hEsc">Escenes de mesura indirecta</h2>
 <main class="panel">
 <label class="fila" title="Comença amb un problema resolt pas a pas (el semàfor)">Exemple inicial resolt<input class="sw" type="checkbox" role="switch" name="initial_example"></label>
 <label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
@@ -91,7 +84,6 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <details class="info">
 <summary>Més informació</summary>
 <dl>
-<dt>Resoldre triangles semblants</dt><dd>Obre el generador d’exercicis (pàgina «triangles.html»): figura, dades de l’alumne i full A4 amb solució.</dd>
 <dt>Exemple inicial resolt</dt><dd>A les escenes hi apareix la pestanya «0 · El semàfor», un problema resolt en vuit passos, i és la primera que s’obre.</dd>
 <dt>Tour</dt><dd>Afegeix a l’escena un botó que fa una visita guiada: la càmera s’atura als llocs clau del problema.</dd>
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
@@ -99,6 +91,15 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <dt>Enllaç a índex</dt><dd>Afegeix a l’escena un botó «Índex» que torna a aquesta pàgina.</dd>
 </dl>
 </details>
+</section>
+<section class="col" aria-labelledby="hTri">
+<h2 id="hTri">Resoldre triangles semblants</h2>
+<div class="panel">
+<p class="desc" style="margin-top:6px">Generador d’exercicis: construeix la figura, tria les dades i obté el full A4 amb la solució.</p>
+<a class="go" id="go2" href="triangles.html">Començar</a>
+<button class="cp" id="cp2" type="button">Copia l’enllaç</button>
+</div>
+</section>
 </div>
 <footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
 <a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="62" height="22"></a>
@@ -131,30 +132,20 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}
   }
-  /* r150: two views on one page; a scene hash (#arbre-a…) or #escenes opens the scenes view directly */
-  const vT = document.getElementById("vTriar"),
-    vE = document.getElementById("vEscenes");
-  function vista(e) {
-    vT.hidden = e;
-    vE.hidden = !e;
-    history.replaceState(null, "", e ? (hm ? "#" + hm[0] : "#escenes") : location.pathname + location.search);
-  }
-  document.getElementById("cEscenes").addEventListener("click", () => vista(true));
-  document.getElementById("enrere").addEventListener("click", () => vista(false));
-  if (hm || location.hash === "#escenes") {
-    vT.hidden = true;
-    vE.hidden = false;
-  }
   sw.forEach(s => s.addEventListener("change", upd));
-  cp.addEventListener("click", () => {
-    const t = new URL(go.getAttribute("href"), location.href).href,
-      done = ok => {
-        cp.textContent = ok ? "Copiat ✓" : t;
-        setTimeout(() => (cp.textContent = "Copia l’enllaç"), ok ? 2000 : 8000);
-      };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(1), () => done(0));
-    else done(0);
-  });
+  function copia(btn, a) {
+    btn.addEventListener("click", () => {
+      const t = new URL(a.getAttribute("href"), location.href).href,
+        done = ok => {
+          btn.textContent = ok ? "Copiat ✓" : t;
+          setTimeout(() => (btn.textContent = "Copia l’enllaç"), ok ? 2000 : 8000);
+        };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(1), () => done(0));
+      else done(0);
+    });
+  }
+  copia(cp, go);
+  copia(document.getElementById("cp2"), document.getElementById("go2"));
   upd();
 })();
 </script>

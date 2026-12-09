@@ -287,7 +287,7 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   steps 1/5/6/7/8 at 1903x1008, 1280x720, 1000x800 (page height = viewport, card scrolls when longer) and 400x860 (stacked).
 - r149 (`meta build` = "r149 · 2026-12-09"; owner): tab 0 step 6 table transposed: columns Semàfor | Fita, rows Altura / Ombra
   (heights blue, shadows green); the equation h/4,5 = 1/1,5 unchanged. Checked: check.mjs; step 6 rendered.
-- r150 (`meta build` = "r150 · 2026-12-09"; owner): **second sub-project.** `index.html` is now a chooser with two cards:
+- r150 (`meta build` = "r150 · 2026-12-09"; owner): **second sub-project** (first as a chooser with two cards, see r150b):
   "Escenes de mesura indirecta" (reveals the former flags panel in the same page, view `#vEscenes`, URL `#escenes`; a scene hash
   `#arbre-a`… opens it directly; «← Tria un altre sub-projecte» goes back) and "Resoldre triangles semblants" -> new
   `triangles.html` (similar-triangle exercise generator, ported from the artifact described in `docs/TECHNICAL_NOTES_triangles.md`).
@@ -296,3 +296,7 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   `tools/check.mjs` gains triangles.html checks (link from index, same build, no "claude" string, no storage/dialogs, hosts, parse).
   Escenes flags/`tales-flags` untouched. Checked: check.mjs; headless: both index views, hash entry, triangles tabs, download
   (file name kept), no page errors. Not checked: real print dialog.
+- r150b (same build; owner, after seeing the cards): `index.html` shows **two columns** instead of a chooser: left = scenes panel
+  (switches, Començar, Copia l’enllaç, «Més informació»), right = «Resoldre triangles semblants» (description, Començar -> `triangles.html`,
+  Copia l’enllaç). The view-switching JS (`#escenes` hash, back link) is removed; scene hashes only feed the left Començar. Stacks under 760 px.
+  Checked: check.mjs; desktop 1100 px and phone 420 px captures, both copy buttons, no page errors.
