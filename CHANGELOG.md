@@ -304,3 +304,6 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   exported HTML and SVG): Atkinson draws a slashed zero, wrong for a maths sheet; Inter has a plain zero. (2) Unknown-segment letters
   (`#fig .un`, `.pg .un`, legend) orange -> dark grey 80 % (`#333`; dark theme on screen `--unk` #ddd) so a black-and-white print keeps them.
   Build bumped to r151 on all pages. Checked: check.mjs; sheet captured (zero plain, letters grey). Not checked: real print.
+- r152 (`meta build` = "r152 · 2026-12-09"; owner): `triangles.html` font Inter -> **Tinos** (Google Fonts, metric-compatible with Times New Roman, plain zero;
+  fallback stack "Times New Roman", Times, serif) in page, sheet, exported HTML and SVG. Unknown-segment letters grey `#333` -> `#595959`
+  (black at 65 %; dark theme on screen still `--unk` #ddd). Checked: check.mjs; sheet captured ("paral·lels" renders normally). Not checked: real print.
