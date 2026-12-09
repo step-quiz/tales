@@ -2,7 +2,7 @@ mgSet(DEFAULT_MODE);
 function setScene(i) {
   tourStop();
   const d = CARDS[i];
-  document.querySelectorAll("#tabs .btn").forEach(b => {
+  document.querySelectorAll("#tabs button.btn").forEach(b => {
     const a = +b.dataset.s === i;
     b.classList.toggle("on", a);
     b.setAttribute("aria-selected", a);
@@ -148,7 +148,7 @@ document.getElementById("tabs").addEventListener("click", e => {
 });
 
 document.getElementById("tabs").addEventListener("keydown", e => {
-  const B = [...document.querySelectorAll("#tabs .btn")],
+  const B = [...document.querySelectorAll("#tabs button.btn")],
     i = B.indexOf(document.activeElement);
   if (i < 0) return;
   const j =
@@ -257,6 +257,12 @@ function midesSet(v) {
 }
 mbn.addEventListener("click", () => midesSet(!midesOn));
 if (SHOW_INDEX) document.querySelector(".top .idx").style.display = "block"; /* r130 */
+if (SHOW_EX0) {
+  /* r146 (owner): link tab to the worked example (exemple0.html), keeping the flags; not a role=tab, outside the arrow-key cycle */
+  const x = document.getElementById("tab-ex0");
+  x.href = "exemple0.html" + location.search;
+  x.style.display = "inline-block";
+}
 if (SHOW_MIDES) mbn.style.display = "block"; /* r124: hidden by CSS until here (no flash before the scripts load) */
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),

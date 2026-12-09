@@ -6,12 +6,12 @@
 <title>Mesurar indirectament</title>
 <meta name="description" content="Sis problemes de mesura indirecta en 3D (semblança i teorema de Tales).">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r145 · 2026-12-09">
+<meta name="build" content="r146 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
 /* r121 (owner): start page in the style of the step-quiz/operacions index (title, one panel, floating footer pill
-   with the author), Apple-style on/off switches, one big "Començar" button. All flags OFF by default; the browser
+   with the author), Apple-style on/off switches, one big "Començar" button. All flags OFF by default (r146: except "Exemple inicial resolt"); the browser
    remembers the last choice (localStorage "tales-flags", owner request: the only storage of the project, this page only). */
 :root{--text-main:#1e293b;--text-soft:#475569;--text-muted:#64748b;--border-light:#e2e8f0;--border-heavy:#cbd5e1;--accent:#3b82f6;--accent-dark:#1d4ed8;--on:#34c759;--corba:cubic-bezier(.28,.11,.32,1)}
 *{box-sizing:border-box}
@@ -62,6 +62,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <p>Teorema de Tales</p>
 </header>
 <main class="panel">
+<label class="fila" title="Comença amb un problema resolt pas a pas (el semàfor)">Exemple inicial resolt<input class="sw" type="checkbox" role="switch" name="initial_example"></label>
 <label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
 <label class="fila" title="Mostra a l’escena les mides de la fitxa">Mides<input class="sw" type="checkbox" role="switch" name="mides"></label>
 <label class="fila" title="La fitxa afegeix dades que no calen">Dades sobrants<input class="sw" type="checkbox" role="switch" name="distractors"></label>
@@ -72,6 +73,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <details class="info">
 <summary>Més informació</summary>
 <dl>
+<dt>Exemple inicial resolt</dt><dd>«Començar» obre primer l’Exemple 0 (el semàfor), resolt en vuit passos; a les escenes hi apareix la pestanya «0 · El semàfor».</dd>
 <dt>Tour</dt><dd>Afegeix a l’escena un botó que fa una visita guiada: la càmera s’atura als llocs clau del problema.</dd>
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
 <dt>Dades sobrants</dt><dd>La fitxa afegeix dades que no calen per resoldre el problema.</dd>
@@ -84,7 +86,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 </footer>
 <script>
 (() => {
-  const FL = ["tour", "mides", "distractors", "index"],
+  const FL = ["initial_example", "tour", "mides", "distractors", "index"],
+    ON = ["initial_example"] /* r146 (owner): ON by default */,
     KEY = "tales-flags",
     sw = FL.map(k => document.querySelector('input[name="' + k + '"]')),
     go = document.getElementById("go"),
@@ -94,7 +97,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
   try {
     saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
   } catch (_) {}
-  sw.forEach((s, i) => (s.checked = saved[FL[i]] === 1)); /* default: all OFF */
+  sw.forEach((s, i) => (s.checked = ON.includes(FL[i]) ? saved[FL[i]] !== 0 : saved[FL[i]] === 1)); /* default OFF, except ON[] */
   function upd() {
     const p = new URLSearchParams(),
       st = {};
@@ -103,7 +106,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
       if (s.checked) p.set(FL[i], "1");
     });
     const q = p.toString();
-    go.href = "escenes.html" + (q ? "?" + q : "") + (hm ? "#" + hm[0] : "");
+    go.href = (st.initial_example ? "exemple0.html" : "escenes.html") + (q ? "?" + q : "") + (hm && !st.initial_example ? "#" + hm[0] : "");
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}

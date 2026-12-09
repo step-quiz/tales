@@ -11,6 +11,7 @@ const URLQ = new URLSearchParams(location.search),
   SHOW_MIDES = URLQ.get("mides") === "1",
   DISTRACTORS = URLQ.get("distractors") === "1",
   SHOW_INDEX = URLQ.get("index") === "1" /* r130: the "Índex" link back to index.html, hidden by CSS unless ?index=1 */,
+  SHOW_EX0 = URLQ.get("initial_example") === "1" /* r146: tab "0 · El semàfor" -> exemple0.html, hidden by CSS unless set */,
   DX = s => (DISTRACTORS ? s : null);
 const CARDS = [
   {

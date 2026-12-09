@@ -28,8 +28,29 @@ for (const m of tags) {
   js += t;
 }
 const listed = new Set(tags.map(m => m[1]));
+// r146: exemple0.html (worked example "0 · El semàfor") loads the shared 3D engine files + its own js/ex0.js, same ?r=
+const ex0 = path.join(dir, 'exemple0.html');
+if (fs.existsSync(ex0)) {
+  const eh = fs.readFileSync(ex0, 'utf8'),
+    et = [...eh.matchAll(/<script src="(js\/[^"?]+)(?:\?r=(\d+))?"><\/script>/g)];
+  ok(et.length > 0 && et.every(m => m[2] === buildNum) && (eh.match(/<meta name="build" content="r(\d+)/) || [])[1] === buildNum, 'exemple0.html: build and every ?r= equal r' + buildNum);
+  let ej = '';
+  for (const m of et) {
+    const f = path.join(dir, m[1]);
+    if (!fs.existsSync(f)) { ok(false, 'exemple0.html: ' + m[1] + ' exists'); continue; }
+    const s = fs.readFileSync(f, 'utf8');
+    try { new vm.Script(s, { filename: m[1] }); } catch (e) { ok(false, m[1] + ' parses on its own: ' + e.message); }
+    ej += s;
+    listed.add(m[1]);
+  }
+  try { new vm.Script(ej); ok(true, 'exemple0.html scripts parse (concatenated)'); } catch (e) { ok(false, 'exemple0.html scripts parse: ' + e.message); }
+  ok(/three\.js\/r128\/three\.min\.js" integrity="sha512-/.test(eh), 'exemple0.html: three.js r128 with SRI');
+  ok(!/localStorage|sessionStorage|indexedDB|alert\(|confirm\(|prompt\(|api\.anthropic\.com/.test(eh), 'exemple0.html: no storage / dialogs / forbidden APIs');
+  ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(eh + ej), 'exemple0.html: no identifier named claude');
+  ok(/exemple0\.html/.test(html), 'escenes.html links exemple0.html');
+}
 const orphans = fs.readdirSync(path.join(dir, 'js')).filter(f => f.endsWith('.js') && !listed.has('js/' + f));
-ok(orphans.length === 0, 'every js/*.js is loaded by escenes.html' + (orphans.length ? ' (orphans: ' + orphans.join(', ') + ')' : ''));
+ok(orphans.length === 0, 'every js/*.js is loaded by escenes.html or exemple0.html' + (orphans.length ? ' (orphans: ' + orphans.join(', ') + ')' : ''));
 ok(fs.existsSync(path.join(dir, 'style.css')), 'style.css exists');
 try { new vm.Script(js); ok(true, 'page scripts parse (concatenated)'); } catch (e) { ok(false, 'page scripts parse: ' + e.message); }
 

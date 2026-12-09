@@ -99,6 +99,18 @@ h1 {
     padding: 4px 6px;
   }
 }
+/* r146 (owner): "0 · El semàfor" tab = a link to exemple0.html, shown by app.js only with ?initial_example=1 */
+.tabs .ex0 {
+  display: none;
+  text-decoration: none;
+  border-style: dashed;
+}
+@media (max-width: 600px) {
+  .tabs .ex0 {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+}
 .btn.on {
   background: var(--cap);
   color: #1c1c1a;

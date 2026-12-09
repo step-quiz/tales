@@ -256,3 +256,15 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   sin() of arguments up to ~2e5. Now: varying `vWq` = plane-local metres, `c = floor(vWq.x*8 + mod(drift,512),
   vWq.y*8)`, hash = 64x64 random texture `waterNoise` (NEAREST, repeat), flip counter `mod(n,64)`. Desktop
   render matches r144 by eye (zoomed river, chimney). Not checkable here: a real phone GPU (SwiftShader is fp32).
+- r146 (`meta build` = "r146 · 2026-12-09" on escenes.html, index.html, exemple0.html; owner: add the approved artifact
+  "Exemple 0 · Semàfor" as "Exemple 0: el semàfor", index option "Exemple inicial resolt" = `initial_example=1`, ON by default;
+  dialog: tab «0 · El semàfor»). New `exemple0.html` (artifact page: inline CSS/UI, 8 steps, top links "Índex" (only with
+  `?index=1`) and "Escenes →", last step's button "Escenes →"; h1 "Exemple 0: el semàfor") + `js/ex0.js` (scene on the shared
+  engine files core…motion, `?r=146`). index.html: 5th switch first in the panel, default ON (`ON[]`: checked unless saved 0),
+  "Començar" → exemple0.html when on (scene hash only to escenes), new dt/dd. escenes.html: `<a class="btn ex0" id="tab-ex0">`
+  before tab 1, dashed border, full row on phones, shown by app.js with `SHOW_EX0` (cards.js), href keeps the query; tab code now
+  selects `#tabs button.btn` (link outside the arrow-key cycle and the `on` toggling). check.mjs: exemple0.html build/`?r=`,
+  scripts parse alone and concatenated, SRI, no storage/dialogs/claude, orphan check counts its scripts. Rule exception
+  documented (CLAUDE.md, HANDOFF §1–§3). Checked: check.mjs; 87 scene captures r145 vs r146: 0 differ; Playwright with
+  window.claude defined: index default href `exemple0.html?initial_example=1`, off → escenes.html, exemple0 steps 1/3/4/8,
+  last button → escenes with the query, tab visible only with the flag, ArrowLeft from tab 1 → tab 6, phone 400 px layout.

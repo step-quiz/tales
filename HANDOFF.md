@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v81 (build r145)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v82 (build r146)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -34,11 +34,23 @@ Single-file Three.js r128 page (cdnjs with SRI), six indirect-measurement proble
 Surplus data (each matches a typical error), shown ONLY with `?distractors=1` since r109 (`DISTRACTORS`, `DX()`): tree–pole distance, 3 m poles (river), total height
 (puddle, chimney). Every number derives from `V1_…V6_` (constants: 3 m river poles; eye/total height 1,68/1,8).
 
+**Worked example (r146, owner): `exemple0.html` "Exemple 0: el semàfor"**, opened first by "Començar" when the index switch
+"Exemple inicial resolt" (`initial_example=1`, ON by default) is on; escenes.html then shows a link tab «0 · El semàfor» (`#tab-ex0`,
+`<a class="btn ex0">`, display:none until app.js sees `SHOW_EX0`; not part of the arrow-key cycle, which selects `#tabs button.btn`).
+Data: traffic light shadow 4,5 m, marker post 1 m / 1,5 m → h = 3 m (sun elevation tan = 1/1,5, sun at (60,40,0)).
+Page = inline CSS + inline UI script (`STEPS[]` texts, owner-approved; `drawSvg` 2D scheme; `show(i)`; `#pas-N` hash), then
+`js/ex0.js` = `window.ex0Build({fig,cv,tagsEl,hint,SR})` → `{go(step), resize()}` built on the shared engine (core…motion files only,
+not data/scene-*/cards/view/manga/app). Steps 1–3 3D (step 3 fades the group `EX` = every extra and keeps the step-2 camera),
+4–8 SVG (toggle class `off`: SVGElement has no reflected `.hidden`; colours as `var(--x)` strings; sizes from `fig.clientWidth`).
+Colours: heights blue, shadows green, rays amber. Links keep `location.search`; last step's button → escenes.
+
 ## 2. Non-negotiable rules (owner)
 - **The pupils make the 2D scheme.** The 3D stage and the Tour never show it: no plan/top view, no flat
   elevation (az 0/π/2 with el≈0), no drawn triangles, ground lines, right-angle marks or rays. Since r101 the only
   drawn line is the red dashed sight line the statement mentions (river P–B–D; chimney 2nd observation).
 - No solutions, hints, steps or measures in the canvas. Labels only A–D, P (river).
+- **Exemple 0 exception (r146, owner):** `exemple0.html` only (a solved example) draws cotes, h, rays and triangles in its canvas
+  and the scheme + solution in its steps. Never port these into escenes.html.
 - **Mides exception (r120, owner review N1-S5):** with `?mides=1` a "Mides" button (top right, mirror of Tour) shows
   yellow cotes of the card data only (`cota(a, b, text, n, o)` in core.js: cote line offset by `o` to the camera side,
   dashed extension lines, end ticks, `.lb.md` label; surplus data too with `?distractors=1`) and keeps the pink "?"
@@ -147,8 +159,10 @@ Files in `escenes.html` tag order (= load order = dependency order; one shared g
 `walkers` `proj`, `hull`, `cast`, `shadowAt`, `walker` · `motion` `walkPose`, `walkStep`, `idle*`, `lampTurn` ·
 `data` `V1_…V6_`, `fmtNum`, `SLUGS`, `readHash` (**the numbers: edit here**) · `scene-arbre` · `scene-riu` · `scene-mirall` (puddle, campanar, plaza) · `scene-xemeneia` · `scene-fanal` · `scene-pati` (r127 tab 6: `buildCourt`, `castW`/`clipH`/`wallShadow` = shadows on a vertical wall, `WALL`) (builders) ·
 `cards` `fmtCard`, `DISTRACTORS`, `CARDS` (**all page text: edit here**; needs the builders, hence after them) · `view` `setView`, `mergeStatic`, `bakeGroup` ·
-`manga` view modes · `app` `mgSet(DEFAULT_MODE)`, `setScene`, `build`, Tour, input, `resize`, `occFade`, `tick`, start line (must stay last).
-`style.css` = all CSS. Add a new scene = new `scene-X.js` after the last scene file and before `cards` (r127: `scene-pati`). Cut points were chosen at top-level statements; the old line numbers in the CHANGELOG (r101–r111) refer to the former single script.
+`manga` view modes · `app` `mgSet(DEFAULT_MODE)`, `SHOW_EX0` tab link, `setScene`, `build`, Tour, input, `resize`, `occFade`, `tick`, start line (must stay last).
+`ex0` (r146, loaded ONLY by `exemple0.html`, after `motion`; check.mjs counts it as listed): `ex0Build`, helpers `ex0Olive`/`ex0Asph`/`ex0Ct`/`ex0Paint`/`ex0Box`
+(copies of scene helpers, so it needs no scene file). Editing core…motion affects exemple0.html too: render it (steps 1–3) after engine changes.
+`style.css` = all CSS of escenes.html (exemple0.html and index.html carry their own). Add a new scene = new `scene-X.js` after the last scene file and before `cards` (r127: `scene-pati`). Cut points were chosen at top-level statements; the old line numbers in the CHANGELOG (r101–r111) refer to the former single script.
 
 
 Narrative order (same as the file order): renderer/scene/lights (`renderer`, `scene`, `cam`, `hemi`, `sun`, `world` = root group of the
