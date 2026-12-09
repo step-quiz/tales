@@ -307,3 +307,4 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
 - r152 (`meta build` = "r152 · 2026-12-09"; owner): `triangles.html` font Inter -> **Tinos** (Google Fonts, metric-compatible with Times New Roman, plain zero;
   fallback stack "Times New Roman", Times, serif) in page, sheet, exported HTML and SVG. Unknown-segment letters grey `#333` -> `#595959`
   (black at 65 %; dark theme on screen still `--unk` #ddd). Checked: check.mjs; sheet captured ("paral·lels" renders normally). Not checked: real print.
+- r153 (`meta build` = "r153 · 2026-12-09"; owner): `triangles.html`: unknown-segment letters (`#fig .un`, `.pg .un`, legend) no longer bold (weight 400, italic kept). Checked: check.mjs.
