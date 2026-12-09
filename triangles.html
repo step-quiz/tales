@@ -6,18 +6,18 @@
 <title>Resoldre triangles semblants</title>
 <meta name="description" content="Eina per al professorat de matemàtiques que construeix pas a pas figures de triangles semblants (Tales, papallona, mirall, encadenar, triangles paral·lels lliures), detecta els triangles, els angles rectes i les semblances, i dibuixa la figura amb longituds exactes. Després es trien les dades de l'alumne i un motor exacte comprova si l'exercici es pot resoldre amb Pitàgores i semblança. Finalment genera un full A4 editable amb l'enunciat i la solució redactada, per descarregar amb solució o sense.">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r150 · 2026-12-09">
+<meta name="build" content="r151 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/triangles.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact teacher's tool. IDEA: a drafting table - the figure fills the desk, tools in a side drawer.
-   PICTURE: the figure, filling the viewport. COLOUR: paper white / graphite, one blue accent, orange unknowns.
-   TYPE: Atkinson Hyperlegible. LAYOUT: one screen, no page scroll on desktop; side panel with accordions; bottom drawer with tables. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b2230,#e7e9ee);--mut:light-dark(#5c6576,#9aa2b2);--line:light-dark(#dde0e6,#2d323c);--acc:light-dark(#1d5fd1,#7fa8ff);--accs:light-dark(#e8effc,#1e2a44);--warn:light-dark(#b45309,#fbbf24);--err:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
+   PICTURE: the figure, filling the viewport. COLOUR: paper white / graphite, one blue accent, dark-grey unknowns.
+   TYPE: Inter. LAYOUT: one screen, no page scroll on desktop; side panel with accordions; bottom drawer with tables. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b2230,#e7e9ee);--mut:light-dark(#5c6576,#9aa2b2);--line:light-dark(#dde0e6,#2d323c);--acc:light-dark(#1d5fd1,#7fa8ff);--accs:light-dark(#e8effc,#1e2a44);--warn:light-dark(#b45309,#fbbf24);--unk:light-dark(#333,#ddd);--err:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
@@ -58,7 +58,7 @@ main.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding
 #fig .lt{font-weight:700;font-size:17px;fill:var(--acc)}
 #fig .lv{font-size:14px;fill:var(--ink)}
 #fig .gv{font-size:14px;font-weight:700;fill:var(--ink)}
-#fig .un{font-size:17px;font-style:italic;font-weight:700;fill:var(--warn)}
+#fig .un{font-size:17px;font-style:italic;font-weight:700;fill:var(--unk)}
 #fig .bad{font-size:15px;font-weight:700;fill:var(--err)}
 #fig .sol{font-size:14px;font-weight:700;fill:var(--ok)}
 #fig .dim{stroke:var(--mut);stroke-width:1.2}
@@ -223,7 +223,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <label class="chk"><input type="checkbox" id="showSol"> Mostra els valors de les incògnites</label>
 </div></details>
 <details class="acc"><summary>Llegenda</summary><div class="accb">
-<p class="hint"><b style="color:var(--ink)">12</b> dada · <b style="color:var(--warn)"><i>a</i></b> incògnita que es pot deduir · <b style="color:var(--err)">?</b> no es pot deduir · cota amb ralles: costat sencer donat</p>
+<p class="hint"><b style="color:var(--ink)">12</b> dada · <b style="color:var(--unk)"><i>a</i></b> incògnita que es pot deduir · <b style="color:var(--err)">?</b> no es pot deduir · cota amb ralles: costat sencer donat</p>
 </div></details>
 </div>
 <div id="pSh" hidden>
@@ -710,7 +710,7 @@ function renderDat(){
 }
 
 /* ===== step 3: statement, written solution, A4 sheet ===== */
-const SHEET_CSS=`.pg{background:#fff;color:#111;font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;width:100%;max-width:800px;margin:0 auto 22px;padding:44px 52px;box-shadow:0 1px 3px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10);aspect-ratio:210/297;border-radius:2px;box-sizing:border-box}
+const SHEET_CSS=`.pg{background:#fff;color:#111;font:15px/1.5 "Inter",system-ui,sans-serif;width:100%;max-width:800px;margin:0 auto 22px;padding:44px 52px;box-shadow:0 1px 3px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10);aspect-ratio:210/297;border-radius:2px;box-sizing:border-box}
 .pg h1{font-size:22px;margin:0 0 4px;line-height:1.2;color:#111}
 .pg h2{font-size:18px;margin:14px 0 8px;color:#111}
 .pg h3{font-size:15px;margin:14px 0 6px;color:#111}
@@ -727,7 +727,7 @@ const SHEET_CSS=`.pg{background:#fff;color:#111;font:15px/1.5 "Atkinson Hyperleg
 .pg .ln{stroke:#111;stroke-width:2.2;fill:none;stroke-linecap:round}.pg .rt,.pg .pm{stroke:#111;stroke-width:1.4;fill:none}.pg .dot{fill:#111}
 .pg text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;font-family:inherit}
 .pg .lt{font-weight:700;font-size:17px;fill:#111}.pg .lv,.pg .gv{font-size:14px;fill:#111}.pg .gv{font-weight:700}
-.pg .un{font-size:15px;font-style:italic;font-weight:700;fill:#9a3412}.pg .sol{font-size:14px;font-weight:700;fill:#166534}.pg .bad{font-size:15px;fill:#b91c1c;font-weight:700}.pg .dim{stroke:#555;stroke-width:1.2}`;
+.pg .un{font-size:15px;font-style:italic;font-weight:700;fill:#333}.pg .sol{font-size:14px;font-weight:700;fill:#166534}.pg .bad{font-size:15px;fill:#b91c1c;font-weight:700}.pg .dim{stroke:#555;stroke-width:1.2}`;
 {const el=document.createElement('style');el.textContent=SHEET_CSS;document.head.appendChild(el)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 st.sh={head:true,qJust:true,qTot:false,qSim:false,solFig:true};st.ov={};
@@ -815,7 +815,7 @@ function renderSh(){
 const safeName=t=>(t.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'full');
 function docHtml(withSol){const S=buildSheet(dataCtx()),clean=h=>h.replaceAll(' {{CE}}','').replaceAll('{{CE}}','');
   return{name:safeName(S.title)+(withSol?' amb solucio':' enunciat')+'.html',html:`<!DOCTYPE html>\n<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(S.title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>body{margin:0;background:#e8e8e8;padding:12px}.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;font:14px system-ui,sans-serif}.bar button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#1d5fd1;color:#fff;cursor:pointer}
 ${SHEET_CSS}
 @page{size:A4;margin:14mm}
@@ -823,7 +823,7 @@ ${SHEET_CSS}
 <body><div class="bar"><button onclick="window.print()">Imprimeix o desa com a PDF</button><span>Mida A4. A la finestra d'impressió, tria «Desa com a PDF» si el vols en PDF.</span></div>
 ${clean(S.p1)}${withSol?clean(S.p2):''}</body></html>`}}
 function svgFile(){const css=SHEET_CSS.split('\n').filter(l=>/\.(ln|rt|dot|lt|lv|gv|un|sol|bad|dim)|text\{/.test(l)).join('\n').replace(/\.pg /g,'');
-  return SH.svg.replace('role="img"','role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif"').replace(/^<svg([^>]*)>/,`<svg$1><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>`)}
+  return SH.svg.replace('role="img"','role="img" font-family="Inter, system-ui, sans-serif"').replace(/^<svg([^>]*)>/,`<svg$1><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>`)}
 const DLS={save:async({filename,data})=>{               /* Blob + <a download>; no viewer API */
   const type=filename.endsWith('.svg')?'image/svg+xml':'text/html';
   const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
