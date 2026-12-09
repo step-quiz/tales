@@ -451,6 +451,7 @@ function semShow(k) {
   stage.classList.toggle("flat", flat);
   if (flat) semSvg();
   semCard();
+  document.getElementById("mission").scrollTop = 0;
   semGo(semStep);
 }
 document.getElementById("mission").addEventListener("click", e => {

@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v83 (build r147)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v84 (build r148)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -47,6 +47,9 @@ does not move; last step → `#arbre-<v>`), "Pas N de 8", `SEM_STEPS[k].t/.h` (o
 `setView({az:.38, el:.5, fit:SEM_KP})` only when coming from step 1 (owner: steps 2 and 3 share the camera); `lastView` follows.
 Step 3 fades group `sem.EX` (every extra) over 0.9 s (`semTick` from tick) and fades in an opaque base plane. `sem` = {EX, base, cotes,
 tris, fadeMats, tags, fade, shown}, reset to null in build(); mergeStatic holds EX/base/cotes/tris (fade and toggles need the meshes).
+**Card height (r148, all tabs):** `cardFit()` (app.js) — when `#mission` sits beside the stage panel (`.panel`), its max-height =
+the panel height and class `fit` gives `overflow-y:auto`: a long card (tab 0 steps 5-7) scrolls inside, the page does not.
+Stacked layout (phones): no limit. Scroll reset to top on scene / step change.
 tick clamps `goal.az` to ±1.25 on tab 0 (street side of the houses). `exemple0.html` = redirect only (keeps the query + initial_example=1).
 
 ## 2. Non-negotiable rules (owner)

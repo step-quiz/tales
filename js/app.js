@@ -17,6 +17,7 @@ function setScene(i) {
   mbn.style.display = SHOW_MIDES && i !== 6 ? "block" : "none";
   stage.classList.remove("flat");
   semStep = 0;
+  document.getElementById("mission").scrollTop = 0;
   if (i === 6) semCard();
   else document.getElementById("mission").innerHTML =
     "<h2>" +
@@ -640,6 +641,19 @@ if (window.ResizeObserver) {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPanel);
 fitPanel();
+/* r148 (owner, PC capture of tab 0 step 5): when the card sits BESIDE the stage, it is never taller than the stage panel
+   (cap + 3D): a longer card scrolls inside itself, so the page itself does not scroll. Stacked layout (phones): no limit. */
+function cardFit() {
+  const pn = document.querySelector(".panel"),
+    m = document.getElementById("mission"),
+    a = pn.getBoundingClientRect(),
+    b = m.getBoundingClientRect(),
+    side = b.left >= a.right && Math.abs(b.top - a.top) < 4;
+  m.style.maxHeight = side ? a.height + "px" : "";
+  m.classList.toggle("fit", side);
+}
+window.addEventListener("resize", cardFit);
+if (window.ResizeObserver) new ResizeObserver(cardFit).observe(document.querySelector(".panel"));
 
 /* The mirror pass renders ONLY the mirror's footprint. The virtual camera gets a sub-window (setViewOffset) that just covers the projected mirror rectangle; it is drawn into the corner (0,0,w,h) of the fixed 1024x640 RT at up to 2 texels per screen pixel (capped by the RT). Same geometry, same colours as a full-view pass, but frustum culling now drops everything outside that narrow cone, and the fill cost is tiny. Mirror off-screen: pass skipped. Mirror corner behind the camera: full view (old behaviour). */
 /* No drawing while the stage is off-screen or the tab is hidden; adaptive pixel ratio (1.5 -> 1 if orbiting is slow) */

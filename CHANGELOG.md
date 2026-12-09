@@ -280,3 +280,8 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   r146 vs r147 0 differ (no flag); Playwright (window.claude defined) 1200x820 steps 1-8 light, steps 2/5 dark, 400x860 steps
   1/6, last step → #arbre-a with Tour/Mides back, back to tab 0 + steps 3→2, ArrowLeft from tab 1 → tab 0, no flag → tab hidden
   and scene 1, exemple0.html?index=1 → escenes.html?index=1&initial_example=1#semafor-a.
+- r148 (`meta build` = "r148 · 2026-12-09"; owner PC capture: tab 0 steps 5-7 made the whole page scroll although the stage fits):
+  `cardFit()` in app.js (resize + ResizeObserver on `.panel`): when the card is beside the stage panel, `#mission` max-height =
+  panel height and `.row #mission.fit {overflow-y:auto; overscroll-behavior:contain}`; stacked layout unchanged. `scrollTop = 0`
+  on scene change (setScene) and step change (semShow). Checked: check.mjs; 87 captures r147 vs r148 0 differ; Playwright
+  steps 1/5/6/7/8 at 1903x1008, 1280x720, 1000x800 (page height = viewport, card scrolls when longer) and 400x860 (stacked).
