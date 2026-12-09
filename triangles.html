@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resoldre triangles semblants</title>
+<meta name="description" content="Eina per al professorat de matemàtiques que construeix pas a pas figures de triangles semblants (Tales, papallona, mirall, encadenar, triangles paral·lels lliures), detecta els triangles, els angles rectes i les semblances, i dibuixa la figura amb longituds exactes. Després es trien les dades de l'alumne i un motor exacte comprova si l'exercici es pot resoldre amb Pitàgores i semblança. Finalment genera un full A4 editable amb l'enunciat i la solució redactada, per descarregar amb solució o sense.">
+<meta name="author" content="David Arso Civil">
+<meta name="build" content="r150 · 2026-12-09">
+<link rel="canonical" href="https://tales.step-quiz.net/triangles.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact teacher's tool. IDEA: a drafting table - the figure fills the desk, tools in a side drawer.
+   PICTURE: the figure, filling the viewport. COLOUR: paper white / graphite, one blue accent, orange unknowns.
+   TYPE: Atkinson Hyperlegible. LAYOUT: one screen, no page scroll on desktop; side panel with accordions; bottom drawer with tables. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b2230,#e7e9ee);--mut:light-dark(#5c6576,#9aa2b2);--line:light-dark(#dde0e6,#2d323c);--acc:light-dark(#1d5fd1,#7fa8ff);--accs:light-dark(#e8effc,#1e2a44);--warn:light-dark(#b45309,#fbbf24);--err:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+.top .home{font-size:14px;color:var(--mut);text-decoration:none;white-space:nowrap}.top .home:hover{color:var(--ink);text-decoration:underline}
+.top h1{font-size:20px;line-height:1.1;margin:0;white-space:nowrap}
+.top h1 span{color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border-radius:99px;padding:4px 16px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:700}
+.step{font-size:13px;color:var(--mut);margin-left:auto}
+main.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding:0 12px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.stage{display:flex;flex-direction:column;overflow:hidden}
+.figwrap{position:relative;flex:1;min-height:0}
+#fig{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{overflow:auto;padding:4px 16px 16px}
+@media (min-width:900px){body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}main.app{flex:1;min-height:0}.stage,.side{min-height:0}}
+@media (max-width:899px){main.app{grid-template-columns:minmax(0,1fr)}.figwrap{flex:none;height:62vh}.top .step,.top h1 span{display:none}}
+</style>
+<header class="top">
+<a class="home" href="index.html" title="Torna a l’índex">← Índex</a>
+<h1>Tales i Pitàgores <span>· generador d'exercicis</span></h1>
+<nav class="tabs" role="tablist" aria-label="Passos"><button role="tab" id="tabFig" aria-selected="true">1 · Figura</button><button role="tab" id="tabDat" aria-selected="false">2 · Dades</button><button role="tab" id="tabSh" aria-selected="false">3 · Full</button></nav>
+<span class="step" id="stepBadge">Pas 1 de 4 · figura</span>
+</header>
+<main class="app">
+<style>
+#fig .ln{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+#fig .pv{stroke:var(--acc);stroke-width:2.2;stroke-dasharray:7 5;fill:none}
+#fig .pvd{fill:var(--acc)}
+#fig .rt,#fig .pm{stroke:var(--ink);stroke-width:1.4;fill:none}
+#fig .dot{fill:var(--ink)}
+#fig text{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
+#fig .lt{font-weight:700;font-size:17px;fill:var(--acc)}
+#fig .lv{font-size:14px;fill:var(--ink)}
+#fig .gv{font-size:14px;font-weight:700;fill:var(--ink)}
+#fig .un{font-size:17px;font-style:italic;font-weight:700;fill:var(--warn)}
+#fig .bad{font-size:15px;font-weight:700;fill:var(--err)}
+#fig .sol{font-size:14px;font-weight:700;fill:var(--ok)}
+#fig .dim{stroke:var(--mut);stroke-width:1.2}
+#fig .hit{stroke:transparent;stroke-width:16;cursor:pointer}
+#fig .hit:hover{stroke:color-mix(in srgb,var(--acc) 22%,transparent)}
+#fig .hlp{fill:color-mix(in srgb,var(--acc) 20%,transparent)}
+#fig .hlq{stroke:var(--acc);stroke-width:7;stroke-linecap:round;opacity:.45}
+#fig .ring{fill:none;stroke:var(--acc);stroke-width:2.5}
+.hv{cursor:default;border-bottom:1px dotted var(--mut)}
+#dbody tr[data-ti]:hover,#dbody tr[data-fm]:hover{background:var(--accs)}
+.msgs{position:absolute;left:10px;bottom:8px;max-width:min(70%,520px);margin:0;padding:0;list-style:none;font-size:13px;pointer-events:none}
+.msgs li{padding:4px 10px;border-radius:8px;margin:4px 0;background:var(--card)}
+.msgs .w{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.msgs .e{color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--card))}
+.drawer{flex:none;border-top:1px solid var(--line)}
+.dhead{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.dtabs button,#dtog{min-height:36px;font-size:14px;padding:4px 12px;border-radius:99px}
+.dtabs button[aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:700}
+.dbody{height:min(36vh,340px);overflow:auto;padding:0 12px 10px}
+@media (max-width:899px){.dbody{height:auto;max-height:60vh}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--card)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font-size:12px;color:var(--mut)}
+.grpbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}
+.grpbox b.f{color:var(--acc)}
+.pill{display:inline-block;font-size:12px;border-radius:99px;padding:0 8px;margin:2px 4px 0 0;border:1px solid var(--line);color:var(--mut)}
+.pill.par{border-color:var(--acc);color:var(--acc)}
+.pill.bad{border-color:var(--err);color:var(--err)}
+.na{color:var(--mut);font-style:italic;font-size:13px}
+ol.steps{margin:0;padding-left:24px;font-size:15px}
+ol.steps li{margin:4px 0;padding:5px 8px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+ol.steps li:hover,ol.steps li.on{border-color:var(--acc);background:var(--accs)}
+.tag2{display:inline-block;font-size:12px;background:var(--line);border-radius:5px;padding:0 6px;margin-right:4px}
+#iSh{flex:1;min-height:0;overflow:auto;padding:12px}
+.pages{background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:10px;padding:18px 12px 2px}
+.solnote{max-width:800px;margin:0 auto 8px;font-size:13px;color:var(--mut)}
+.note{margin:0 4px 10px}
+.pages [contenteditable]{outline:1px dashed transparent;outline-offset:3px;border-radius:2px;cursor:text}
+.pages [contenteditable]:hover{outline-color:#9fb4d9}
+.pages [contenteditable]:focus{outline:2px solid #1d5fd1}
+.pages .ed{box-shadow:-6px 0 0 -3px #d97706}
+@media (max-width:600px){.pages .pg{padding:24px 20px;font-size:14px}}
+</style>
+<section class="card stage" aria-label="Figura">
+<div class="figwrap" id="figwrap"><svg id="fig" role="img" aria-label="Figura construïda"></svg><ul class="msgs" id="msgs" aria-live="polite"></ul></div>
+<div class="drawer" id="drawer">
+<div class="dhead"><div class="dtabs" id="dtabs"></div><button id="dtog" aria-expanded="false" aria-controls="dbody">Mostra ▴</button></div>
+<div class="dbody" id="dbody" hidden>
+<div id="iFig"><div data-pane="tri"><table id="ttab"></table></div><div data-pane="sim" hidden><div id="sims"></div></div><div data-pane="trm" hidden><table id="stab"></table></div></div>
+<div id="iDat" hidden><div data-pane="steps"><p class="tag" style="margin:4px 0">Clica un pas per ressaltar-ne els triangles a la figura.</p><ol class="steps" id="dSteps"></ol></div><div data-pane="seg" hidden><table id="dTab"></table></div></div>
+</div>
+</div>
+<div id="iSh" hidden><div id="shWarn"></div><div id="pages" class="pages"></div></div>
+</section>
+<style>
+.acc{border-bottom:1px solid var(--line)}
+.acc>summary{list-style:none;cursor:pointer;padding:10px 2px;font-weight:700;font-size:14px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:'▾';font-size:14px;transition:transform .15s}
+.acc:not([open])>summary::after{transform:rotate(-90deg)}
+.acc>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.accb{display:grid;gap:8px;padding:0 2px 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:8px;text-align:center;font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
+.seg input:checked+label{background:var(--acc);color:#fff}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-3px}
+select,input[type=number],input[type=text],button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.abc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.abc label,.lab{font-size:13px;color:var(--mut);display:grid;gap:2px}
+.abc input{width:100%}
+.mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mv button{font-size:14px;padding:6px 8px}
+.mv button[aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:700}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:color-mix(in srgb,var(--accs) 45%,transparent)}
+.nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:6px}
+.nav span{font-size:14px}
+.cinfo{font-size:14px;min-height:21px}
+.cinfo .w{color:var(--warn)}
+ol.cons{margin:0;padding-left:22px;font-size:15px}
+ol.cons li{margin:3px 0}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.grp{display:grid;gap:8px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.stat{padding:12px 2px 10px;border-bottom:1px solid var(--line)}
+.stat .ok{font-weight:700;color:var(--ok);font-size:18px}
+.stat .ko{font-weight:700;color:var(--err);font-size:18px}
+.stat p{margin:4px 0}
+.ko2{color:var(--err);font-size:14px}.wa2{color:var(--warn);font-size:14px}
+</style>
+<aside class="card side" aria-label="Controls">
+<div id="pFig">
+<details class="acc" open><summary>Triangle de partida</summary><div class="accb">
+<div class="seg" role="radiogroup" aria-label="Tipus de figura">
+<input type="radio" name="mode" id="mR" value="right" checked><label for="mR">Amb rectangles</label>
+<input type="radio" name="mode" id="mS" value="sim"><label for="mS">Només semblança</label>
+</div>
+<div id="gRight" class="row"><select id="triple" aria-label="Terna pitagòrica"></select><label class="chk" style="flex:none"><input type="checkbox" id="swap"> Gira catets</label></div>
+<div id="gSim" class="abc" hidden>
+<label>sobre la base<input type="number" id="sa" min="1" max="40"></label>
+<label>paral·lel<input type="number" id="sb" min="1" max="40"></label>
+<label>sobre l'obliqua<input type="number" id="sc" min="1" max="40"></label>
+</div>
+<div class="row"><label class="lab">Escala inicial<select id="scale"><option>1</option><option>2</option><option>3</option></select></label><button id="reset" style="align-self:end">Comença de nou</button></div>
+<p class="hint">Canviar el triangle de partida reinicia la construcció.</p>
+</div></details>
+<details class="acc" open><summary>Afegeix un moviment</summary><div class="accb">
+<div class="mv" id="mvBtns">
+<button data-t="tales">Tales</button><button data-t="pap">Papallona</button>
+<button data-t="mir">Mirall</button><button data-t="enc">Encadenar</button>
+<button data-t="lli" style="grid-column:span 2">Triangle paral·lel lliure</button>
+</div>
+<div class="box" id="mvBox" hidden>
+<p class="hint" id="mvHelp"></p>
+<div class="row"><label class="lab" id="srcWrap">Triangle d'origen<select id="src"></select></label><label class="lab" id="nWrap">Vèrtex<select id="encSel"></select></label><label class="lab" id="kWrap">Raó<select id="kSel"></select></label></div>
+<div class="nav"><button id="cPrev" aria-label="Opció anterior">‹</button><span id="cNum" aria-live="polite"></span><button id="cNext" aria-label="Opció següent">›</button></div>
+<div class="cinfo" id="cInfo"></div>
+<div class="row"><button id="cCancel">Cancel·la</button><button class="pri" id="cAdd">Afegeix</button></div>
+</div>
+</div></details>
+<details class="acc" open><summary>Construcció</summary><div class="accb">
+<ol class="cons" id="cons"></ol>
+<div class="row"><button id="undo">Desfés l'últim</button></div>
+</div></details>
+<details class="acc"><summary>A l'atzar</summary><div class="accb">
+<div class="row"><label class="lab">Moviments<select id="rN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button class="pri" id="rand" style="align-self:end">Construeix a l'atzar</button></div>
+</div></details>
+<details class="acc"><summary>Opcions</summary><div class="accb">
+<label class="chk"><input type="checkbox" id="fracs"> Permet longituds fraccionàries</label>
+<label class="chk"><input type="checkbox" id="cross"> Semblances creuades (vèrtexs aparellats per angles)</label>
+<label class="chk"><input type="checkbox" id="parMk"> Marca els segments paral·lels</label>
+<label class="chk"><input type="checkbox" id="showLen" checked> Mostra les longituds (vista del professor)</label>
+<label class="chk"><input type="checkbox" id="rotFree"> Permet rotació lliure</label>
+<div id="gFixed" class="row"><select id="base" aria-label="Direcció de la base"><option value="h">Base horitzontal</option><option value="v">Base vertical</option></select></div>
+<div id="gFixed2" class="row"><label class="chk"><input type="checkbox" id="mx"> Mirall ↔</label><label class="chk"><input type="checkbox" id="my"> Mirall ↕</label></div>
+<div id="gFree" class="grp" hidden><label class="hint" for="theta">Angle de la base: <b id="thVal"></b></label><input type="range" id="theta" min="0" max="359" step="1"></div>
+<label class="chk"><input type="checkbox" id="ptLet"> Mostra les lletres dels punts</label>
+<div class="row"><button id="shuf">Barreja les lletres</button></div>
+</div></details>
+</div>
+<div id="pDat" hidden>
+<div id="dStat" class="stat"></div>
+<details class="acc" open><summary>Tria de dades</summary><div class="accb">
+<p class="hint">Clica un tram a la figura per fer-lo dada o treure'l. Els costats sencers es marquen al calaix «Segments», sota la figura.</p>
+<button class="pri" id="dProp">Proposa dades mínimes</button>
+<label class="chk"><input type="checkbox" id="sideData" checked> La proposta pot incloure costats sencers</label>
+<div class="row"><button id="dClear">Cap dada</button><button id="dAll">Tots els trams</button></div>
+</div></details>
+<details class="acc" open><summary>Opcions</summary><div class="accb">
+<label class="chk"><input type="checkbox" id="cross2"> Permet semblances creuades</label>
+<label class="chk"><input type="checkbox" id="showSol"> Mostra els valors de les incògnites</label>
+</div></details>
+<details class="acc"><summary>Llegenda</summary><div class="accb">
+<p class="hint"><b style="color:var(--ink)">12</b> dada · <b style="color:var(--warn)"><i>a</i></b> incògnita que es pot deduir · <b style="color:var(--err)">?</b> no es pot deduir · cota amb ralles: costat sencer donat</p>
+</div></details>
+</div>
+<div id="pSh" hidden>
+<details class="acc" open><summary>Exporta</summary><div class="accb">
+<button id="dlNo" hidden>Descarrega sense solució</button>
+<button class="pri" id="dlSol" hidden>Descarrega amb solució</button>
+<button id="dlSvg" hidden>Descarrega la figura (SVG)</button>
+<div class="row" id="cpRow"><button id="cpNo">Copia l'HTML sense solució</button><button id="cpSol">Copia l'HTML amb solució</button></div>
+<button id="prNo" hidden>Imprimeix sense solució</button>
+<button id="prSol" hidden>Imprimeix amb solució</button>
+<button id="cpTxt">Copia el text de l'enunciat</button>
+<p class="hint" id="dlMsg" aria-live="polite"></p>
+</div></details>
+<details class="acc" open><summary>Textos</summary><div class="accb">
+<p class="hint">Clica qualsevol text del full (títol, enunciat, preguntes, passos de la solució) i edita'l directament. Els textos editats queden marcats amb una ratlla taronja a l'esquerra.</p>
+<button id="shRestore">Restaura els textos automàtics</button>
+</div></details>
+<details class="acc"><summary>Contingut</summary><div class="accb">
+<label class="chk"><input type="checkbox" id="sh_ptLet"> Lletres als punts (la solució anomena els triangles per les lletres)</label>
+<label class="chk"><input type="checkbox" id="sh_head"> Línia per al nom, el curs i la data</label>
+<label class="chk"><input type="checkbox" id="sh_qJust"> Pregunta: justificar cada pas</label>
+<label class="chk"><input type="checkbox" id="sh_qTot"> Pregunta: longitud total de la figura</label>
+<label class="chk"><input type="checkbox" id="sh_qSim"> Repte: totes les parelles semblants</label>
+<label class="chk"><input type="checkbox" id="sh_solFig"> Solució amb la figura resolta</label>
+</div></details>
+</div>
+</aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ===== exact rationals (BigInt) ===== */
+const bgcd=(a,b)=>{if(a<0n)a=-a;if(b<0n)b=-b;while(b){[a,b]=[b,a%b]}return a||1n};
+const Q=(n,d=1n)=>{n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d}const g=bgcd(n,d);return{n:n/g,d:d/g}};
+const ZERO=Q(0);
+const qa=(x,y)=>Q(x.n*y.d+y.n*x.d,x.d*y.d),qs=(x,y)=>Q(x.n*y.d-y.n*x.d,x.d*y.d),qm=(x,y)=>Q(x.n*y.n,x.d*y.d),qdv=(x,y)=>Q(x.n*y.d,x.d*y.n);
+const qz=x=>x.n===0n,qsg=x=>x.n>0n?1:x.n<0n?-1:0,qc=(x,y)=>qsg(qs(x,y));
+const qf=x=>Number(x.n)/Number(x.d),qstr=x=>x.d===1n?String(x.n):x.n+'/'+x.d,qp=s=>{const[a,b]=String(s).split('/');return Q(a,b||1)},qk=x=>x.n+'/'+x.d;
+const isq=n=>{if(n<2n)return n;let x=BigInt(Math.floor(Math.sqrt(Number(n))));while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x};
+const qsqrt=x=>{if(x.n<0n)return null;const a=isq(x.n),b=isq(x.d);return a*a===x.n&&b*b===x.d?Q(a,b):null};
+/* ===== vectors in the (u,w) basis; G = cos(u,w) ===== */
+const V=(x,y)=>({x,y}),va=(a,b)=>V(qa(a.x,b.x),qa(a.y,b.y)),vs=(a,b)=>V(qs(a.x,b.x),qs(a.y,b.y)),vk=(a,k)=>V(qm(a.x,k),qm(a.y,k));
+const vi=(x,y)=>V(Q(x),Q(y));
+const cr=(a,b)=>qs(qm(a.x,b.y),qm(a.y,b.x));
+let G=ZERO,CO=0,SI=1;
+const dg=(a,b)=>qa(qa(qm(a.x,b.x),qm(a.y,b.y)),qm(G,qa(qm(a.x,b.y),qm(a.y,b.x))));
+const pk=p=>qk(p.x)+','+qk(p.y);
+function prim(v){const L=v.x.d*v.y.d/bgcd(v.x.d,v.y.d);let x=v.x.n*(L/v.x.d),y=v.y.n*(L/v.y.d);const g=bgcd(x,y);x/=g;y/=g;if(x<0n||(x===0n&&y<0n)){x=-x;y=-y}return V(Q(x),Q(y))}
+const dk=d=>d.x.n+':'+d.y.n;
+const tp=(P,L)=>{const w=vs(P,L.base);return qz(L.d.x)?qdv(w.y,L.d.y):qdv(w.x,L.d.x)};
+const E=p=>{const x=qf(p.x),y=qf(p.y);return[x+y*CO,y*SI]};
+
+/* ===== geometry: maximal segments, nodes, pieces, (triangles, similarity) ===== */
+function geom(tris,full){
+  const lines=new Map();
+  for(const T of tris)for(const[i,j]of[[0,1],[1,2],[0,2]]){
+    const A=T.v[i],B=T.v[j],d=prim(vs(B,A)),key=dk(d)+'@'+qk(cr(d,A));
+    let L=lines.get(key);if(!L){L={key,d,dkey:dk(d),base:A,iv:[]};lines.set(key,L)}
+    const a=tp(A,L),b=tp(B,L);L.iv.push(qc(a,b)<0?[a,b]:[b,a]);
+  }
+  const segs=[];
+  for(const L of lines.values()){L.iv.sort((a,b)=>qc(a[0],b[0]));let c=null;
+    for(const iv of L.iv){if(c&&qc(iv[0],c[1])<=0){if(qc(iv[1],c[1])>0)c[1]=iv[1]}else{if(c)segs.push({L,t0:c[0],t1:c[1]});c=iv.slice()}}
+    segs.push({L,t0:c[0],t1:c[1]})}
+  const nodes=[],nmap=new Map(),at=(L,t)=>va(L.base,vk(L.d,t));
+  const addN=p=>{const k=pk(p);if(!nmap.has(k)){nmap.set(k,nodes.length);nodes.push({p,k})}};
+  segs.forEach(s=>{addN(at(s.L,s.t0));addN(at(s.L,s.t1))});
+  for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){const A=segs[i],B=segs[j];if(A.L.dkey===B.L.dkey)continue;
+    const s=qdv(cr(vs(B.L.base,A.L.base),B.L.d),cr(A.L.d,B.L.d));if(qc(s,A.t0)<0||qc(s,A.t1)>0)continue;
+    const P=at(A.L,s),u=tp(P,B.L);if(qc(u,B.t0)<0||qc(u,B.t1)>0)continue;addN(P)}
+  segs.forEach(s=>{s.on=[];s.n2=dg(s.L.d,s.L.d);s.P0=at(s.L,s.t0);s.P1=at(s.L,s.t1);
+    nodes.forEach((n,ni)=>{if(!qz(cr(s.L.d,vs(n.p,s.L.base))))return;const t=tp(n.p,s.L);if(qc(t,s.t0)>=0&&qc(t,s.t1)<=0)s.on.push({ni,t})});
+    s.on.sort((a,b)=>qc(a.t,b.t))});
+  const pieces=[];
+  segs.forEach((s,si)=>{for(let i=0;i+1<s.on.length;i++){const dt=qs(s.on[i+1].t,s.on[i].t),l2=qm(qm(dt,dt),s.n2);pieces.push({a:s.on[i].ni,b:s.on[i+1].ni,si,l2,len:qsqrt(l2),ta:s.on[i].t,tb:s.on[i+1].t})}});
+  const g={segs,nodes,nmap,pieces};
+  if(!full)return g;
+  const N=nodes.length,sh=Array.from({length:N},()=>new Array(N).fill(-1)),tt=segs.map(s=>new Map(s.on.map(o=>[o.ni,o.t])));
+  segs.forEach((s,si)=>{for(const a of s.on)for(const b of s.on)if(a.ni!==b.ni)sh[a.ni][b.ni]=si});
+  const pcs=segs.map(()=>[]);pieces.forEach((p,i)=>pcs[p.si].push(i));
+  const side=(a,b)=>{const si=sh[a][b],s=segs[si],t1=tt[si].get(a),t2=tt[si].get(b),dt=qs(t2,t1),l2=qm(qm(dt,dt),s.n2),lo=qc(t1,t2)<0?t1:t2,hi=qc(t1,t2)<0?t2:t1;
+    return{a,b,si,l2,len:qsqrt(l2),dkey:s.L.dkey,form:pcs[si].filter(i=>qc(pieces[i].ta,lo)>=0&&qc(pieces[i].tb,hi)<=0)}};
+  const tri=[];
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){if(sh[a][b]<0)continue;for(let c=b+1;c<N;c++){
+    if(sh[b][c]<0||sh[a][c]<0)continue;const pa=nodes[a].p,pb=nodes[b].p,pc=nodes[c].p;
+    if(qz(cr(vs(pb,pa),vs(pc,pa))))continue;
+    const sides=[side(a,b),side(b,c),side(a,c)];let right=-1;
+    for(const[v,x,y]of[[a,b,c],[b,a,c],[c,a,b]])if(qz(dg(vs(nodes[x].p,nodes[v].p),vs(nodes[y].p,nodes[v].p))))right=v;
+    const srt=sides.map(s=>s.l2).sort(qc);
+    tri.push({v:[a,b,c],sides,right,dirs:sides.map(s=>s.dkey).sort().join('|'),shape:qk(qdv(srt[1],srt[0]))+'|'+qk(qdv(srt[2],srt[0])),s1:srt[0]});
+  }}
+  const groups=new Map();tri.forEach((t,i)=>{if(!groups.has(t.shape))groups.set(t.shape,[]);groups.get(t.shape).push(i)});
+  g.tris=tri;g.groups=[...groups.values()].filter(x=>x.length>1);
+  return g;
+}
+function legib(g){
+  const P=g.nodes.map(n=>E(n.p));let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const D=Math.hypot(x1-x0,y1-y0)||1;let m=1e9;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)m=Math.min(m,Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]));
+  g.segs.forEach(s=>{const A=E(s.P0),B=E(s.P1),inc=new Set(s.on.map(o=>o.ni));P.forEach((p,i)=>{if(!inc.has(i))m=Math.min(m,dseg(p[0],p[1],A[0],A[1],B[0],B[1]))})});
+  return m/D;
+}
+function dseg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+
+
+/* ===== step 2: deduction engine (exact Gauss-Jordan over rationals) ===== */
+function makeKnow(n){const rows=[];
+  const red=(a,k)=>{for(const r of rows){const c=a[r.p];if(!qz(c)){for(let i=0;i<n;i++)if(!qz(r.c[i]))a[i]=qs(a[i],qm(c,r.c[i]));k=qa(k,qm(c,r.r))}}return k};
+  const vec=form=>{const a=new Array(n).fill(ZERO);form.forEach(i=>a[i]=qa(a[i],Q(1)));return a};
+  return{
+    val(form){const a=vec(form),k=red(a,ZERO);return a.every(qz)?k:null},
+    add(form,v){const a=vec(form),k=red(a,ZERO),p=a.findIndex(x=>!qz(x));if(p<0)return false;
+      const piv=a[p],c=a.map(x=>qdv(x,piv)),r=qdv(qs(v,k),piv);
+      for(const row of rows){const f=row.c[p];if(qz(f))continue;for(let i=0;i<n;i++)if(!qz(c[i]))row.c[i]=qs(row.c[i],qm(f,c[i]));row.r=qs(row.r,qm(f,r))}
+      rows.push({p,c,r});return true}};
+}
+function prep(g){
+  const right=[];g.tris.forEach((t,i)=>{if(t.right>=0&&t.sides.every(s=>s.len))right.push(i)});
+  const pairs=[];
+  g.groups.forEach(ids=>{for(let x=0;x<ids.length;x++)for(let y=x+1;y<ids.length;y++){const i=ids[x],j=ids[y],A=g.tris[i],B=g.tris[j],par=A.dirs===B.dirs;let corr;
+    if(par)corr=[0,1,2].map(p=>[p,B.sides.findIndex(s=>s.dkey===A.sides[p].dkey)]);
+    else{const oa=[0,1,2].sort((p,q)=>qc(A.sides[p].l2,A.sides[q].l2)),ob=[0,1,2].sort((p,q)=>qc(B.sides[p].l2,B.sides[q].l2));corr=oa.map((p,n)=>[p,ob[n]])}
+    pairs.push({i,j,par,corr:corr.filter(([p,q])=>A.sides[p].len&&B.sides[q].len)})}});
+  return{right,pairs};
+}
+function items(g){
+  const out=[],seen=new Set(),key=(a,b)=>[g.nodes[a].k,g.nodes[b].k].sort().join('#');
+  g.pieces.forEach((p,i)=>{if(!p.len)return;const k=key(p.a,p.b);seen.add(k);out.push({key:k,a:p.a,b:p.b,form:[i],len:p.len,piece:true})});
+  g.tris.forEach(t=>t.sides.forEach(sd=>{if(!sd.len)return;const k=key(sd.a,sd.b);if(seen.has(k))return;seen.add(k);out.push({key:k,a:sd.a,b:sd.b,form:sd.form,len:sd.len,piece:false})}));
+  return out;
+}
+function closure(g,P,given,rec){
+  const K=makeKnow(g.pieces.length);given.forEach(it=>K.add(it.form,it.len));
+  const T=g.tris,pairs=P.pairs.filter(p=>p.par||st.cross),steps=[],stepOf={};
+  const detP=()=>g.pieces.map((p,i)=>!!p.len&&K.val([i])!==null);
+  let det=null;
+  if(rec){det=detP();const gp=new Set(given.filter(i=>i.piece).map(i=>i.form[0])),ini=[];det.forEach((v,i)=>{if(v&&!gp.has(i))ini.push(i)});if(ini.length){steps.push({type:'lin',pieces:ini,start:true});ini.forEach(i=>stepOf[i]=0)}}
+  const after=(s0,targets)=>{if(!rec)return;const nd=detP(),own=new Set(targets.filter(f=>f.length===1).map(f=>f[0]));steps.push(s0);const idx=steps.length-1,lin=[];
+    nd.forEach((v,i)=>{if(v&&!det[i]){if(own.has(i))stepOf[i]=idx;else lin.push(i)}});
+    if(lin.length){steps.push({type:'lin',pieces:lin});lin.forEach(i=>stepOf[i]=steps.length-1)}det=nd};
+  let changed=true;
+  while(changed){changed=false;
+    for(const ti of P.right){const t=T[ti],v=t.sides.map(sd=>K.val(sd.form));if(v.filter(x=>x===null).length!==1)continue;const k=v.findIndex(x=>x===null);
+      if(K.add(t.sides[k].form,t.sides[k].len)){changed=true;after({type:'pyth',t:ti,side:k},[t.sides[k].form]);if(rec)break}}
+    if(rec&&changed)continue;
+    for(const pr of pairs){const A=T[pr.i],B=T[pr.j],v=pr.corr.map(([p,q])=>[K.val(A.sides[p].form),K.val(B.sides[q].form)]);
+      const ref=v.findIndex(x=>x[0]!==null&&x[1]!==null);if(ref<0)continue;const der=[];
+      pr.corr.forEach(([p,q],n)=>{if((v[n][0]===null)!==(v[n][1]===null)){const ti=v[n][0]===null?pr.i:pr.j,si=v[n][0]===null?p:q;if(K.add(T[ti].sides[si].form,T[ti].sides[si].len))der.push({ti,si})}});
+      if(der.length){changed=true;after({type:'sim',pr,ref,der},der.map(d=>T[d.ti].sides[d.si].form));if(rec)break}}
+  }
+  return{solved:g.pieces.every((p,i)=>!p.len||K.val([i])!==null),K,steps,stepOf};
+}
+function propose(g,P,its,keep=[]){
+  const ks=new Set(keep.map(i=>i.key)),pool=(st.sideData?its:its.filter(i=>i.piece)).concat(keep.filter(i=>!i.piece&&!st.sideData));if(!pool.length)return[];let best=null;const t0=performance.now();
+  for(let r=0;r<12&&(r<2||performance.now()-t0<1500);r++){
+    let giv=pool.filter(i=>i.piece);
+    const ord=pool.slice().sort(()=>Math.random()-.5);
+    if(st.sideData)giv=pool.slice();
+    keep.forEach(k=>{if(!giv.includes(k))giv.push(k)});
+    for(const it of ord){if(!giv.includes(it)||ks.has(it.key))continue;const tr=giv.filter(x=>x!==it);if(closure(g,P,tr,false).solved)giv=tr}
+    const c=closure(g,P,giv,true),np=c.steps.filter(x=>x.type==='pyth').length,ns=c.steps.filter(x=>x.type==='sim').length;
+    const sc=-10*giv.length+(np?3:0)+(ns?3:0)+Math.min(c.steps.length,8)+Math.random();
+    if(!best||sc>best.sc)best={sc,giv}}
+  return best.giv;
+}
+
+const UNK='abcdefghijklm'.split(''),UNK2='nopqrstvwxyz'.split('');
+let HOVER={tris:[],forms:[]};
+const U=n=>UNK[n-1]||UNK2[n-1-UNK.length]||('x'+n);
+let LAST=null;
+/* ===== state ===== */
+const TRIPLES=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]];
+const KL={tales:['1/2','2/3','3/2','2','5/2','3'],pap:['1/2','2/3','1','3/2','2','5/2','3'],enc:['1/2','1','3/2','2','5/2','3'],lli:['1/2','2/3','1','3/2','2','3'],mir:['1']};
+const KDEF={tales:'2',pap:'1',enc:'1',lli:'2',mir:'1'};
+const POOL='ABCDEFGHJKLMNPQRSTUVWXYZ'.split('');
+const MAXT=6,LEG=.03;
+const st={ptLet:false,drw:{fig:{open:false,pane:'tri'},dat:{open:true,pane:'steps'}},dlab:{},tab:'fig',data:new Set(),dataFor:null,sideData:true,showSol:false,hl:-1,encN:null,encNodes:[],mode:'right',triple:0,swap:false,a:4,b:6,c:5,scale:1,cons:[],L:{},
+  fracs:false,cross:false,parMk:false,showLen:true,rotFree:false,base:'h',mx:false,my:false,theta:20,
+  mv:null,k:{...KDEF},src:'0',cands:[],ci:0};
+let ALLOWED=null;
+function setup(){
+  if(st.mode==='right'){G=ZERO;CO=0;SI=1;const[p,q]=model();ALLOWED=new Set([[1,0],[0,1],[p,q],[q,p],[p,-q],[q,-p],[1,1],[1,-1]].map(([x,y])=>dk(prim(vi(x,y)))))}
+  else{const{a,b,c}=st;G=Q(a*a+c*c-b*b,2*a*c);CO=qf(G);SI=Math.sqrt(Math.max(0,1-CO*CO));ALLOWED=null}
+}
+function model(){if(st.mode==='right'){const t=TRIPLES[st.triple];return st.swap?[t[1],t[0],t[2]]:[t[0],t[1],t[2]]}return[st.a,st.b,st.c]}
+function startTri(s){const[p,q]=model();return st.mode==='right'?[vi(0,0),vi(p*s,0),vi(p*s,q*s)]:[vi(0,0),vi(st.a*s,0),vi(0,st.c*s)]}
+function simOk(){const{a,b,c}=st;return a>0&&b>0&&c>0&&a+b>c&&a+c>b&&b+c>a}
+function reset(){setup();st.cons=st.mode==='right'||simOk()?[{v:startTri(st.scale),kind:'ini'}]:[];st.L={};closeMv()}
+
+/* ===== move candidates ===== */
+const triKey=v=>v.map(pk).sort().join(';');
+const rightIdx=v=>{for(let i=0;i<3;i++){const a=v[(i+1)%3],b=v[(i+2)%3];if(qz(dg(vs(a,v[i]),vs(b,v[i]))))return i}return -1};
+function reflect(X,A,B){const d=vs(B,A),w=vs(X,A),pr=vk(d,qdv(dg(w,d),dg(d,d)));return va(A,vs(vk(pr,Q(2)),w))}
+function bbox(pts){let x0=pts[0].x,x1=x0,y0=pts[0].y,y1=y0;pts.forEach(p=>{if(qc(p.x,x0)<0)x0=p.x;if(qc(p.x,x1)>0)x1=p.x;if(qc(p.y,y0)<0)y0=p.y;if(qc(p.y,y1)>0)y1=p.y});return{x0,x1,y0,y1}}
+function rawCands(t,k){
+  const out=[],cons=st.cons;
+  if(t==='tales'||t==='pap'){const kk=t==='pap'?Q(-k.n,k.d):k;
+    cons.forEach((T,i)=>T.v.forEach((Vx,j)=>out.push({v:T.v.map(X=>va(Vx,vk(vs(X,Vx),kk))),m:{kind:t,src:i,vk:pk(Vx),k}})))}
+  else if(t==='mir'){cons.forEach((T,i)=>{const r=rightIdx(T.v);
+    for(const[j,l]of[[0,1],[1,2],[0,2]]){if(st.mode==='right'&&r!==j&&r!==l)continue;const m=3-j-l,v=T.v.slice();v[m]=reflect(T.v[m],T.v[j],T.v[l]);out.push({v,m:{kind:t,src:i,sk:[pk(T.v[j]),pk(T.v[l])]}})}})}
+  else if(t==='enc'&&st.mode==='right'){
+    const g=geom(cons,false),M=startTri(1);
+    g.segs.forEach(s=>{[[s.on[0],-1],[s.on[s.on.length-1],1]].forEach(([o,sg])=>{const N=g.nodes[o.ni].p,r=vk(s.L.d,Q(sg)),rl=qsqrt(dg(r,r));if(!rl)return;
+      for(let m=0;m<3;m++)for(const mm of[0,1,2]){if(mm===m)continue;const e=vs(M[mm],M[m]),el=qsqrt(dg(e,e));if(!el)continue;
+        const den=qm(el,rl),co=qdv(dg(e,r),den),si=qdv(cr(e,r),den);
+        for(const fl of[0,1]){const v=M.map(X=>{let Y=vs(X,M[m]);if(fl)Y=vs(vk(vk(e,qdv(dg(Y,e),dg(e,e))),Q(2)),Y);
+          const R=V(qs(qm(co,Y.x),qm(si,Y.y)),qa(qm(si,Y.x),qm(co,Y.y)));return va(N,vk(R,k))});
+          out.push({v,m:{kind:t,nk:pk(N),k}})}}})});}
+  else if(t==='lli'){
+    const all=cons.flatMap(T=>T.v),fb=bbox(all),W=qs(fb.x1,fb.x0),H=qs(fb.y1,fb.y0),gap0=Q(Math.max(1,Math.ceil(qf(qc(W,H)>0?W:H)*.3)));
+    let shapes=[];
+    if(st.src==='iso'){const[p]=model(),Lg=qm(Q(p),k);[[1,1],[-1,1],[-1,-1],[1,-1]].forEach(([sx,sy],o)=>shapes.push({v:[V(qm(Lg,Q(sx)),ZERO),vi(0,0),V(ZERO,qm(Lg,Q(sy)))],o}))}
+    else{const T=cons[+st.src];if(!T)return out;const C=vk(va(va(T.v[0],T.v[1]),T.v[2]),Q(1,3));[1,-1].forEach(sg=>shapes.push({v:T.v.map(X=>va(C,vk(vs(X,C),Q(k.n*BigInt(sg),k.d)))),o:sg}))}
+    shapes.forEach(sh=>['dreta','esquerra','a dalt','a baix'].forEach(pos=>{
+      for(let mul=1;mul<=3;mul++){const gap=qm(gap0,Q(mul)),cb=bbox(sh.v);let d;
+        if(pos==='dreta')d=V(qa(qs(fb.x1,cb.x0),gap),qs(fb.y0,cb.y0));else if(pos==='esquerra')d=V(qs(qs(fb.x0,cb.x1),gap),qs(fb.y0,cb.y0));
+        else if(pos==='a dalt')d=V(qs(fb.x0,cb.x0),qa(qs(fb.y1,cb.y0),gap));else d=V(qs(fb.x0,cb.x0),qs(qs(fb.y0,cb.y1),gap));
+        const v=sh.v.map(X=>va(X,d)),g0=geom(cons,false),g1=geom([...cons,{v}],false);
+        if(g1.nodes.length===g0.nodes.length+3){out.push({v,m:{kind:t,src:st.src,k,pos,o:sh.o}});break}}}))}
+  return out;
+}
+function cands(t){
+  const k=qp(st.k[t]),raw=rawCands(t,k),seen=new Set(st.cons.map(T=>triKey(T.v))),res=[];let hidden=0;
+  for(const c of raw){if(qz(cr(vs(c.v[1],c.v[0]),vs(c.v[2],c.v[0]))))continue;const key=triKey(c.v);if(seen.has(key))continue;seen.add(key);
+    if(ALLOWED&&[[0,1],[1,2],[0,2]].some(([i,j])=>!ALLOWED.has(dk(prim(vs(c.v[j],c.v[i]))))))continue;
+    const g=geom([...st.cons,c],false);
+    c.int=g.pieces.every(p=>!p.len||p.len.d===1n);if(!st.fracs&&!c.int){hidden++;continue}
+    c.lv=legib(g);c.leg=c.lv>=LEG;c.nn=g.nodes.length;if(c.nn>POOL.length){hidden++;continue}res.push(c)}
+  res.sort((x,y)=>(y.leg-x.leg)||(x.nn-y.nn));
+  if(t==='enc'){st.encNodes=[...new Set(res.map(c=>c.m.nk))];if(!st.encNodes.includes(st.encN))st.encN=st.encNodes[0];
+    const keep=res.filter(c=>c.m.nk===st.encN);keep.hidden=hidden;return keep}
+  res.hidden=hidden;return res;
+}
+
+/* ===== letters ===== */
+function letters(g){
+  const present=new Set(g.nodes.map(n=>n.k));Object.keys(st.L).forEach(k=>{if(!present.has(k))delete st.L[k]});
+  const used=new Set(Object.values(st.L));
+  g.nodes.forEach(n=>{if(!st.L[n.k]){const free=POOL.filter(c=>!used.has(c));const c=free[Math.floor(Math.random()*free.length)]||'?';st.L[n.k]=c;used.add(c)}});
+}
+const nmK=k=>st.L[k]||'·';
+
+/* ===== drawing ===== */
+const SUBS='₀₁₂₃₄₅₆₇₈₉',sub=n=>String(n).split('').map(c=>SUBS[+c]).join('');
+function draw(g,cand,dat){const svg=$('#fig');LAST=g?[g,cand,dat]:null;if(!g){svg.innerHTML='';return}const fw=$('#figwrap'),r=figMarkup(g,cand,dat,fw.clientWidth||700,fw.clientHeight||520);svg.setAttribute('viewBox',r.vb);svg.innerHTML=r.body}
+function figMarkup(g,cand,dat,cw,ch){
+  const th=(st.rotFree?st.theta:(st.base==='v'?90:0))*Math.PI/180,ct=Math.cos(th),sn=Math.sin(th);
+  const T=p=>{const[x0,y0]=E(p);let x=x0*ct-y0*sn,y=x0*sn+y0*ct;if(st.mx)x=-x;if(st.my)y=-y;return{x,y}};
+  const raw=g.nodes.map(n=>T(n.p)),cv=cand?cand.v.map(T):[],all=raw.concat(cv);
+  const minx=Math.min(...all.map(p=>p.x)),maxx=Math.max(...all.map(p=>p.x)),miny=Math.min(...all.map(p=>p.y)),maxy=Math.max(...all.map(p=>p.y));
+  ch=ch||cw*.78;const nar=cw<560,AW=Math.max(340,cw),AH=Math.max(260,ch),m=nar?36:44;
+  const bw=Math.max(maxx-minx,1e-9),bh=Math.max(maxy-miny,1e-9),sc=Math.min((AW-2*m)/bw,(AH-2*m)/bh),VW=bw*sc+2*m,VH=bh*sc+2*m;
+  const X=p=>({x:m+(p.x-minx)*sc,y:m+(maxy-p.y)*sc}),S=raw.map(X),C=cv.map(X),f=v=>v.toFixed(1);
+  const vb=`0 0 ${f(VW)} ${f(VH)}`;
+  const segPx=g.segs.map(s=>{const a=X(T(s.P0)),b=X(T(s.P1));return[a.x,a.y,b.x,b.y]});
+  if(cand)[[0,1],[1,2],[0,2]].forEach(([i,j])=>segPx.push([C[i].x,C[i].y,C[j].x,C[j].y]));
+  let h='';if(dat&&dat.hl)dat.hl.forEach(ti=>{const t=g.tris[ti];h+=`<polygon class="hlp" points="${t.v.map(i=>f(S[i].x)+','+f(S[i].y)).join(' ')}"/>`});
+  g.segs.forEach((s,i)=>{const q=segPx[i];h+=`<line class="ln" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/>`});
+  const placed=[],unit=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}};
+  const seenR=new Set();
+  g.tris.forEach(t=>{if(t.right<0)return;const o=t.v.filter(v=>v!==t.right),P=S[t.right],u=unit(P,S[o[0]]),v=unit(P,S[o[1]]);
+    const key=t.right+':'+[Math.round(Math.atan2(u.y,u.x)*50),Math.round(Math.atan2(v.y,v.x)*50)].sort().join(',');if(seenR.has(key))return;seenR.add(key);const k=10;
+    h+=`<polyline class="rt" points="${f(P.x+u.x*k)},${f(P.y+u.y*k)} ${f(P.x+u.x*k+v.x*k)},${f(P.y+u.y*k+v.y*k)} ${f(P.x+v.x*k)},${f(P.y+v.y*k)}"/>`;
+    placed.push({x:P.x+(u.x+v.x)*k/2,y:P.y+(u.y+v.y)*k/2,r:8})});
+  if(st.parMk){const cls=new Map();g.segs.forEach((s,i)=>{if(!cls.has(s.L.dkey))cls.set(s.L.dkey,[]);cls.get(s.L.dkey).push(i)});let ci=0;
+    for(const ids of cls.values()){if(ids.length<2)continue;ci++;const nch=Math.min(ci,3);
+      ids.forEach(i=>{const s=g.segs[i];let best=null;for(let j=0;j+1<s.on.length;j++){const A=S[s.on[j].ni],B=S[s.on[j+1].ni],l=Math.hypot(B.x-A.x,B.y-A.y);if(!best||l>best.l)best={A,B,l}}
+        const d=unit(best.A,best.B),n={x:-d.y,y:d.x},c0={x:(best.A.x+best.B.x)/2,y:(best.A.y+best.B.y)/2},k=5;
+        for(let q=0;q<nch;q++){const c={x:c0.x+d.x*(q-(nch-1)/2)*7,y:c0.y+d.y*(q-(nch-1)/2)*7};h+=`<polyline class="pm" points="${f(c.x-d.x*k+n.x*k)},${f(c.y-d.y*k+n.y*k)} ${f(c.x+d.x*k)},${f(c.y+d.y*k)} ${f(c.x-d.x*k-n.x*k)},${f(c.y-d.y*k-n.y*k)}"/>`}
+        placed.push({x:c0.x,y:c0.y,r:8+nch*3})})}}
+  if(cand){[[0,1],[1,2],[0,2]].forEach(([i,j])=>h+=`<line class="pv" x1="${f(C[i].x)}" y1="${f(C[i].y)}" x2="${f(C[j].x)}" y2="${f(C[j].y)}"/>`);C.forEach(p=>h+=`<circle class="pvd" cx="${f(p.x)}" cy="${f(p.y)}" r="3.4"/>`)}
+  if(!(dat&&dat.noHit)){HOVER.tris.forEach(ti=>{const t=g.tris[ti];if(t)h+=`<polygon class="hlp" points="${t.v.map(i=>f(S[i].x)+','+f(S[i].y)).join(' ')}"/>`});
+    HOVER.forms.forEach(i=>{const pc=g.pieces[i];if(pc)h+=`<line class="hlq" x1="${f(S[pc.a].x)}" y1="${f(S[pc.a].y)}" x2="${f(S[pc.b].x)}" y2="${f(S[pc.b].y)}"/>`});
+    if(!dat&&st.mv==='enc'&&st.encN&&g.nmap.has(st.encN)){const P=S[g.nmap.get(st.encN)];h+=`<circle class="ring" cx="${f(P.x)}" cy="${f(P.y)}" r="9"/>`}}
+  S.forEach(p=>h+=`<circle class="dot" cx="${f(p.x)}" cy="${f(p.y)}" r="3.4"/>`);
+  const segDist=(x,y)=>{let d=1e9;segPx.forEach(s=>d=Math.min(d,dseg(x,y,...s)));return d};
+  const crowd=(x,y,r)=>{let pen=0;placed.forEach(q=>{const d=Math.hypot(x-q.x,y-q.y);if(d<r+q.r)pen+=60+(r+q.r-d)*3});S.concat(C).forEach(q=>{const d=Math.hypot(x-q.x,y-q.y);if(d<r+5)pen+=40});return pen};
+  let dh='';
+  if(dat)dat.dims.forEach((dm,di)=>{const A=S[dm.a],B=S[dm.b],d=unit(A,B),n0={x:-d.y,y:d.x};let best=null;
+    for(const sg of[1,-1])for(const o of[22,36,50]){const n={x:n0.x*sg,y:n0.y*sg},a={x:A.x+n.x*o,y:A.y+n.y*o},b={x:B.x+n.x*o,y:B.y+n.y*o};
+      let m=1e9;for(let q=0;q<=8;q++){const x=a.x+(b.x-a.x)*q/8,y=a.y+(b.y-a.y)*q/8;m=Math.min(m,segDist(x,y))}
+      const sc=Math.min(m,30)-o*.15;if(!best||sc>best.sc)best={sc,n,a,b}}
+    const{n,a,b}=best,tk=6,tx=(a.x+b.x)/2+n.x*12,ty=(a.y+b.y)/2+n.y*12;
+    dh+=`<line class="dim" x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`+[a,b].map(q=>`<line class="dim" x1="${f(q.x-n.x*tk)}" y1="${f(q.y-n.y*tk)}" x2="${f(q.x+n.x*tk)}" y2="${f(q.y+n.y*tk)}"/>`).join('')+`<text class="gv" x="${f(tx)}" y="${f(ty)}">${dm.t}</text>`;
+    segPx.push([a.x,a.y,b.x,b.y]);placed.push({x:tx,y:ty,r:12})});
+  let lh='';
+  if(st.ptLet)g.nodes.forEach((n,i)=>{const P=S[i];let best=null;
+    for(let a=0;a<16;a++){const an=a*Math.PI/8,x=P.x+Math.cos(an)*16,y=P.y+Math.sin(an)*16,s=Math.min(segDist(x,y),28)-crowd(x,y,9);if(!best||s>best.s)best={x,y,s}}
+    placed.push({x:best.x,y:best.y,r:10});lh+=`<text class="lt" x="${f(best.x)}" y="${f(best.y)}">${nmK(n.k)}</text>`});
+  g.pieces.forEach((pc,pi)=>{let lab=null;if(dat)lab=dat.lab[pi];else if(st.showLen&&pc.len)lab={t:qstr(pc.len),c:'lv'};if(!lab)return;
+    const A=S[pc.a],B=S[pc.b],d=unit(A,B),n={x:-d.y,y:d.x},len=Math.hypot(B.x-A.x,B.y-A.y),txt=lab.t,w=txt.length*7.6+6;let best=null;
+    for(const off of[13,17,23])for(const sg of[1,-1])for(const sl of[0,-.18,.18]){const x=(A.x+B.x)/2+d.x*len*sl+n.x*off*sg,y=(A.y+B.y)/2+d.y*len*sl+n.y*off*sg,s=Math.min(segDist(x,y)-w*.35,22)-crowd(x,y,w/2)-Math.abs(sl)*8-off*.2;if(!best||s>best.s)best={x,y,s}}
+    placed.push({x:best.x,y:best.y,r:w/2});lh+=`<text class="${lab.c}" x="${f(best.x)}" y="${f(best.y)}">${txt}</text>`});
+  if(dat){lh=dh+lh;
+    if(!dat.noHit)g.pieces.forEach((pc,pi)=>{if(!pc.len)return;const A=S[pc.a],B=S[pc.b];lh+=`<line class="hit" data-pi="${pi}" x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}"><title>${qstr(pc.len)}</title></line>`})}
+  return{vb,body:h+lh};
+}
+
+/* ===== panels ===== */
+const tname=(g,t)=>{const v=t.right>=0?[t.v.find(x=>x!==t.right),t.right,t.v.filter(x=>x!==t.right)[1]]:t.v;return v.map(i=>nmK(g.nodes[i].k)).join('')};
+const sname=(g,a,b)=>[nmK(g.nodes[a].k),nmK(g.nodes[b].k)].sort().join('');
+function formEnds(g,form){const ps=form.map(i=>g.pieces[i]).sort((a,b)=>qc(a.ta,b.ta));return[ps[0].a,ps[ps.length-1].b]}
+const fkey=f=>f.slice().sort((a,b)=>a-b).join(',');
+/* naming: point letters (st.ptLet) or lengths/unknown letters */
+function namer(g,D){
+  const L=st.ptLet,xn=D?D.xn:{},gp=D?D.gp:new Set(),gs=new Map(D?D.giv.filter(i=>!i.piece).map(i=>[fkey(i.form),i.len]):[]);
+  const sum=f=>{let t=ZERO;for(const i of f){if(!g.pieces[i].len)return null;t=qa(t,g.pieces[i].len)}return t};
+  const PL=i=>{const p=g.pieces[i];if(L)return sname(g,p.a,p.b);if(!D)return p.len?qstr(p.len):'—';if(gp.has(i))return qstr(p.len);if(xn[i])return `<i>${U(xn[i])}</i>`;return '—'};
+  const seg=f=>{if(L){const[a,b]=formEnds(g,f);return sname(g,a,b)}if(f.length===1)return PL(f[0]);if(!D){const v=sum(f);return v?qstr(v):'—'}const k=fkey(f);if(gs.has(k))return qstr(gs.get(k));return f.map(PL).join(' + ')};
+  const ord=t=>{if(t.right>=0){const h=t.sides.findIndex(x=>x.a!==t.right&&x.b!==t.right);return[...[0,1,2].filter(x=>x!==h),h]}return[0,1,2].sort((p,q)=>qc(t.sides[p].l2,t.sides[q].l2))};
+  const tri=t=>L?tname(g,t):'('+ord(t).map(i=>seg(t.sides[i].form)).join(', ')+')';
+  const desc=t=>{if(L)return `<b>${tname(g,t)}</b>`;const o=ord(t).map(i=>seg(t.sides[i].form));return t.right>=0?`de catets ${o[0]} i ${o[1]} i hipotenusa ${o[2]}`:`de costats ${o[0]}, ${o[1]} i ${o[2]}`};
+  const lbl=f=>L&&f.length===1&&xn[f[0]]?`<i>${U(xn[f[0]])}</i> = ${seg(f)}`:seg(f);
+  const fac=t=>/[ +]/.test(t.replace(/<[^>]+>/g,''))?`(${t})`:t;
+  return{L,PL,seg,tri,desc,lbl,fac};
+}
+const chain=parts=>{const out=[];parts.forEach(x=>{const k=x.replace(/<[^>]+>/g,'').replace(/\s+/g,'');if(!out.length||out[out.length-1].k!==k)out.push({x,k})});return out.map(o=>o.x).join(' = ')};
+const lstr=s=>s.len?qstr(s.len):'<span class="na">sense mesura</span>';
+function shapeTxt(g,t){const ls=t.sides.map(s=>s.len);if(ls.some(x=>!x)){return t.right>=0&&t.sides.filter(s=>s.len).length===2&&qz(qs(t.sides.filter(s=>s.len)[0].l2,t.sides.filter(s=>s.len)[1].l2))?'rectangle isòsceles':'proporcions irracionals'}
+  const L=ls.reduce((a,x)=>a*x.d/bgcd(a,x.d),1n),ints=ls.map(x=>x.n*(L/x.d)).sort((a,b)=>a<b?-1:a>b?1:0),g0=ints.reduce((a,x)=>bgcd(a,x));return ints.map(x=>String(x/g0)).join(' : ')}
+function panels(g,msgs){
+  $('#msgs').innerHTML=msgs.map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
+  if(!g){['#ttab','#stab','#sims'].forEach(s=>$(s).innerHTML='');st.dlab={};renderDrawer();return}
+  const gid=new Map();g.groups.forEach((ids,i)=>ids.forEach(t=>gid.set(t,i+1)));
+  st.dlab={tri:`Triangles (${g.tris.length})`,sim:`Semblances (${g.groups.length})`,trm:`Trams (${g.pieces.length})`};renderDrawer();
+  const NM=namer(g,null);
+  $('#ttab').innerHTML='<tr><th>Triangle</th><th>Tipus</th>'+(NM.L?'<th>Costats</th>':'')+'</tr>'+g.tris.map((t,i)=>`<tr data-ti="${i}"><td><b>${NM.tri(t)}</b>${gid.has(i)?`<br><span class="tag">forma ${gid.get(i)}</span>`:''}</td><td class="tag">${t.right>=0?(NM.L?'rectangle en '+nmK(g.nodes[t.right].k):'rectangle'):'—'}</td>${NM.L?`<td>${t.sides.map(sd=>sname(g,sd.a,sd.b)+' = '+lstr(sd)).join('<br>')}</td>`:''}</tr>`).join('');
+  $('#sims').innerHTML=g.groups.length?g.groups.map((ids,gi)=>{let par=0,ang=0;
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)(g.tris[ids[i]].dirs===g.tris[ids[j]].dirs)?par++:ang++;
+    return `<div class="grpbox"><b class="f">Forma ${gi+1}</b> · ${shapeTxt(g,g.tris[ids[0]])}<br>${ids.map(i=>`<span data-ti="${i}" class="hv">${NM.tri(g.tris[i])}</span>`).join(', ')}<br><span class="pill par">${par} parelles amb costats paral·lels</span>${ang?`<span class="pill">${ang} creuades${st.cross?'':' (desactivades)'}</span>`:''}</div>`}).join(''):'<p class="na">Encara no hi ha triangles semblants.</p>';
+  $('#stab').innerHTML='<tr><th>'+(NM.L?'Tram':'Tram (passa-hi el ratolí per veure\'l)')+'</th><th class="n">Longitud</th></tr>'+g.pieces.map((p,i)=>`<tr data-fm="${i}"><td><b>${NM.L?sname(g,p.a,p.b):'tram '+(i+1)}</b></td><td class="n">${lstr(p)}</td></tr>`).join('');
+}
+function consList(){
+  const K=k=>nmK(k),T=i=>'T'+(i+1),Lt=st.ptLet;
+  $('#cons').innerHTML=st.cons.map((c,i)=>{const m=c.m||{};let s;
+    if(c.kind==='ini')s='triangle de partida';
+    else if(m.kind==='tales')s=`Tales de ${T(m.src)}${Lt?' des de '+K(m.vk):''}, raó ${qstr(m.k)}`;
+    else if(m.kind==='pap')s=`papallona de ${T(m.src)}${Lt?' per '+K(m.vk):''}, raó ${qstr(m.k)}`;
+    else if(m.kind==='mir')s=`mirall de ${T(m.src)}${Lt?' sobre '+[K(m.sk[0]),K(m.sk[1])].sort().join(''):''}`;
+    else if(m.kind==='enc')s=`encadenat${Lt?' a '+K(m.nk):''}, raó ${qstr(m.k)}`;
+    else s=m.src==='iso'?`isòsceles rectangle lliure (${m.pos})`:`paral·lel lliure de ${T(+m.src)} (${m.pos}), raó ${qstr(m.k)}`;
+    return `<li><b>${T(i)}</b> ${s}</li>`}).join('');
+  $('#undo').disabled=st.cons.length<=1;
+}
+
+/* ===== move editor ===== */
+const HELP={tales:'Triangle encaixat: mateix vèrtex, costat oposat paral·lel.',pap:'Triangle girat 180° pel vèrtex (posició de papallona).',mir:'Simètric respecte d\'un costat (en mode rectangles, d\'un catet): surt un isòsceles.',enc:'Nou triangle amb el vèrtex en un extrem de la figura, allargant-ne una recta.',lli:'Triangle semblant sense cap vèrtex compartit: només costats paral·lels.'};
+function openMv(t){st.mv=t;st.ci=0;
+  document.querySelectorAll('#mvBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));
+  $('#mvBox').hidden=false;$('#mvHelp').textContent=HELP[t];
+  $('#kWrap').hidden=t==='mir';$('#srcWrap').hidden=t!=='lli';$('#nWrap').hidden=t!=='enc';
+  $('#kSel').innerHTML=KL[t].map(k=>`<option${k===st.k[t]?' selected':''}>${k}</option>`).join('');
+  if(t==='lli'){const opts=st.cons.map((c,i)=>`<option value="${i}">T${i+1}</option>`).join('')+(st.mode==='right'?'<option value="iso">isòsceles rectangle nou</option>':'');$('#src').innerHTML=opts;if(![...$('#src').options].some(o=>o.value===st.src))st.src='0';$('#src').value=st.src}
+  refreshC();}
+function closeMv(){st.mv=null;st.cands=[];document.querySelectorAll('#mvBtns button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#mvBox').hidden=true}
+function refreshC(){st.cands=cands(st.mv);if(st.ci>=st.cands.length)st.ci=0;if(st.mv==='enc')$('#encSel').innerHTML=st.encNodes.map((k,i)=>`<option value="${k}"${k===st.encN?' selected':''}>${st.ptLet?nmK(k):'vèrtex '+(i+1)}</option>`).join('');render()}
+function candTxt(c){const m=c.m,K=k=>nmK(k),T=i=>'T'+(i+1),Lt=st.ptLet;
+  if(m.kind==='tales'||m.kind==='pap')return Lt?`${T(m.src)} des de ${K(m.vk)}`:`a partir de ${T(m.src)}`;
+  if(m.kind==='mir')return Lt?`${T(m.src)} sobre ${[K(m.sk[0]),K(m.sk[1])].sort().join('')}`:`simètric de ${T(m.src)}`;
+  if(m.kind==='enc')return Lt?`vèrtex ${K(m.nk)}`:'vèrtex marcat amb un cercle';
+  return `${m.pos}${m.src==='iso'?'':m.o<0?' · girat 180°':''}`}
+
+/* ===== render ===== */
+function render(){
+  HOVER={tris:[],forms:[]};
+  if(st.tab==='dat')return renderDat();
+  if(st.tab==='sh')return renderSh();
+  const msgs=[];let g=null;
+  if(!st.cons.length){msgs.push(['e',`Els costats ${st.a}, ${st.b}, ${st.c} no formen cap triangle (desigualtat triangular).`])}
+  else{
+    g=geom(st.cons,true);letters(g);
+    if(st.mode==='sim'){const{a,b,c}=st,an=[(a*a+c*c-b*b)/(2*a*c),(a*a+b*b-c*c)/(2*a*b),(b*b+c*c-a*a)/(2*b*c)].map(x=>Math.acos(x)*180/Math.PI);
+      if(an.some(x=>Math.abs(x-90)<10))msgs.push(['w','Un angle del triangle de partida s\'acosta a 90°: semblarà recte i pot confondre.'])}
+    if(legib(g)<LEG)msgs.push(['w','Hi ha punts o trams molt junts: la figura pot costar de llegir.']);
+    if(!g.pieces.every(p=>!p.len||p.len.d===1n))msgs.push(['w','Hi ha longituds fraccionàries.']);
+  }
+  const cand=st.mv&&st.cands.length?st.cands[st.ci]:null;
+  if(g&&st.mv){
+    if(st.mv==='enc'&&st.mode!=='right'){$('#cNum').textContent='—';$('#cInfo').innerHTML='<span class="w">En mode «només semblança» no es pot encadenar sense crear longituds irracionals.</span>'}
+    else if(st.cons.length>=MAXT){$('#cNum').textContent='—';$('#cInfo').innerHTML=`<span class="w">Màxim ${MAXT} triangles construïts.</span>`}
+    else if(!st.cands.length){$('#cNum').textContent='Cap opció';$('#cInfo').innerHTML=`<span class="w">Cap opció amb aquesta raó${st.cands.hidden?` (${st.cands.hidden} amagades per longituds fraccionàries)`:''}.</span>`}
+    else{$('#cNum').textContent=`Opció ${st.ci+1} de ${st.cands.length}`;$('#cInfo').innerHTML=candTxt(cand)+(cand.leg?'':' · <span class="w">poc llegible</span>')+(cand.int?'':' · <span class="w">fraccions</span>')}
+    const off=!cand||st.cons.length>=MAXT||(st.mv==='enc'&&st.mode!=='right');$('#cAdd').disabled=off;$('#cPrev').disabled=$('#cNext').disabled=off||st.cands.length<2;
+  }
+  draw(g,st.cons.length<MAXT&&!(st.mv==='enc'&&st.mode!=='right')?cand:null);panels(g,msgs);consList();
+}
+function sync(){
+  document.querySelector(`input[name=mode][value=${st.mode}]`).checked=true;
+  $('#gRight').hidden=st.mode!=='right';$('#gSim').hidden=st.mode==='right';
+  $('#triple').value=st.triple;$('#swap').checked=st.swap;$('#sa').value=st.a;$('#sb').value=st.b;$('#sc').value=st.c;$('#scale').value=st.scale;
+  ['fracs','cross','parMk','showLen','rotFree','mx','my','ptLet'].forEach(k=>$('#'+k).checked=st[k]);$('#sh_ptLet').checked=st.ptLet;$('#shuf').disabled=!st.ptLet;
+  $('#gFixed').hidden=$('#gFixed2').hidden=st.rotFree;$('#gFree').hidden=!st.rotFree;$('#base').value=st.base;$('#theta').value=st.theta;$('#thVal').textContent=st.theta+'°';
+}
+
+/* ===== events ===== */
+$('#triple').innerHTML=TRIPLES.map((t,i)=>`<option value="${i}">${t[0]} – ${t[1]} – ${t[2]}</option>`).join('');
+const restart=()=>{reset();sync();render()};
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{st.mode=r.value;st.parMk=st.mode==='sim';restart()}));
+$('#triple').addEventListener('change',e=>{st.triple=+e.target.value;restart()});
+$('#swap').addEventListener('change',e=>{st.swap=e.target.checked;restart()});
+$('#scale').addEventListener('change',e=>{st.scale=+e.target.value;restart()});
+['a','b','c'].forEach(k=>$('#s'+k).addEventListener('change',e=>{const v=parseInt(e.target.value,10);if(v>0&&v<=40){st[k]=v;restart()}}));
+$('#reset').addEventListener('click',restart);
+$('#mvBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(st.mv===b.dataset.t){closeMv();render()}else openMv(b.dataset.t)});
+$('#kSel').addEventListener('change',e=>{st.k[st.mv]=e.target.value;refreshC()});
+$('#src').addEventListener('change',e=>{st.src=e.target.value;refreshC()});
+$('#encSel').addEventListener('change',e=>{st.encN=e.target.value;st.ci=0;refreshC()});
+$('#cPrev').addEventListener('click',()=>{st.ci=(st.ci-1+st.cands.length)%st.cands.length;render()});
+$('#cNext').addEventListener('click',()=>{st.ci=(st.ci+1)%st.cands.length;render()});
+$('#cCancel').addEventListener('click',()=>{closeMv();render()});
+$('#cAdd').addEventListener('click',()=>{const c=st.cands[st.ci];if(!c)return;st.cons.push({v:c.v,kind:c.m.kind,m:c.m});const t=st.mv;if(st.cons.length>=MAXT)closeMv();else openMv(t)});
+$('#undo').addEventListener('click',()=>{if(st.cons.length>1){st.cons.pop();if(st.mv)openMv(st.mv);else render()}});
+['fracs','cross','parMk','showLen'].forEach(k=>$('#'+k).addEventListener('change',e=>{st[k]=e.target.checked;if(k==='fracs'&&st.mv)refreshC();else render()}));
+$('#rotFree').addEventListener('change',e=>{st.rotFree=e.target.checked;sync();render()});
+$('#base').addEventListener('change',e=>{st.base=e.target.value;render()});
+['mx','my'].forEach(k=>$('#'+k).addEventListener('change',e=>{st[k]=e.target.checked;render()}));
+$('#theta').addEventListener('input',e=>{st.theta=+e.target.value;$('#thVal').textContent=st.theta+'°';render()});
+$('#shuf').addEventListener('click',()=>{st.L={};render()});
+['#ptLet','#sh_ptLet'].forEach(id=>$(id).addEventListener('change',e=>{st.ptLet=e.target.checked;$('#ptLet').checked=$('#sh_ptLet').checked=st.ptLet;$('#shuf').disabled=!st.ptLet;render()}));
+const setHover=(tris,forms)=>{HOVER={tris,forms};if(LAST&&st.tab!=='sh')draw(...LAST)};
+$('#dbody').addEventListener('mouseover',e=>{const el=e.target.closest('[data-ti],[data-fm]');if(!el){if(HOVER.tris.length||HOVER.forms.length)setHover([],[]);return}
+  if(el.dataset.ti!==undefined)setHover([+el.dataset.ti],[]);else setHover([],el.dataset.fm.split(',').map(Number))});
+$('#dbody').addEventListener('mouseleave',()=>setHover([],[]));
+
+/* ===== random construction ===== */
+$('#rand').addEventListener('click',()=>{
+  const n=+$('#rN').value,r=Math.random,types=st.mode==='right'?['tales','tales','pap','pap','mir','enc','lli']:['tales','tales','pap','pap','mir','lli'];
+  closeMv();
+  for(let att=0;att<25;att++){
+    if(st.mode==='right'){st.triple=r()<.8?Math.floor(r()*3):Math.floor(r()*TRIPLES.length);st.swap=r()<.5}
+    else{for(let i=0;i<500;i++){const a=3+Math.floor(r()*7),b=3+Math.floor(r()*7),c=3+Math.floor(r()*7);if(!(a+b>c&&a+c>b&&b+c>a)||a===b||b===c||a===c)continue;
+      const an=[(a*a+c*c-b*b)/(2*a*c),(a*a+b*b-c*c)/(2*a*b),(b*b+c*c-a*a)/(2*b*c)].map(x=>Math.acos(x)*180/Math.PI);if(an.some(x=>Math.abs(x-90)<12||x<30))continue;st.a=a;st.b=b;st.c=c;break}}
+    st.scale=1+Math.floor(r()*2);reset();
+    let ok=0;
+    for(let s=0;s<n;s++){let done=false;
+      for(const t of types.slice().sort(()=>r()-.5)){
+        const ks=KL[t],saveK=st.k[t],saveS=st.src;st.k[t]=ks[Math.floor(r()*ks.length)];
+        if(t==='lli')st.src=r()<.3&&st.mode==='right'?'iso':String(Math.floor(r()*st.cons.length));
+        if(t==='enc'){cands('enc');st.encN=st.encNodes[Math.floor(r()*st.encNodes.length)]}
+        const cs=cands(t).filter(c=>c.lv>=.05&&c.nn<=16&&(c.m.kind!=='lli'||s>0));st.k[t]=saveK;st.src=saveS;
+        if(cs.length){const c=cs[Math.floor(r()*cs.length)];st.cons.push({v:c.v,kind:c.m.kind,m:c.m});done=true;break}}
+      if(done)ok++;else break}
+    if(ok===n)break}
+  if(st.rotFree)st.theta=Math.floor(r()*360);else{st.mx=r()<.5;st.my=r()<.5;st.base=r()<.8?'h':'v'}
+  sync();render();
+});
+
+/* ===== step 2 view ===== */
+const consSig=()=>st.mode+'|'+st.cons.map(c=>triKey(c.v)).join('|');
+let DAT=null;
+function stepTxt(g,s,D){const T=g.tris,NM=namer(g,D),sn=sd=>NM.seg(sd.form),L=sd=>qstr(sd.len),b=(n,v)=>`<b>${chain([n,v])}</b>`;
+  if(s.type==='pyth'){const t=T[s.t],sd=t.sides[s.side];return `<span class="tag2">Pitàgores</span> Al triangle ${NM.tri(t)}${NM.L?` (recte en ${nmK(g.nodes[t.right].k)})`:''}: ${b(sn(sd),L(sd))}`}
+  if(s.type==='sim'){const A=T[s.pr.i],B=T[s.pr.j],[p,q]=s.pr.corr[s.ref],sa=A.sides[p],sb=B.sides[q];
+    return `<span class="tag2">Semblança</span> ${NM.tri(A)} ~ ${NM.tri(B)} (${s.pr.par?'costats paral·lels':'mateixos angles'}). Raó ${chain([`${NM.fac(sn(sb))}/${NM.fac(sn(sa))}`,`${L(sb)}/${L(sa)}`,qstr(qdv(sb.len,sa.len))])}: `+s.der.map(d=>{const sd=T[d.ti].sides[d.si];return b(sn(sd),L(sd))}).join(', ')}
+  return `<span class="tag2">${s.start?'De les dades':'Sumes i restes'}</span> ${s.start?'Restant trams dels costats donats':'Trams sobre una mateixa recta'}: `+s.pieces.map(i=>b(NM.PL(i),qstr(g.pieces[i].len))).join(', ')}
+function dataCtx(){
+  const g=geom(st.cons,true);letters(g);const P=prep(g),its=items(g),sig=consSig();
+  if(st.dataFor!==sig){const rel=st.dataFor&&(sig.startsWith(st.dataFor)||st.dataFor.startsWith(sig)),keep=rel?its.filter(i=>st.data.has(i.key)):[];if(!closure(g,P,keep,false).solved)st.data=new Set(propose(g,P,its,keep).map(i=>i.key));else st.data=new Set(keep.map(i=>i.key));st.dataFor=sig;st.hl=-1}
+  const giv=its.filter(i=>st.data.has(i.key)),C=closure(g,P,giv,true),gp=new Set(giv.filter(i=>i.piece).map(i=>i.form[0]));
+  let n=0;const xn={};g.pieces.forEach((p,i)=>{if(p.len&&!gp.has(i))xn[i]=++n});
+  return{g,P,its,giv,C,gp,xn};
+}
+function renderDat(){
+  if(!st.cons.length){draw(null);return}
+  const D=dataCtx(),{g,P,its,giv,C,gp}=D;
+  let n=0;const xn={},lab={};
+  g.pieces.forEach((p,i)=>{if(!p.len)return;if(gp.has(i)){lab[i]={t:qstr(p.len),c:'gv'};return}xn[i]=++n;const ok=C.K.val([i])!==null;
+    lab[i]=st.showSol?{t:qstr(p.len),c:ok?'sol':'bad'}:ok?{t:U(n),c:'un'}:{t:'?',c:'bad'}});
+  const dims=giv.filter(i=>!i.piece).map(i=>({a:i.a,b:i.b,t:qstr(i.len)}));
+  const hs=C.steps[st.hl],hl=!hs?[]:hs.type==='pyth'?[hs.t]:hs.type==='sim'?[hs.pr.i,hs.pr.j]:[];
+  draw(g,null,{lab,dims,hl});
+  const unk=Object.keys(xn).map(Number),bad=unk.filter(i=>C.K.val([i])===null),np=C.steps.filter(x=>x.type==='pyth').length,ns=C.steps.filter(x=>x.type==='sim').length;
+  let red=[];if(C.solved&&giv.length<=40)red=giv.filter(it=>closure(g,P,giv.filter(x=>x!==it),false).solved);
+  const NM=namer(g,D),nm=it=>NM.seg(it.form);
+  $('#dStat').innerHTML=(C.solved?`<div class="ok">✓ Es pot resoldre</div>`:`<div class="ko">✗ Falten dades</div>`)+
+    `<p class="hint">${giv.length} dades · ${unk.length} incògnites · ${np} ${np===1?'pas':'passos'} de Pitàgores · ${ns} de semblança</p>`+
+    (bad.length?`<p class="ko2">No es poden deduir: ${bad.map(i=>'<i>'+U(xn[i])+'</i>'+(NM.L?' ('+sname(g,g.pieces[i].a,g.pieces[i].b)+')':'')).join(', ')}</p>`:'')+
+    (red.length?`<p class="wa2">Dades sobreres (es poden deduir de les altres): ${red.map(nm).join(', ')}</p>`:'');
+  $('#dSteps').innerHTML=C.steps.length?C.steps.map((s,i)=>`<li data-s="${i}" class="${i===st.hl?'on':''}">${stepTxt(g,s,D)}</li>`).join(''):'<li class="na">Cap pas: tot és dada o no es pot deduir res.</li>';
+  const stOf=it=>{if(st.data.has(it.key))return'<span class="pill par">dada</span>';if(it.piece){const s=C.stepOf[it.form[0]];return s!==undefined?`<span class="pill">pas ${s+1}</span>`:'<span class="pill bad">no es dedueix</span>'}return C.K.val(it.form)!==null?'<span class="pill">es dedueix</span>':'<span class="pill bad">no es dedueix</span>'};
+  $('#dTab').innerHTML='<tr><th></th><th>Segment</th><th>Tipus</th><th class="n">Longitud</th><th>Estat</th></tr>'+its.map(it=>`<tr data-fm="${it.form.join(',')}"><td><input type="checkbox" data-k="${it.key}"${st.data.has(it.key)?' checked':''} aria-label="Dada ${nm(it)}"></td><td><b>${nm(it)}</b>${NM.L&&it.piece&&xn[it.form[0]]?` <i class="tag">${U(xn[it.form[0]])}</i>`:''}${!NM.L&&!it.piece?` <span class="tag">(${it.form.length} trams)</span>`:''}</td><td class="tag">${it.piece?'tram':'costat sencer'}</td><td class="n">${qstr(it.len)}</td><td>${stOf(it)}</td></tr>`).join('');
+  $('#cross2').checked=st.cross;$('#showSol').checked=st.showSol;$('#sideData').checked=st.sideData;
+  DAT={g,P,its};st.dlab={steps:`Cadena de deducció (${C.steps.length})`,seg:`Segments (${its.length})`};renderDrawer();
+}
+
+/* ===== step 3: statement, written solution, A4 sheet ===== */
+const SHEET_CSS=`.pg{background:#fff;color:#111;font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;width:100%;max-width:800px;margin:0 auto 22px;padding:44px 52px;box-shadow:0 1px 3px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10);aspect-ratio:210/297;border-radius:2px;box-sizing:border-box}
+.pg h1{font-size:22px;margin:0 0 4px;line-height:1.2;color:#111}
+.pg h2{font-size:18px;margin:14px 0 8px;color:#111}
+.pg h3{font-size:15px;margin:14px 0 6px;color:#111}
+.pg .nm{display:flex;gap:18px;font-size:13px;color:#333;margin:8px 0 12px;flex-wrap:wrap}
+.pg .nm span{flex:1;min-width:120px;border-bottom:1px solid #888;padding-bottom:2px}
+.pg .fg svg{display:block;width:100%;height:auto;max-height:430px;margin:8px auto 10px}
+.pg p{margin:6px 0}
+.pg .res{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}.pg .res table{flex:none}.pg .res .fg{flex:1;min-width:240px}.pg .res .fg svg{max-height:340px;margin:0 auto}
+.pg ol{margin:6px 0;padding-left:24px}.pg li{margin:7px 0}
+.pg .tg{display:inline-block;font-size:11px;border:1px solid #888;border-radius:4px;padding:0 5px;margin-right:5px;color:#333;vertical-align:1px}
+.pg table{border-collapse:collapse;margin:8px 0;font-size:14px;width:auto}
+.pg td,.pg th{border:1px solid #bbb;padding:3px 10px;text-align:left;color:#111;background:#fff;position:static;font-size:14px;font-weight:400}
+.pg th{font-weight:700}
+.pg .ln{stroke:#111;stroke-width:2.2;fill:none;stroke-linecap:round}.pg .rt,.pg .pm{stroke:#111;stroke-width:1.4;fill:none}.pg .dot{fill:#111}
+.pg text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;font-family:inherit}
+.pg .lt{font-weight:700;font-size:17px;fill:#111}.pg .lv,.pg .gv{font-size:14px;fill:#111}.pg .gv{font-weight:700}
+.pg .un{font-size:15px;font-style:italic;font-weight:700;fill:#9a3412}.pg .sol{font-size:14px;font-weight:700;fill:#166534}.pg .bad{font-size:15px;fill:#b91c1c;font-weight:700}.pg .dim{stroke:#555;stroke-width:1.2}`;
+{const el=document.createElement('style');el.textContent=SHEET_CSS;document.head.appendChild(el)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+st.sh={head:true,qJust:true,qTot:false,qSim:false,solFig:true};st.ov={};
+const UNAME={cm:'centímetres',m:'metres'};
+function narrate(D){
+  const{g,C,giv,xn}=D,T=g.tris,NM=namer(g,D),fx=x=>qstr(x),fr=x=>x.d===1n?fx(x):`(${fx(x)})`,sq=x=>`${fr(x)}²`,q2=x=>qm(x,x);
+  const S=f=>NM.seg(f),F=f=>NM.fac(NM.seg(f)),lbl=NM.lbl,SV=f=>NM.L||f.length===1?S(f):fx(valF(f)),FV=f=>NM.L||f.length===1?F(f):fx(valF(f));
+  const valF=f=>f.reduce((a,i)=>qa(a,g.pieces[i].len),ZERO),pl=i=>g.pieces[i].len;
+  const known=new Set(giv.filter(i=>i.piece).map(i=>i.form[0])),forms=giv.filter(i=>!i.piece).map(i=>i.form),out=[];
+  const explain=i=>{
+    for(const Fm of forms){if(!Fm.includes(i))continue;const o=Fm.filter(j=>j!==i);if(o.length&&o.every(j=>known.has(j)))
+      return chain([lbl([i]),`${SV(Fm)} − ${o.map(j=>S([j])).join(' − ')}`,`${fx(valF(Fm))} − ${o.map(j=>fx(pl(j))).join(' − ')}`,`<b>${fx(pl(i))}</b>`])}
+    for(const Fm of forms)for(const H of forms){if(Fm===H||!Fm.includes(i)||H.includes(i)||!H.every(j=>Fm.includes(j)))continue;const rest=Fm.filter(j=>j!==i&&!H.includes(j));if(!rest.every(j=>known.has(j)))continue;
+      return chain([lbl([i]),`${SV(Fm)} − ${FV(H)}${rest.map(j=>' − '+S([j])).join('')}`,`${fx(valF(Fm))} − ${fx(valF(H))}${rest.map(j=>' − '+fx(pl(j))).join('')}`,`<b>${fx(pl(i))}</b>`])}
+    return null};
+  const lin=(pieces,tag)=>{let pend=pieces.slice();const parts=[];
+    while(pend.length){let prog=false;for(const i of pend.slice()){const t=explain(i);if(t){parts.push(t);known.add(i);pend=pend.filter(x=>x!==i);prog=true}}if(!prog)break}
+    pend.forEach(i=>{parts.push(`${lbl([i])} = <b>${fx(pl(i))}</b> (sumant i restant trams de la mateixa recta)`);known.add(i)});
+    out.push({tag,html:parts.join('; ')+'.'})};
+  C.steps.forEach(stp=>{
+    if(stp.type==='pyth'){const t=T[stp.t],R=t.right,sd=t.sides,k=stp.side,h=sd.findIndex(x=>x.a!==R&&x.b!==R),legs=[0,1,2].filter(x=>x!==h),nm=x=>F(sd[x].form);
+      let tx=NM.L?`Al triangle rectangle ${NM.desc(t)} (angle recte en ${nmK(g.nodes[R].k)}), pel teorema de Pitàgores: `:`Al triangle rectangle ${NM.desc(t)}, pel teorema de Pitàgores: `;
+      if(k===h){const[a,b]=legs,s2=qa(q2(sd[a].len),q2(sd[b].len));tx+=chain([`${nm(h)}²`,`${nm(a)}² + ${nm(b)}²`,`${sq(sd[a].len)} + ${sq(sd[b].len)}`,`${fx(q2(sd[a].len))} + ${fx(q2(sd[b].len))}`,fx(s2)])+`. Per tant, <b>${lbl(sd[h].form)} = ${fx(sd[h].len)}</b>.`}
+      else{const o=legs.find(x=>x!==k),s2=qs(q2(sd[h].len),q2(sd[o].len));tx+=chain([`${nm(k)}²`,`${nm(h)}² − ${nm(o)}²`,`${sq(sd[h].len)} − ${sq(sd[o].len)}`,`${fx(q2(sd[h].len))} − ${fx(q2(sd[o].len))}`,fx(s2)])+`. Per tant, <b>${lbl(sd[k].form)} = ${fx(sd[k].len)}</b>.`}
+      out.push({tag:'Pitàgores',html:tx});if(sd[k].form.length===1)known.add(sd[k].form[0]);forms.push(sd[k].form)}
+    else if(stp.type==='sim'){const pr=stp.pr,A=T[pr.i],B=T[pr.j],[p0,q0]=pr.corr[stp.ref],sa=A.sides[p0],sb=B.sides[q0],r=qdv(sb.len,sa.len),one=qeq1(r);
+      const nA=x=>S(A.sides[x].form),nB=x=>S(B.sides[x].form),fA=x=>F(A.sides[x].form),fB=x=>F(B.sides[x].form);
+      const full=pr.par?[0,1,2].map(p=>[p,B.sides.findIndex(x=>x.dkey===A.sides[p].dkey)]):(()=>{const oa=[0,1,2].sort((p,q)=>qc(A.sides[p].l2,A.sides[q].l2)),ob=[0,1,2].sort((p,q)=>qc(B.sides[p].l2,B.sides[q].l2));return oa.map((p,n)=>[p,ob[n]])})();
+      const why=pr.par?'perquè tenen els costats paral·lels dos a dos (o sobre la mateixa recta)':(A.right>=0&&B.right>=0?'perquè tots dos són rectangles i tenen els mateixos angles':'perquè tenen els mateixos angles');
+      let tx=NM.L?`Els triangles ${NM.desc(A)} i ${NM.desc(B)} són semblants ${why}. `:`El triangle ${NM.desc(A)} i el triangle ${NM.desc(B)} són semblants ${why}. `;
+      tx+=`Costats corresponents: ${full.map(([p,q])=>nA(p)+' ↔ '+nB(q)).join(', ')}. `;
+      const eqs=chain([nB(q0),nA(p0),fx(sa.len)]);tx+=one?(eqs.includes(' = ')?`Com que ${eqs}, la raó és 1: els dos triangles són iguals. Per tant: `:`Com que tots dos tenen un costat corresponent de ${fx(sa.len)}, la raó és 1: els dos triangles són iguals. Per tant: `):`Raó de semblança: r = ${chain([`${fB(q0)} / ${fA(p0)}`,`${fx(sb.len)} / ${fx(sa.len)}`,fx(r)])}. Per tant: `;
+      tx+=stp.der.map(d=>{if(d.ti===pr.i){const q=pr.corr.find(c=>c[0]===d.si)[1],sd=A.sides[d.si];return one?chain([lbl(sd.form),nB(q),`<b>${fx(sd.len)}</b>`]):chain([lbl(sd.form),`${fB(q)} / r`,`${fx(B.sides[q].len)} / ${fr(r)}`,`<b>${fx(sd.len)}</b>`])}
+        const p=pr.corr.find(c=>c[1]===d.si)[0],sd=B.sides[d.si];return one?chain([lbl(sd.form),nA(p),`<b>${fx(sd.len)}</b>`]):chain([lbl(sd.form),`r · ${fA(p)}`,`${fr(r)} · ${fx(A.sides[p].len)}`,`<b>${fx(sd.len)}</b>`])}).join('; ')+'.';
+      out.push({tag:'Semblança',html:tx});stp.der.forEach(d=>{const f=T[d.ti].sides[d.si].form;if(f.length===1)known.add(f[0]);forms.push(f)})}
+    else lin(stp.pieces,stp.start?'De les dades':'Sumes i restes')});
+  return out;
+}
+const qeq1=x=>x.n===x.d;
+function sheetFig(D,solv){const{g,giv,gp,xn,C}=D,lab={};
+  g.pieces.forEach((p,i)=>{if(!p.len)return;if(gp.has(i))lab[i]={t:qstr(p.len),c:'gv'};else if(solv)lab[i]={t:qstr(p.len),c:'sol'};else lab[i]=C.K.val([i])!==null?{t:U(xn[i]),c:'un'}:{t:'?',c:'bad'}});
+  const r=figMarkup(g,null,{lab,dims:giv.filter(i=>!i.piece).map(i=>({a:i.a,b:i.b,t:qstr(i.len)})),hl:[],noHit:true},460);
+  return `<svg viewBox="${r.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figura de l'exercici">${r.body}</svg>`}
+function listX(n){const a=Array.from({length:n},(_,i)=>'<i>'+U(i+1)+'</i>');if(n===1)return a[0];if(n<=5)return a.slice(0,-1).join(', ')+' i '+a[n-1];return a[0]+', '+a[1]+', …, '+a[n-1]}
+let AUTO={},STALE=0;
+function TX(key,auto){AUTO[key]=auto;const o=st.ov[key];if(o){if(o.auto===auto)return{h:o.html,ed:true};delete st.ov[key];STALE++}return{h:auto,ed:false}}
+const ED=(tag,key,auto,attrs='')=>{const r=TX(key,auto);return `<${tag} data-ed="${key}"${r.ed?' class="ed"':''}${attrs} {{CE}}>${r.h}</${tag}>`};
+const strip=h=>h.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+const autoTitle=()=>st.mode==='right'?'Triangles semblants i teorema de Pitàgores':'Triangles semblants';
+function buildSheet(D){
+  AUTO={};
+  const{g,giv,xn,C}=D,o=st.sh,nU=Object.keys(xn).length,allMeas=g.pieces.every(p=>p.len),hasRight=g.tris.some(t=>t.right>=0),qTot=o.qTot&&allMeas;
+  const intro=['A la figura, totes les línies són segments rectes.'];
+  if(hasRight)intro.push('Els angles marcats amb un quadradet són rectes.');
+  intro.push(st.parMk?'Els segments marcats amb les mateixes fletxes són paral·lels.':'Els segments que a la figura es veuen paral·lels ho són.');
+  intro.push('Les longituds estan expressades en unitats (u)'+(giv.some(i=>!i.piece)?'; les cotes amb ralles indiquen la longitud d\'un costat sencer':'')+'.');
+  const qs=[`Troba les longituds ${listX(nU)} dels trams que no tenen mesura.`];
+  if(o.qJust)qs.push(st.mode==='right'?'Per a cada longitud, indica quin triangle o quina parella de triangles has fet servir i si has aplicat el teorema de Pitàgores o la semblança de triangles.':'Per a cada longitud, indica quina parella de triangles semblants has fet servir i quina és la raó de semblança.');
+  if(qTot)qs.push('Calcula la longitud total de tots els segments de la figura.');
+  if(o.qSim)qs.push('<i>Repte:</i> troba totes les parelles de triangles semblants que hi ha a la figura.');
+  const tH=TX('title',autoTitle()).h,iH=TX('intro',intro.join(' ')).h,qH=qs.map((q,i)=>TX('q'+i,q).h);
+  const p1=`<article class="pg">${ED('h1','title',autoTitle())}`+(o.head?'<div class="nm"><span>Nom:</span><span>Curs:</span><span>Data:</span></div>':'')+
+    `<div class="fg">${sheetFig(D,false)}</div>${ED('p','intro',intro.join(' '))}<ol>${qs.map((q,i)=>ED('li','q'+i,q)).join('')}</ol></article>`;
+  const N=narrate(D);
+  const NM=namer(g,D),tab='<table><tr><th>Incògnita</th>'+(NM.L?'<th>Tram</th>':'')+'<th>Longitud</th></tr>'+Object.entries(xn).map(([i,n])=>{const p=g.pieces[i];return `<tr><td><i>${U(n)}</i></td>${NM.L?`<td>${sname(g,p.a,p.b)}</td>`:''}<td>${qstr(p.len)} u</td></tr>`}).join('')+'</table>';
+  let extra='';
+  if(qTot){const tot=g.pieces.reduce((a,p)=>qa(a,p.len),ZERO);extra+=ED('h3','toth','Longitud total')+ED('p','totp',`Sumant tots els trams: ${g.pieces.map(p=>qstr(p.len)).join(' + ')} = <b>${qstr(tot)} u</b>.`)}
+  if(o.qSim)extra+=ED('h3','simh','Triangles semblants')+ED('p','simp','Dins de cada grup, tots els triangles són semblants entre ells:')+'<ul>'+g.groups.map(ids=>`<li>${ids.map(i=>NM.tri(g.tris[i])).join(', ')}</li>`).join('')+'</ul>';
+  const p2=`<article class="pg">${ED('h2','solh','Solució',' style="margin-top:0"')}`+(C.solved?'':'<p><b>Atenció:</b> amb aquestes dades l\'exercici no es pot resoldre del tot.</p>')+
+    `<ol>${N.map((x,i)=>ED('li','s'+i,`<span class="tg">${x.tag}</span> ${x.html}`)).join('')}</ol>${ED('h3','resh','Resultats')}<div class="res">${tab}`+(o.solFig?`<div class="fg">${sheetFig(D,true)}</div>`:'')+`</div>${extra}</article>`;
+  const text=[strip(tH),strip(iH),...qH.map((q,i)=>(i+1)+'. '+strip(q))].join('\n\n');
+  return{p1,p2,text,svg:sheetFig(D,false),title:strip(tH)||autoTitle()};
+}
+let SH=null;
+function renderSh(){
+  if(!st.cons.length){$('#pages').innerHTML='';return}
+  STALE=0;const D=dataCtx();SH=buildSheet(D);
+  const ce=h=>h.replaceAll('{{CE}}','contenteditable="true" spellcheck="false"');
+  $('#shWarn').innerHTML=(D.C.solved?'':'<p class="ko2 note">L\'exercici encara no es pot resoldre amb les dades triades. Torna a «2 · Dades» i afegeix-ne.</p>')+(STALE?`<p class="wa2 note">S'han restaurat ${STALE} textos editats perquè la figura o les dades han canviat.</p>`:'');
+  $('#pages').innerHTML=ce(SH.p1)+'<p class="solnote">Pàgina de la solució · només surt a la versió «amb solució»</p>'+ce(SH.p2);
+  ['head','qJust','qTot','qSim','solFig'].forEach(k=>$('#sh_'+k).checked=st.sh[k]);
+  $('#sh_qTot').disabled=!D.g.pieces.every(p=>p.len);
+  $('#shRestore').disabled=!Object.keys(st.ov).length;
+}
+const safeName=t=>(t.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'full');
+function docHtml(withSol){const S=buildSheet(dataCtx()),clean=h=>h.replaceAll(' {{CE}}','').replaceAll('{{CE}}','');
+  return{name:safeName(S.title)+(withSol?' amb solucio':' enunciat')+'.html',html:`<!DOCTYPE html>\n<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(S.title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#e8e8e8;padding:12px}.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;font:14px system-ui,sans-serif}.bar button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#1d5fd1;color:#fff;cursor:pointer}
+${SHEET_CSS}
+@page{size:A4;margin:14mm}
+@media print{body{background:#fff;padding:0}.bar{display:none}.pg{box-shadow:none;margin:0;padding:0;max-width:none;aspect-ratio:auto;border-radius:0}.pg+.pg{break-before:page}.pg .fg svg{max-height:125mm}.pg .res .fg svg{max-height:95mm}li,tr{break-inside:avoid}}</style></head>
+<body><div class="bar"><button onclick="window.print()">Imprimeix o desa com a PDF</button><span>Mida A4. A la finestra d'impressió, tria «Desa com a PDF» si el vols en PDF.</span></div>
+${clean(S.p1)}${withSol?clean(S.p2):''}</body></html>`}}
+function svgFile(){const css=SHEET_CSS.split('\n').filter(l=>/\.(ln|rt|dot|lt|lv|gv|un|sol|bad|dim)|text\{/.test(l)).join('\n').replace(/\.pg /g,'');
+  return SH.svg.replace('role="img"','role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif"').replace(/^<svg([^>]*)>/,`<svg$1><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>`)}
+const DLS={save:async({filename,data})=>{               /* Blob + <a download>; no viewer API */
+  const type=filename.endsWith('.svg')?'image/svg+xml':'text/html';
+  const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000)}};
+function dlUI(){['#dlNo','#dlSol','#dlSvg','#prNo','#prSol'].forEach(s=>$(s).hidden=false);$('#cpRow').hidden=true;
+  $('#dlMsg').textContent='Obre el fitxer descarregat al navegador i prem «Imprimeix o desa com a PDF» (o Ctrl+P).'}
+const shMsg=t=>{$('#dlMsg').textContent=t};
+async function saveFile(name,data){if(!DLS)return;try{await DLS.save({filename:name,data});shMsg('Fitxer desat: '+name)}catch(e){const c=e&&e.code;
+  shMsg(c==='declined'?'Descàrrega cancel·lada.':c==='rate_limited'?'Espera un moment i torna-ho a provar.':'No s\'ha pogut desar el fitxer.')}}
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);shMsg(ok)}catch(e){shMsg('No s\'ha pogut copiar: el navegador ho ha bloquejat.')}}
+$('#dlNo').addEventListener('click',()=>{const d=docHtml(false);saveFile(d.name,d.html)});
+$('#dlSol').addEventListener('click',()=>{const d=docHtml(true);saveFile(d.name,d.html)});
+$('#dlSvg').addEventListener('click',()=>{if(SH)saveFile(safeName(SH.title)+' figura.svg',svgFile())});
+function printSheet(withSol){const w=window.open('','_blank');if(!w)return shMsg('El navegador ha bloquejat la finestra.');
+  w.document.write(docHtml(withSol).html);w.document.close();w.onload=()=>w.print()}
+$('#prNo').addEventListener('click',()=>printSheet(false));$('#prSol').addEventListener('click',()=>printSheet(true));
+$('#cpNo').addEventListener('click',()=>copyTxt(docHtml(false).html,'HTML sense solució copiat. Enganxa\'l en un fitxer .html.'));
+$('#cpSol').addEventListener('click',()=>copyTxt(docHtml(true).html,'HTML amb solució copiat. Enganxa\'l en un fitxer .html.'));
+$('#cpTxt').addEventListener('click',()=>{const S=buildSheet(dataCtx());copyTxt(S.text,'Text de l\'enunciat copiat.')});
+$('#pages').addEventListener('input',e=>{const el=e.target.closest('[data-ed]');if(!el)return;const k=el.dataset.ed;st.ov[k]={auto:AUTO[k],html:el.innerHTML};el.classList.add('ed');$('#shRestore').disabled=false});
+$('#shRestore').addEventListener('click',()=>{st.ov={};render()});
+['head','qJust','qTot','qSim','solFig'].forEach(k=>$('#sh_'+k).addEventListener('change',e=>{st.sh[k]=e.target.checked;render()}));
+dlUI();
+
+function setTab(t){st.tab=t;closeMv();
+  [['fig','Fig'],['dat','Dat'],['sh','Sh']].forEach(([k,n])=>{$('#tab'+n).setAttribute('aria-selected',t===k);$('#p'+n).hidden=t!==k});
+  $('#figwrap').hidden=$('#drawer').hidden=t==='sh';$('#iSh').hidden=t!=='sh';$('#iFig').hidden=t!=='fig';$('#iDat').hidden=t!=='dat';
+  $('#stepBadge').textContent={fig:'Pas 1 de 4 · figura',dat:'Pas 2 de 4 · dades',sh:'Pas 3 de 4 · full A4'}[t];
+  renderDrawer();sync();render()}
+const PANES={fig:['tri','sim','trm'],dat:['steps','seg']},PDEF={tri:'Triangles',sim:'Semblances',trm:'Trams',steps:'Cadena de deducció',seg:'Segments'};
+function renderDrawer(){const d=st.drw[st.tab];if(!d)return;
+  $('#dtabs').innerHTML=PANES[st.tab].map(p=>`<button data-p="${p}" aria-pressed="${d.open&&d.pane===p}">${st.dlab[p]||PDEF[p]}</button>`).join('');
+  document.querySelectorAll('#dbody [data-pane]').forEach(el=>el.hidden=el.dataset.pane!==d.pane);
+  $('#dbody').hidden=!d.open;$('#dtog').textContent=d.open?'Amaga ▾':'Mostra ▴';$('#dtog').setAttribute('aria-expanded',d.open)}
+$('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const d=st.drw[st.tab];if(d.open&&d.pane===b.dataset.p)d.open=false;else{d.pane=b.dataset.p;d.open=true}renderDrawer()});
+$('#dtog').addEventListener('click',()=>{const d=st.drw[st.tab];d.open=!d.open;renderDrawer()});
+$('#tabFig').addEventListener('click',()=>setTab('fig'));
+$('#tabDat').addEventListener('click',()=>setTab('dat'));
+$('#tabSh').addEventListener('click',()=>setTab('sh'));
+$('#fig').addEventListener('click',e=>{if(st.tab!=='dat'||!DAT)return;const el=e.target.closest('[data-pi]');if(!el)return;const pc=DAT.g.pieces[+el.dataset.pi],k=[DAT.g.nodes[pc.a].k,DAT.g.nodes[pc.b].k].sort().join('#');
+  if(st.data.has(k))st.data.delete(k);else st.data.add(k);st.hl=-1;render()});
+$('#dTab').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)st.data.add(k);else st.data.delete(k);st.hl=-1;render()});
+$('#dSteps').addEventListener('click',e=>{const li=e.target.closest('li[data-s]');if(!li)return;const i=+li.dataset.s;st.hl=st.hl===i?-1:i;render()});
+$('#dProp').addEventListener('click',()=>{if(!DAT)return;st.data=new Set(propose(DAT.g,DAT.P,DAT.its).map(i=>i.key));st.hl=-1;render()});
+$('#dClear').addEventListener('click',()=>{st.data=new Set();st.hl=-1;render()});
+$('#dAll').addEventListener('click',()=>{if(!DAT)return;st.data=new Set(DAT.its.filter(i=>i.piece).map(i=>i.key));st.hl=-1;render()});
+$('#sideData').addEventListener('change',e=>{st.sideData=e.target.checked});
+$('#cross2').addEventListener('change',e=>{st.cross=e.target.checked;render()});
+$('#showSol').addEventListener('change',e=>{st.showSol=e.target.checked;render()});
+
+let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(LAST&&st.tab!=='sh')draw(...LAST)})});ro.observe($('#figwrap'));
+reset();
+/* default demo: like the teacher's GGB (Tales x2 at the common vertex, butterfly, mirror) */
+(()=>{const add=(t,k,pick)=>{st.k[t]=k;const cs=cands(t).filter(pick);if(cs[0])st.cons.push({v:cs[0].v,kind:t,m:cs[0].m})};
+  const O=pk(st.cons[0].v[0]);
+  add('tales','2',c=>c.m.vk===O);add('pap','2',c=>c.m.vk===O&&c.m.src===0);
+  add('mir','1',c=>c.m.src===2&&c.m.sk.length===2&&rightIdx(st.cons[2].v)>=0&&c.m.sk.includes(pk(st.cons[2].v[1]))&&!c.m.sk.includes(O));
+  st.k={...KDEF};})();
+renderDrawer();sync();render();
+}
+</script>
+</body>
+</html>

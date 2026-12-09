@@ -12,6 +12,9 @@ Audience: cold-start Claude. Read this file, then `HANDOFF.md` (code map + invar
 - Commit messages NEVER contain `[skip ci]`, `[ci skip]`, `[cf-pages-skip]` (Cloudflare Pages would not publish the commit).
 
 ## File layout (r112; r120 rename)
+**r150: two sub-projects.** `index.html` first offers two cards: «Escenes» (everything below) and «Resoldre triangles semblants» = `triangles.html`
+(self-contained generator of similar-triangle exercises: own CSS/JS in the one file, no `style.css`/`js/*.js`, same build number, no `claude` string,
+no storage; notes in `docs/TECHNICAL_NOTES_triangles.md`). The «Escenes» card reveals the flags panel described next (same page, `#escenes`).
 `index.html` (r121) = start page in the style of the step-quiz/operacions index (title, one panel, floating author footer pill): three
 Apple-style switches (Tour, Mides, Dades sobrants; all OFF by default, remembered in localStorage key `tales-flags`) + "Començar" + a folded "Més informació" (`<details>`, r122) ->
 `escenes.html?tour=1&mides=1&distractors=1`. **r146-r147:** 5th switch "Exemple inicial resolt" = `initial_example=1`, **ON by default** (the only one);

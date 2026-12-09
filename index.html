@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesurar indirectament</title>
-<meta name="description" content="Sis problemes de mesura indirecta en 3D (semblança i teorema de Tales).">
+<title>Tales i Pitàgores</title>
+<meta name="description" content="Teorema de Tales i semblança: escenes 3D de mesura indirecta i un generador d’exercicis de triangles semblants.">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r149 · 2026-12-09">
+<meta name="build" content="r150 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
@@ -43,6 +43,16 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 .info dl{margin:0;padding:2px 16px 14px;font-size:15px;line-height:1.45}
 .info dt{font-weight:700;margin-top:8px}
 .info dd{margin:2px 0 0;color:var(--text-soft)}
+/* r150 (owner): the start page now chooses between two sub-projects; the switches below belong to "escenes" */
+.triar{width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.card{display:block;width:100%;text-align:left;padding:16px 20px;border:1px solid var(--border-heavy);border-radius:16px;background:#eff6ff;color:inherit;font:inherit;text-decoration:none;cursor:pointer;box-shadow:0 10px 25px -5px rgba(0,0,0,.05);transition:transform .2s,border-color .2s;animation:puja .3s var(--corba) .45s both}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.card b{display:block;font-size:20px;color:#0f172a}
+.card span{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:var(--text-soft)}
+.enrere{display:block;margin:0 auto 12px;padding:4px 8px;border:0;background:none;color:var(--text-soft);font:15px 'Segoe UI',system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.enrere:hover{color:var(--text-main)}
+.vista[hidden]{display:none}
 @keyframes puja{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 /* footer pill: same as step-quiz/operacions css/peu.css */
 .peu{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:5px 16px 5px 7px;border:1px solid var(--border-light);border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 8px 24px -10px rgba(15,23,42,.3),0 1px 3px rgba(15,23,42,.08);color:var(--text-soft);font-size:13px;line-height:1.3;white-space:nowrap}
@@ -61,6 +71,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <h1><span class="ic" aria-hidden="true">📐</span>Mesurar indirectament</h1>
 <p>Teorema de Tales</p>
 </header>
+<div class="vista" id="vTriar">
+<nav class="triar" aria-label="Sub-projectes">
+<button class="card" id="cEscenes" type="button"><b>Escenes de mesura indirecta</b><span>Exemple resolt (el semàfor) i sis problemes en 3D: arbre, riu, mirall, xemeneia, fanal i pati.</span></button>
+<a class="card" href="triangles.html"><b>Resoldre triangles semblants</b><span>Generador d’exercicis: construeix la figura, tria les dades i obté el full A4 amb la solució.</span></a>
+</nav>
+</div>
+<div class="vista" id="vEscenes" hidden>
+<button class="enrere" id="enrere" type="button">← Tria un altre sub-projecte</button>
 <main class="panel">
 <label class="fila" title="Comença amb un problema resolt pas a pas (el semàfor)">Exemple inicial resolt<input class="sw" type="checkbox" role="switch" name="initial_example"></label>
 <label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
@@ -73,6 +91,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <details class="info">
 <summary>Més informació</summary>
 <dl>
+<dt>Resoldre triangles semblants</dt><dd>Obre el generador d’exercicis (pàgina «triangles.html»): figura, dades de l’alumne i full A4 amb solució.</dd>
 <dt>Exemple inicial resolt</dt><dd>A les escenes hi apareix la pestanya «0 · El semàfor», un problema resolt en vuit passos, i és la primera que s’obre.</dd>
 <dt>Tour</dt><dd>Afegeix a l’escena un botó que fa una visita guiada: la càmera s’atura als llocs clau del problema.</dd>
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
@@ -80,6 +99,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <dt>Enllaç a índex</dt><dd>Afegeix a l’escena un botó «Índex» que torna a aquesta pàgina.</dd>
 </dl>
 </details>
+</div>
 <footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
 <a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="62" height="22"></a>
 <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
@@ -110,6 +130,20 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}
+  }
+  /* r150: two views on one page; a scene hash (#arbre-a…) or #escenes opens the scenes view directly */
+  const vT = document.getElementById("vTriar"),
+    vE = document.getElementById("vEscenes");
+  function vista(e) {
+    vT.hidden = e;
+    vE.hidden = !e;
+    history.replaceState(null, "", e ? (hm ? "#" + hm[0] : "#escenes") : location.pathname + location.search);
+  }
+  document.getElementById("cEscenes").addEventListener("click", () => vista(true));
+  document.getElementById("enrere").addEventListener("click", () => vista(false));
+  if (hm || location.hash === "#escenes") {
+    vT.hidden = true;
+    vE.hidden = false;
   }
   sw.forEach(s => s.addEventListener("change", upd));
   cp.addEventListener("click", () => {
