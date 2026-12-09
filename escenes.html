@@ -8,17 +8,17 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e9e4d6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
-<meta name="build" content="r146 · 2026-12-09">
+<meta name="build" content="r147 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/escenes.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?r=146">
+<link rel="stylesheet" href="style.css?r=147">
 </head>
 <body>
 <main>
 <div class="top"><a class="idx" href="index.html" title="Torna a l’índex">Índex</a><h1>Mesurar indirectament</h1></div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Escenes">
-<a class="btn ex0" id="tab-ex0" href="exemple0.html">0 · El semàfor</a>
+<button class="btn ex0" role="tab" id="tab-6" aria-controls="panel" data-s="6">0 · El semàfor</button>
 <button class="btn on" role="tab" id="tab-0" aria-controls="panel" data-s="0">1 · L’arbre</button>
 <button class="btn" role="tab" id="tab-1" aria-controls="panel" data-s="1">2 · El riu</button>
 <button class="btn" role="tab" id="tab-2" aria-controls="panel" data-s="2">3 · El bassal</button>
@@ -27,7 +27,7 @@
 <button class="btn" role="tab" id="tab-5" aria-controls="panel" data-s="5">6 · Al pati de l’Institut</button>
 
 </nav>
-<div class="row" id="panel" role="tabpanel" aria-labelledby="tab-0"><div class="c1"><figure class="panel"><div id="cap"></div><div id="stage"><canvas id="c" role="application" tabindex="0" aria-label="Escena en 3D" aria-describedby="mission"></canvas><div id="labels" aria-hidden="true"></div><div id="sv"></div><button id="tb" type="button" aria-pressed="false" title="Visita guiada de l’escena">Tour</button><button id="mb" type="button" aria-pressed="false" title="Mostra les mides conegudes">Mides</button><svg id="tp" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="8" stroke-dasharray="0 50.27"/></svg><div id="viewinfo"><span></span><button type="button">Copia</button></div><div id="zm"><button id="zi" aria-label="Apropa" title="Apropa">+</button><button id="zo" aria-label="Allunya" title="Allunya">−</button></div></div></figure>
+<div class="row" id="panel" role="tabpanel" aria-labelledby="tab-0"><div class="c1"><figure class="panel"><div id="cap"></div><div id="stage"><canvas id="c" role="application" tabindex="0" aria-label="Escena en 3D" aria-describedby="mission"></canvas><div id="labels" aria-hidden="true"></div><svg id="semsv" role="img" aria-label="Esquema 2D dels dos triangles"></svg><div id="sv"></div><button id="tb" type="button" aria-pressed="false" title="Visita guiada de l’escena">Tour</button><button id="mb" type="button" aria-pressed="false" title="Mostra les mides conegudes">Mides</button><svg id="tp" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="8" stroke-dasharray="0 50.27"/></svg><div id="viewinfo"><span></span><button type="button">Copia</button></div><div id="zm"><button id="zi" aria-label="Apropa" title="Apropa">+</button><button id="zo" aria-label="Allunya" title="Allunya">−</button></div></div></figure>
 </div>
 <section class="card" id="mission"></section></div>
 
@@ -37,28 +37,29 @@
 <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="js/core.js?r=146"></script>
-<script src="js/textures.js?r=146"></script>
-<script src="js/sky.js?r=146"></script>
-<script src="js/buildings.js?r=146"></script>
-<script src="js/atmosphere.js?r=146"></script>
-<script src="js/animals.js?r=146"></script>
-<script src="js/props.js?r=146"></script>
-<script src="js/terrain.js?r=146"></script>
-<script src="js/people.js?r=146"></script>
-<script src="js/vegetation.js?r=146"></script>
-<script src="js/walkers.js?r=146"></script>
-<script src="js/motion.js?r=146"></script>
-<script src="js/data.js?r=146"></script>
-<script src="js/scene-arbre.js?r=146"></script>
-<script src="js/scene-riu.js?r=146"></script>
-<script src="js/scene-mirall.js?r=146"></script>
-<script src="js/scene-xemeneia.js?r=146"></script>
-<script src="js/scene-fanal.js?r=146"></script>
-<script src="js/scene-pati.js?r=146"></script>
-<script src="js/cards.js?r=146"></script>
-<script src="js/view.js?r=146"></script>
-<script src="js/manga.js?r=146"></script>
-<script src="js/app.js?r=146"></script>
+<script src="js/core.js?r=147"></script>
+<script src="js/textures.js?r=147"></script>
+<script src="js/sky.js?r=147"></script>
+<script src="js/buildings.js?r=147"></script>
+<script src="js/atmosphere.js?r=147"></script>
+<script src="js/animals.js?r=147"></script>
+<script src="js/props.js?r=147"></script>
+<script src="js/terrain.js?r=147"></script>
+<script src="js/people.js?r=147"></script>
+<script src="js/vegetation.js?r=147"></script>
+<script src="js/walkers.js?r=147"></script>
+<script src="js/motion.js?r=147"></script>
+<script src="js/data.js?r=147"></script>
+<script src="js/scene-arbre.js?r=147"></script>
+<script src="js/scene-riu.js?r=147"></script>
+<script src="js/scene-mirall.js?r=147"></script>
+<script src="js/scene-xemeneia.js?r=147"></script>
+<script src="js/scene-fanal.js?r=147"></script>
+<script src="js/scene-pati.js?r=147"></script>
+<script src="js/scene-semafor.js?r=147"></script>
+<script src="js/cards.js?r=147"></script>
+<script src="js/view.js?r=147"></script>
+<script src="js/manga.js?r=147"></script>
+<script src="js/app.js?r=147"></script>
 </body>
 </html>

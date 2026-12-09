@@ -268,3 +268,15 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   documented (CLAUDE.md, HANDOFF §1–§3). Checked: check.mjs; 87 scene captures r145 vs r146: 0 differ; Playwright with
   window.claude defined: index default href `exemple0.html?initial_example=1`, off → escenes.html, exemple0 steps 1/3/4/8,
   last button → escenes with the query, tab visible only with the flag, ArrowLeft from tab 1 → tab 6, phone 400 px layout.
+- r147 (`meta build` = "r147 · 2026-12-09"; owner: tab 0 must use the same layout as tabs 1-6, with the scene menu always
+  visible; dialog: steps in the card, look of tabs 1-6, remove exemple0.html (redirect), tab only with `initial_example=1`).
+  The worked example moved into escenes.html: `js/scene-semafor.js` (from js/ex0.js, deleted; own render loop, camera and tags
+  replaced by the app's tick/setView/label), code index 6 / slug `semafor` / `#tab-6` first in the nav, default scene with the
+  flag. app.js: setScene hides Tour/Mides on tab 0 and draws `semCard`; build resets `sem` and calls `d.after`; tick runs
+  `semTick` + az clamp; cR min 4; vinUpd tab 0; arrow keys skip hidden tabs; start scene 6 with the flag. data.js SLUGS/readHash,
+  manga MIXK[6] = 0, view.js mergeStatic holds the tab-0 groups. style.css: --blu/--grn/--amb/--ambf/--mute (light/dark),
+  `#semsv`, `#stage.flat`, `.lb.tg`, `.sem/.sst/.snav` in the tabs' style. index.html: Començar always escenes.html; dd text.
+  exemple0.html = redirect. check.mjs: redirect check + tab-0 presence (ex0 block removed). Checked: check.mjs; 87 captures
+  r146 vs r147 0 differ (no flag); Playwright (window.claude defined) 1200x820 steps 1-8 light, steps 2/5 dark, 400x860 steps
+  1/6, last step → #arbre-a with Tour/Mides back, back to tab 0 + steps 3→2, ArrowLeft from tab 1 → tab 0, no flag → tab hidden
+  and scene 1, exemple0.html?index=1 → escenes.html?index=1&initial_example=1#semafor-a.

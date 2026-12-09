@@ -33,10 +33,10 @@ const V6_ = [
   { gs: 4, d: 3.6, w: 1.3 }
 ];
 const fmtNum = x => String(Math.round(x * 100) / 100).replace(".", ",");
-const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal", "pati"];
+const SLUGS = ["arbre", "riu", "mirall", "xemeneia", "fanal", "pati", "semafor"]; /* r147: 6 = tab 0, the worked example */
 function readHash() {
   const h = location.hash.slice(1).replace(/[-&]?vista$/, ""),
-    m = h.match(/^(arbre|riu|mirall|xemeneia|fanal|pati)-([abc])$/);
+    m = h.match(/^(arbre|riu|mirall|xemeneia|fanal|pati|semafor)-([abc])$/);
   if (m) {
     variant = "abc".indexOf(m[2]);
     return SLUGS.indexOf(m[1]);

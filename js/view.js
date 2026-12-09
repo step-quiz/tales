@@ -133,6 +133,7 @@ function mergeStatic() {
     });
   }
   if (pinkMark) hold(pinkMark.g);
+  if (sem) [sem.EX, sem.base, sem.cotes, sem.tris].forEach(hold); /* r147: tab 0 fades / toggles these per step */
   if (sightLine) hold(sightLine.g);
   dashLines.forEach(l => hold(l.g));
   if (mirror) hold(mirror.m);

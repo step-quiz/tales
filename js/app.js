@@ -12,7 +12,13 @@ function setScene(i) {
   document.title = d.title.replace(/^\d+ · /, "") + " · Mesurar indirectament";
   document.getElementById("cap").innerHTML = d.cap;
   canvas.setAttribute("aria-label", "Dibuix 3D interactiu · " + d.title);
-  document.getElementById("mission").innerHTML =
+  /* r147: tab 0 (index 6) has no Tour / Mides; its card holds the steps (semCard) and the stage may show the 2D scheme */
+  tbn.style.display = SHOW_TOUR && i !== 6 ? "block" : "none";
+  mbn.style.display = SHOW_MIDES && i !== 6 ? "block" : "none";
+  stage.classList.remove("flat");
+  semStep = 0;
+  if (i === 6) semCard();
+  else document.getElementById("mission").innerHTML =
     "<h2>" +
     d.title +
     "</h2><ul>" +
@@ -84,6 +90,7 @@ function build(i, d) {
   dashLines = [];
   midesG = [];
   midesSet(0);
+  sem = null;
   sheepAnim = [];
   ducks = [];
   mothState = null;
@@ -102,6 +109,7 @@ function build(i, d) {
   lastView = d.build();
   setView(lastView);
   if (!lampPos) sunLight();
+  if (d.after) d.after();
   flushFlowers();
   flushAO();
   flushDamp();
@@ -148,7 +156,7 @@ document.getElementById("tabs").addEventListener("click", e => {
 });
 
 document.getElementById("tabs").addEventListener("keydown", e => {
-  const B = [...document.querySelectorAll("#tabs button.btn")],
+  const B = [...document.querySelectorAll("#tabs button.btn")].filter(b => b.offsetParent) /* r147: tab 0 only when shown */,
     i = B.indexOf(document.activeElement);
   if (i < 0) return;
   const j =
@@ -257,19 +265,13 @@ function midesSet(v) {
 }
 mbn.addEventListener("click", () => midesSet(!midesOn));
 if (SHOW_INDEX) document.querySelector(".top .idx").style.display = "block"; /* r130 */
-if (SHOW_EX0) {
-  /* r146 (owner): link tab to the worked example (exemple0.html), keeping the flags; not a role=tab, outside the arrow-key cycle */
-  const x = document.getElementById("tab-ex0");
-  x.href = "exemple0.html" + location.search;
-  x.style.display = "inline-block";
-}
-if (SHOW_MIDES) mbn.style.display = "block"; /* r124: hidden by CSS until here (no flash before the scripts load) */
+if (SHOW_EX0) document.getElementById("tab-6").style.display = "block"; /* r146-r147: tab 0 (worked example) */
+/* r124: Tour / Mides are hidden by CSS until setScene shows them (no flash before the scripts load) */
 const tbn = document.getElementById("tb"),
   tpn = document.getElementById("tp"),
   tpf = tpn.querySelector(".fg"),
   TPC = 2 * Math.PI * 8;
-if (SHOW_TOUR) tbn.style.display = "block";
-else tpn.style.display = "none";
+if (!SHOW_TOUR) tpn.style.display = "none";
 function tpSet(u) {
   tpf.setAttribute("stroke-dasharray", (Math.min(1, Math.max(0, u)) * TPC).toFixed(2) + " " + TPC.toFixed(2));
 }
@@ -411,7 +413,7 @@ function vinUpd() {
   const P = Math.PI * 2,
     az = goal.az - P * Math.round(goal.az / P),
     f = goal.r / home.r,
-    tab = [1, 2, 3, 5, 4][sceneIdx],
+    tab = [1, 2, 3, 5, 4, 6, 0][sceneIdx],
     t =
       "escena " +
       tab +
@@ -489,7 +491,7 @@ let pd = 0,
   mvd = 0;
 const cR = r =>
   Math.max(
-    sceneIdx == 2 ? 3.5 : sceneIdx == 5 ? 4 : sceneIdx < 2 ? 11 : 8, /* r127: 5 = pati (was the thumb scene) */
+    sceneIdx == 2 ? 3.5 : sceneIdx == 5 || sceneIdx == 6 ? 4 : sceneIdx < 2 ? 11 : 8, /* r127: 5 = pati (was the thumb scene) */
     Math.min(home ? home.r * 1.6 : 120, r)
   );
 canvas.addEventListener("pointerdown", e => {
@@ -830,6 +832,10 @@ function tick() {
   pinkStep();
   walkStep();
   idStep();
+  if (sceneIdx == 6) {
+    semTick();
+    goal.az = Math.min(1.25, Math.max(-1.25, goal.az)); /* tab 0: stay on the street side of the houses */
+  }
   if (fountainSpray && reducedMotion.matches && !fountainSpray.s) {
     updSpray(1.2);
     fountainSpray.s = 1;
@@ -974,5 +980,5 @@ function tick() {
 }
 const s0 = readHash();
 resize();
-setScene(s0 === null ? 0 : s0);
+setScene(s0 === null || (s0 === 6 && !SHOW_EX0) ? (SHOW_EX0 ? 6 : 0) : s0); /* r147: with ?initial_example=1 tab 0 opens first */
 tick();

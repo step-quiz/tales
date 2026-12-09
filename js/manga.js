@@ -142,7 +142,7 @@ function mgDraw() {
 /* Mode 3 "Mix" (r106, owner): the Clàssic image with a share MIXK[scene] of the Híbrid look blended on top
    (0 = pure Clàssic, 1 = pure Híbrid). One value per scene in code order (tree, river, puddle, chimney, lamp);
    to be chosen by the owner (default .2). */
-const MIXK = [0.45, 0.15, 0.4, 0.1, 0, 0]; /* r127e: scene 6 (playground) had no entry (MIXK[5] undefined); 0 = plain Clàssic, the look the owner has seen so far */
+const MIXK = [0.45, 0.15, 0.4, 0.1, 0, 0, 0]; /* r147: 6 = tab 0 (semàfor) */ /* r127e: scene 6 (playground) had no entry (MIXK[5] undefined); 0 = plain Clàssic, the look the owner has seen so far */
 /* r107 (owner): pupils always see Mix with the owner's values above (tree 45 %, river 15 %, puddle 40 %, chimney 10 %,
    lamp 0 % = plain Clàssic). r111 (owner): the mode selector UI (#vm, its CSS, arrow keys) is gone; all four modes stay in
    the code and DEFAULT_MODE picks the one in use (0 Clàssic, 1 B/N, 2 Híbrid, 3 Mix). */

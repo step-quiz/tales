@@ -11,7 +11,7 @@ const URLQ = new URLSearchParams(location.search),
   SHOW_MIDES = URLQ.get("mides") === "1",
   DISTRACTORS = URLQ.get("distractors") === "1",
   SHOW_INDEX = URLQ.get("index") === "1" /* r130: the "Índex" link back to index.html, hidden by CSS unless ?index=1 */,
-  SHOW_EX0 = URLQ.get("initial_example") === "1" /* r146: tab "0 · El semàfor" -> exemple0.html, hidden by CSS unless set */,
+  SHOW_EX0 = URLQ.get("initial_example") === "1" /* r146-r147: tab "0 · El semàfor" (code index 6), hidden by CSS unless set; then the first scene */,
   DX = s => (DISTRACTORS ? s : null);
 const CARDS = [
   {
@@ -129,5 +129,15 @@ const CARDS = [
     ask: "A quina altura és l’anella de la cistella? Expressa el resultat en metres.",
     sh: "#2f7f86",
     build: buildCourt
+  },
+  {
+    /* r147 (owner): tab 0, the worked example (scene-semafor.js); the card is drawn by semCard() (data + 8 steps) */
+    cap: "En un carrer del poble hi ha un semàfor i en volem saber l’altura. No hi podem pujar, però sí que podem mesurar ombres. Al costat hi ha una fita de carretera, com un pal petit. Quina altura té el semàfor?",
+    title: "0 · Quina altura té el semàfor?",
+    giv: () => ["Ombra del semàfor: 4,5 m.", "Altura de la fita: 1 m.", "Ombra de la fita: 1,5 m."],
+    ask: "",
+    sh: "#2f7f86",
+    build: buildSemafor,
+    after: semAfter
   }
 ];

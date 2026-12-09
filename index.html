@@ -6,7 +6,7 @@
 <title>Mesurar indirectament</title>
 <meta name="description" content="Sis problemes de mesura indirecta en 3D (semblança i teorema de Tales).">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r146 · 2026-12-09">
+<meta name="build" content="r147 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
@@ -73,7 +73,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <details class="info">
 <summary>Més informació</summary>
 <dl>
-<dt>Exemple inicial resolt</dt><dd>«Començar» obre primer l’Exemple 0 (el semàfor), resolt en vuit passos; a les escenes hi apareix la pestanya «0 · El semàfor».</dd>
+<dt>Exemple inicial resolt</dt><dd>A les escenes hi apareix la pestanya «0 · El semàfor», un problema resolt en vuit passos, i és la primera que s’obre.</dd>
 <dt>Tour</dt><dd>Afegeix a l’escena un botó que fa una visita guiada: la càmera s’atura als llocs clau del problema.</dd>
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
 <dt>Dades sobrants</dt><dd>La fitxa afegeix dades que no calen per resoldre el problema.</dd>
@@ -106,7 +106,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
       if (s.checked) p.set(FL[i], "1");
     });
     const q = p.toString();
-    go.href = (st.initial_example ? "exemple0.html" : "escenes.html") + (q ? "?" + q : "") + (hm && !st.initial_example ? "#" + hm[0] : "");
+    go.href = "escenes.html" + (q ? "?" + q : "") + (hm ? "#" + hm[0] : ""); /* r147: initial_example=1 opens tab 0 first */
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}

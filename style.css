@@ -1,4 +1,10 @@
 :root {
+  /* r147 tab 0 (worked example): blue = heights, green = shadows, amber = sun rays and angles */
+  --blu: #1f5fbf;
+  --grn: #138a5e;
+  --amb: #c47a00;
+  --ambf: rgba(232, 150, 12, 0.16);
+  --mute: #5b6476;
   --bg: #e9e4d6;
   --ink: #1c1c1a;
   --card: #f5f1e5;
@@ -11,6 +17,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15171c;
+    --blu: #7fb0ff;
+    --grn: #3fcf93;
+    --amb: #ffb43a;
+    --ambf: rgba(255, 180, 58, 0.14);
+    --mute: #a3abbb;
     --ink: #e9e4d6;
     --card: #1e2128;
     --acc: #e0806f;
@@ -18,6 +29,11 @@
 }
 :root[data-theme="dark"] {
   --bg: #15171c;
+  --blu: #7fb0ff;
+  --grn: #3fcf93;
+  --amb: #ffb43a;
+  --ambf: rgba(255, 180, 58, 0.14);
+  --mute: #a3abbb;
   --ink: #e9e4d6;
   --card: #1e2128;
   --acc: #e0806f;
@@ -99,11 +115,9 @@ h1 {
     padding: 4px 6px;
   }
 }
-/* r146 (owner): "0 · El semàfor" tab = a link to exemple0.html, shown by app.js only with ?initial_example=1 */
+/* r146-r147 (owner): tab "0 · El semàfor" (code index 6), shown by app.js only with ?initial_example=1 */
 .tabs .ex0 {
   display: none;
-  text-decoration: none;
-  border-style: dashed;
 }
 @media (max-width: 600px) {
   .tabs .ex0 {
@@ -564,4 +578,189 @@ h1 {
   .peu-dept {
     display: none;
   }
+}
+
+/* r147 (owner): tab 0 "El semàfor" = the worked example, same stage and card as the other tabs.
+   Steps 4-8: #stage.flat shows the 2D scheme (#semsv) and hides the 3D canvas, its labels and the zoom buttons. */
+#semsv {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: Barlow, system-ui, sans-serif;
+}
+#stage.flat {
+  background: var(--card);
+  cursor: default;
+}
+#stage.flat #semsv {
+  display: block;
+}
+#stage.flat #c,
+#stage.flat #labels,
+#stage.flat #zm,
+#stage.flat #sv,
+#stage.flat:after {
+  visibility: hidden;
+}
+.lb.tg {
+  /* value tags of the tab-0 cotes */
+  background: #fff;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  height: 24px;
+  line-height: 20px;
+  padding: 0 6px;
+  font-size: 15px;
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+.lb.tg.b {
+  color: #1a4f9e;
+}
+.lb.tg.g {
+  color: #0d6b48;
+}
+.sem {
+  border-top: 2px solid var(--ink);
+  margin-top: 4px;
+  padding-top: 10px;
+}
+.sst {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.sst button,
+.snav button {
+  font: 700 17px/1 Barlow, system-ui, sans-serif;
+  background: var(--card);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sst button {
+  height: 34px;
+  padding: 0;
+}
+.sst button.done {
+  background: color-mix(in srgb, var(--cap) 45%, var(--card));
+}
+.sst button[aria-current="step"] {
+  background: var(--cap);
+  color: #1c1c1a;
+}
+.sem .k {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.75;
+}
+.sem h3 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.sem .txt p {
+  margin: 0 0 8px;
+}
+.sem .txt ul {
+  margin: 0 0 8px;
+}
+.sem .b {
+  color: var(--blu);
+}
+.sem .g {
+  color: var(--grn);
+}
+.sem .a {
+  color: var(--amb);
+}
+.sem .math {
+  font-size: 21px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  padding: 8px 14px;
+  margin: 4px 0 10px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.sem .eq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+.sem .fr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  vertical-align: middle;
+}
+.sem .fr > span:last-child {
+  border-top: 2px solid currentColor;
+  padding-top: 2px;
+  margin-top: 2px;
+  min-width: 100%;
+  text-align: center;
+}
+.sem .tb {
+  border-collapse: collapse;
+  margin: 2px 0 10px;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  font-size: 18px;
+}
+.sem .tb th,
+.sem .tb td {
+  padding: 5px 14px;
+  text-align: center;
+  border: 1px solid var(--ink);
+  white-space: nowrap;
+}
+.sem .tb thead th {
+  font-size: 15px;
+}
+.sem .tb tbody th {
+  text-align: start;
+}
+.sem .tb td {
+  font-weight: 700;
+}
+.sem .ans {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  border-left: 6px solid var(--grn);
+  background: var(--bg);
+  padding: 8px 14px;
+  margin: 4px 0 10px;
+}
+.snav {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.snav button {
+  flex: 1;
+  min-height: 44px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.snav button.go {
+  background: var(--cap);
+  color: #1c1c1a;
+}
+.snav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+.sst button:focus-visible,
+.snav button:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
 }
