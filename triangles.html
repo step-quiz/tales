@@ -6,7 +6,7 @@
 <title>Resoldre triangles semblants</title>
 <meta name="description" content="Eina per al professorat de matemàtiques que construeix pas a pas figures de triangles semblants (Tales, papallona, mirall, encadenar, triangles paral·lels lliures), detecta els triangles, els angles rectes i les semblances, i dibuixa la figura amb longituds exactes. Després es trien les dades de l'alumne i un motor exacte comprova si l'exercici es pot resoldre amb Pitàgores i semblança. Finalment genera un full A4 editable amb l'enunciat i la solució redactada, per descarregar amb solució o sense.">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r152 · 2026-12-09">
+<meta name="build" content="r153 · 2026-12-09">
 <link rel="canonical" href="https://tales.step-quiz.net/triangles.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@ main.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding
 #fig .lt{font-weight:700;font-size:17px;fill:var(--acc)}
 #fig .lv{font-size:14px;fill:var(--ink)}
 #fig .gv{font-size:14px;font-weight:700;fill:var(--ink)}
-#fig .un{font-size:17px;font-style:italic;font-weight:700;fill:var(--unk)}
+#fig .un{font-size:17px;font-style:italic;font-weight:400;fill:var(--unk)}
 #fig .bad{font-size:15px;font-weight:700;fill:var(--err)}
 #fig .sol{font-size:14px;font-weight:700;fill:var(--ok)}
 #fig .dim{stroke:var(--mut);stroke-width:1.2}
@@ -223,7 +223,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <label class="chk"><input type="checkbox" id="showSol"> Mostra els valors de les incògnites</label>
 </div></details>
 <details class="acc"><summary>Llegenda</summary><div class="accb">
-<p class="hint"><b style="color:var(--ink)">12</b> dada · <b style="color:var(--unk)"><i>a</i></b> incògnita que es pot deduir · <b style="color:var(--err)">?</b> no es pot deduir · cota amb ralles: costat sencer donat</p>
+<p class="hint"><b style="color:var(--ink)">12</b> dada · <span style="color:var(--unk)"><i>a</i></span> incògnita que es pot deduir · <b style="color:var(--err)">?</b> no es pot deduir · cota amb ralles: costat sencer donat</p>
 </div></details>
 </div>
 <div id="pSh" hidden>
@@ -727,7 +727,7 @@ const SHEET_CSS=`.pg{background:#fff;color:#111;font:15px/1.5 "Tinos","Times New
 .pg .ln{stroke:#111;stroke-width:2.2;fill:none;stroke-linecap:round}.pg .rt,.pg .pm{stroke:#111;stroke-width:1.4;fill:none}.pg .dot{fill:#111}
 .pg text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;font-family:inherit}
 .pg .lt{font-weight:700;font-size:17px;fill:#111}.pg .lv,.pg .gv{font-size:14px;fill:#111}.pg .gv{font-weight:700}
-.pg .un{font-size:15px;font-style:italic;font-weight:700;fill:#595959}.pg .sol{font-size:14px;font-weight:700;fill:#166534}.pg .bad{font-size:15px;fill:#b91c1c;font-weight:700}.pg .dim{stroke:#555;stroke-width:1.2}`;
+.pg .un{font-size:15px;font-style:italic;font-weight:400;fill:#595959}.pg .sol{font-size:14px;font-weight:700;fill:#166534}.pg .bad{font-size:15px;fill:#b91c1c;font-weight:700}.pg .dim{stroke:#555;stroke-width:1.2}`;
 {const el=document.createElement('style');el.textContent=SHEET_CSS;document.head.appendChild(el)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 st.sh={head:true,qJust:true,qTot:false,qSim:false,solFig:true};st.ov={};
