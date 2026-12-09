@@ -88,5 +88,18 @@ ok(!/flatShading/.test(js), 'no flatShading');
   ok(/David Arso Civil/.test(ix), 'index.html: author footer');
   ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(ix), 'index.html: no identifier named claude');
 }
+// r150: triangles.html = second sub-project (similar-triangle exercise generator), one self-contained file linked from index.html
+{
+  const tr = fs.readFileSync(new URL('../triangles.html', import.meta.url).pathname, 'utf8'),
+    tb = (tr.match(/<meta name="build" content="r(\d+)/) || [])[1],
+    ix2 = fs.readFileSync(new URL('../index.html', import.meta.url).pathname, 'utf8');
+  ok(/href="triangles\.html"/.test(ix2), 'index.html links triangles.html');
+  ok(tb === buildNum, 'triangles.html build equals escenes.html (r' + tb + ')');
+  ok(!/claude/i.test(tr), 'triangles.html: no "claude" anywhere (no viewer API, no identifier)');
+  ok(!/localStorage|sessionStorage|indexedDB|alert\(|confirm\(|prompt\(|api\.anthropic\.com/.test(tr), 'triangles.html: no storage / dialogs / forbidden APIs');
+  const th = [...tr.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map(m => m[1]);
+  ok(th.every(h => ['https://fonts.googleapis.com', 'https://tales.step-quiz.net'].includes(h)), 'triangles.html: external hosts allowed: ' + [...new Set(th)].join(', '));
+  tr.match(/<script>([\s\S]*?)<\/script>/g).forEach((b, i) => { try { new Function(b.replace(/^<script>|<\/script>$/g, '')); ok(true, 'triangles.html: script ' + i + ' parses'); } catch (e) { ok(false, 'triangles.html: script ' + i + ' parse error ' + e.message); } });
+}
 if (fails.length) { console.log('\nFAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('\nall static checks passed');

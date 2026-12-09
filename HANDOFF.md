@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v85 (build r149)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v86 (build r150)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -72,6 +72,7 @@ tick clamps `goal.az` to ±1.25 on tab 0 (street side of the houses). `exemple0.
   were compact at every zoom): compact only below min(.9 x label, 24 px), full above min(1.05 x label, 27 px), so a
   short but visible cote shows its value (the label may overhang the line; midesLabels keeps labels apart) (`.lb.md`: 12.5 px, weight 500, padding 0 4px, height 19 px). Owner: no action on tap.
 - **Scene page chrome (r123):** `.top` = "Índex" link (index.html; r130: hidden by CSS, shown by app.js only with `?index=1`) + h1 (30 % smaller); author footer `.peu` (operacions pill) fixed from 768 px wide (fitPanel reserves 56 px), in the flow on phones.
+- **Sub-projects (r150):** `index.html` first shows two cards: scenes (this document) and `triangles.html` (self-contained exercise generator, see `docs/TECHNICAL_NOTES_triangles.md`; it shares nothing with `style.css`/`js/*.js`). The cards are views of one page (`#vTriar`, `#vEscenes`); the flags below live in the scenes view.
 - **URL flags (r120; start page r121):** `index.html` is the start page (operacions-style, Apple switches, all OFF by
   default, remembered in localStorage `tales-flags` = the only storage of the project); `escenes.html` reads `URLQ` (cards.js): `tour=1`
   shows Tour (`SHOW_TOUR`), `mides=1` Mides (`SHOW_MIDES`), `distractors=1` surplus data, `index=1` the "Índex" link
