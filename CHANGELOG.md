@@ -285,3 +285,5 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   panel height and `.row #mission.fit {overflow-y:auto; overscroll-behavior:contain}`; stacked layout unchanged. `scrollTop = 0`
   on scene change (setScene) and step change (semShow). Checked: check.mjs; 87 captures r147 vs r148 0 differ; Playwright
   steps 1/5/6/7/8 at 1903x1008, 1280x720, 1000x800 (page height = viewport, card scrolls when longer) and 400x860 (stacked).
+- r149 (`meta build` = "r149 · 2026-12-09"; owner): tab 0 step 6 table transposed: columns Semàfor | Fita, rows Altura / Ombra
+  (heights blue, shadows green); the equation h/4,5 = 1/1,5 unchanged. Checked: check.mjs; step 6 rendered.
