@@ -1,4 +1,4 @@
-# escenes.html + index.html + style.css + js/*.js — Technical Handoff v86 (build r150)
+# escenes.html + index.html + style.css + js/*.js — Technical Handoff v87 (build r154)
 
 Audience: cold-start Claude. **Source of truth = the code (escenes.html, index.html, style.css, js/*.js)**; code wins over this document. This file
 REPLACES v60 and every earlier handoff (they described r1–r100 round by round; that history is in
@@ -17,7 +17,7 @@ REPLACES v60 and every earlier handoff (they described r1–r100 round by round;
 - Rules for a Claude session live in `CLAUDE.md`; this file is the technical reference.
 
 ## 1. What the page is
-Single-file Three.js r128 page (cdnjs with SRI), six indirect-measurement problems for 3r/4t ESO
+Static Three.js r128 page (cdnjs with SRI; `escenes.html` + `style.css` + 24 classic scripts), six indirect-measurement problems for 2n–4t ESO
 (similarity / Thales). The pupil reads the statement card, explores the 3D scene and solves **on paper**
 (draws the 2D scheme, justifies AA, sets up the proportion). Tabs, slugs (`#slug-a|b|c`), builders:
 
@@ -28,9 +28,10 @@ Single-file Three.js r128 page (cdnjs with SRI), six indirect-measurement proble
 | 3 | El bassal | mirall | `buildPuddle` | `V3_` | H = ey·d/e | 19,82 / 23,20 / 18,49 m |
 | 4 | El fanal | fanal | `buildLamp` | `V5_` | H = h(x+s)/s | 5,95 / 7,39 / 4,58 m |
 | 5 | La xemeneia | xemeneia | `buildChimney` | `V4_` | H = (h−e)(1+d/(b−f))+e | 15,83 / 13,63 / 17,05 m |
+| 6 | Al pati de l’Institut | pati | `buildCourt` | `V6_` | H = d·2/gs + w | 3,05 / 2,60 / 3,10 m |
 
 **Index trap:** `sceneIdx`, `CARDS[]`, `SLUGS[]` and the tab buttons' `data-s` use the CODE order
-(0 tree, 1 river, 2 puddle, 3 chimney, 4 lamp); the visible tab order is tree, river, puddle, **lamp (4), chimney (5)**.
+(0 tree, 1 river, 2 puddle, 3 chimney, 4 lamp, 5 court, 6 semàfor); the visible tab order is (0 semàfor), tree, river, puddle, **lamp (4), chimney (5)**, court (6).
 Surplus data (each matches a typical error), shown ONLY with `?distractors=1` since r109 (`DISTRACTORS`, `DX()`): tree–pole distance, 3 m poles (river), total height
 (puddle, chimney). Every number derives from `V1_…V6_` (constants: 3 m river poles; eye/total height 1,68/1,8).
 
@@ -158,7 +159,7 @@ tick clamps `goal.az` to ±1.25 on tab 0 (street side of the houses). `exemple0.
   Card texts reviewed sentence by sentence (r130). Tabs (r128, style.css): six in one row from 768 px (smaller font
   below 1000 px), 2-column grid below 600 px.
 
-## 3. Code map (r112: 22 classic scripts, ~9 100 lines, formatted with Prettier)
+## 3. Code map (24 classic scripts, ~11 500 lines, formatted with Prettier)
 Files in `escenes.html` tag order (= load order = dependency order; one shared global scope, `const`/`let` are shared too; see CLAUDE.md "File layout").
 `core` renderer, scene, lights, retro shader, helpers (`vec3 mat bas add dashLine pink label makeRng tex texRepeat hs vn sm`) ·
 `textures` all `t…` canvas textures, `mkWn` · `sky` `tSk`, `skyGroup`, `updCl`, forest billboards · `buildings` `patch`, `house`, `gable`, `ao`, `damp` ·
@@ -220,6 +221,13 @@ bubble (r62), conversation gestures (r57, off since r81), `greet`/`grStep`, `avt
 ## 4. Systems that bite (invariants)
 - **Seeds.** Layouts use the seeded `rnd()`/`seed` (save/restore `seed` around any new use); people use
   clock-seeded `makeRng` generators. Never add `rnd()` calls inside existing seeded blocks (layouts move).
+  `build()` resets `seed = 1` and the rock list `RK = []` (read by `okz()`: forest, flock, meadow) before every builder (r154):
+  a scene must look the same whichever tab was open before (until r153 tab 1's forest and meadow moved after tabs 2/5).
+- **Stage and card UI (r154).** `#pq` («?», bottom left) replays the pink target mark once `pinkMark.off` (app.js `pqUpd()`;
+  hidden while the mark shows, with Mides on, in tab 0). Side card (`#mission.fit`) gets class `more` while text hides below
+  its fold (`moreUpd()`: scroll + MutationObserver) → sticky «▾ més» cue. `#keys` (visually hidden) lists the canvas keys
+  for screen readers (`aria-describedby="mission keys"`). index.html «Dades A·B·C» → `escenes.html#b` / `#c`
+  (`readHash()` takes a bare variant without choosing a scene), remembered in `tales-flags.variant`.
 - **Shadows**: `cast(points,x,z)` = convex hull of the projection from `sunDir` (parallel) or `lampPos`
   (central, lamp scene). All through `shadow()` (stencil: overlaps never double-darken). No shadows in the
   overcast puddle scene. Firs: `firHull(s,n)`.
@@ -301,6 +309,10 @@ Open:
 3. `tools/` holds only `check.mjs` (static, also run by CI) and `shots.mjs` (renders). The old `check-semafor.mjs` / `render-stats.mjs` no longer exist.
 4. Not seen on a real GPU / touch device: water look in motion, dash widths on phones, Tour on phones.
 5. Pending from earlier rounds: touch scroll-strip design; Tour stop on the chalk mark (lamp).
+6. Audit r153 (owner answers, 18 Dec): approved and still pending — C1 scene registry, C2 per-scene state object,
+   C3 split `walkPose`, C4 history out of comments, C6 split + test triangles.html, D2 shorter HANDOFF, U2 phone data bar,
+   U4 shared visual identity, U8 self-hosted fonts, 4:3 wider card (U1 second half). Declined: B2 (vendored three + fallback),
+   C5 (ESLint/acorn in CI), P2–P6 (new scenes), A1–A3 (.ggb export, offline, translations).
 
 ## 6. Verification (run before every delivery)
 ```

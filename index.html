@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tales i Pitàgores</title>
+<title>Mesurar indirectament</title>
 <meta name="description" content="Teorema de Tales i semblança: escenes 3D de mesura indirecta i un generador d’exercicis de triangles semblants.">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r153 · 2026-12-09">
+<meta name="build" content="r154 · 2026-12-18">
 <link rel="canonical" href="https://tales.step-quiz.net/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <style>
@@ -19,7 +19,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 .tit{text-align:center;margin-bottom:26px}
 .tit h1{margin:0;font-size:38px;font-weight:800;color:#0f172a;display:flex;align-items:center;justify-content:center;gap:10px;animation:puja .5s var(--corba) .1s both}
 .tit h1 span.ic{font-size:44px;line-height:1}
-.tit p{margin:2px 0 0;font-size:19px;color:#3486e4;animation:puja .5s var(--corba) .25s both}
+.tit p{margin:2px 0 0;font-size:19px;color:#1a66c9;animation:puja .5s var(--corba) .25s both}
 .panel{width:340px;max-width:100%;background:#eff6ff;border:1px solid var(--border-heavy);border-radius:16px;box-shadow:0 10px 25px -5px rgba(0,0,0,.05);padding:10px 22px 22px;animation:puja .3s var(--corba) .45s both}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-heavy);font-size:18px;font-weight:600;cursor:pointer}
 .fila:last-of-type{border-bottom:0}
@@ -48,6 +48,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 .col{width:340px;max-width:100%;display:flex;flex-direction:column;align-items:center}
 .col h2{margin:0 0 10px;font-size:21px;font-weight:800;color:#0f172a;text-align:center}
 .col .panel{width:100%}
+/* dataset A/B/C: segmented radio group (whole class gets the same set) */
+.var{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-heavy);font-size:18px;font-weight:600}
+.var fieldset{display:flex;border:0;margin:0;padding:2px;border-radius:9px;background:#e2e8f0}
+.var label{position:relative}
+.var input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.var label span{display:block;min-width:40px;padding:6px 0;border-radius:7px;text-align:center;font-size:16px;font-weight:700;color:var(--text-soft);cursor:pointer}
+.var input:checked+span{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.2)}
+.var input:focus-visible+span{outline:3px solid var(--accent);outline-offset:1px}
 .desc{margin:12px 0 0;padding:13px 0 0;font-size:16px;line-height:1.45;color:var(--text-soft)}
 .col .info{width:100%}
 @media (max-width:760px){.cols{flex-direction:column;align-items:center}}
@@ -56,8 +64,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 .peu{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:5px 16px 5px 7px;border:1px solid var(--border-light);border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 8px 24px -10px rgba(15,23,42,.3),0 1px 3px rgba(15,23,42,.08);color:var(--text-soft);font-size:13px;line-height:1.3;white-space:nowrap}
 .peu a{color:inherit}
 .peu strong{color:var(--text-main)}
-.peu-cc{flex:none;display:block;background:var(--border-light);width:62px;height:22px;overflow:hidden;border-radius:4px;line-height:0}
-.peu-cc img{display:block;width:62px;height:22px;border:0;font-size:0}
+.peu-cc{flex:none;display:block;padding:0 7px;height:22px;border-radius:4px;background:#2f3a45;color:#fff!important;font:700 10.5px/22px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .peu-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.peu-llicencies{display:none}}
 @media (max-width:560px){.peu{font-size:12px;gap:8px;padding-right:12px}.peu-dept{display:none}.tit h1{font-size:30px}}
@@ -69,18 +76,19 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <h1><span class="ic" aria-hidden="true">📐</span>Mesurar indirectament</h1>
 <p>Teorema de Tales</p>
 </header>
-<div class="cols">
+<main class="cols">
 <section class="col" aria-labelledby="hEsc">
-<h2 id="hEsc">Escenes de mesura indirecta</h2>
-<main class="panel">
+<h2 id="hEsc">Triangles semblants. Esquema i resolució</h2>
+<div class="panel">
 <label class="fila" title="Comença amb un problema resolt pas a pas (el semàfor)">Exemple inicial resolt<input class="sw" type="checkbox" role="switch" name="initial_example"></label>
 <label class="fila" title="Visita guiada de cada escena">Tour<input class="sw" type="checkbox" role="switch" name="tour"></label>
 <label class="fila" title="Mostra a l’escena les mides de la fitxa">Mides<input class="sw" type="checkbox" role="switch" name="mides"></label>
 <label class="fila" title="La fitxa afegeix dades que no calen">Dades sobrants<input class="sw" type="checkbox" role="switch" name="distractors"></label>
 <label class="fila" title="Mostra a l’escena un botó per tornar a aquesta pàgina">Enllaç a índex<input class="sw" type="checkbox" role="switch" name="index"></label>
+<div class="var" title="Joc de dades de totes les escenes (el mateix per a tot el grup)"><span id="lVar">Dades</span><fieldset aria-labelledby="lVar"><label><input type="radio" name="variant" value="a" checked><span>A</span></label><label><input type="radio" name="variant" value="b"><span>B</span></label><label><input type="radio" name="variant" value="c"><span>C</span></label></fieldset></div>
 <a class="go" id="go" href="escenes.html">Començar</a>
 <button class="cp" id="cp" type="button">Copia l’enllaç</button>
-</main>
+</div>
 <details class="info">
 <summary>Més informació</summary>
 <dl>
@@ -89,20 +97,21 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
 <dt>Mides</dt><dd>Afegeix a l’escena un botó que hi dibuixa les mides de la fitxa i marca la incògnita amb «?».</dd>
 <dt>Dades sobrants</dt><dd>La fitxa afegeix dades que no calen per resoldre el problema.</dd>
 <dt>Enllaç a índex</dt><dd>Afegeix a l’escena un botó «Índex» que torna a aquesta pàgina.</dd>
+<dt>Dades</dt><dd>Cada escena té tres jocs de dades (A, B i C). El que triïs val per a totes les escenes i per a tot el grup.</dd>
 </dl>
 </details>
 </section>
 <section class="col" aria-labelledby="hTri">
-<h2 id="hTri">Resoldre triangles semblants</h2>
+<h2 id="hTri">Tales i Pitàgores</h2>
 <div class="panel">
 <p class="desc" style="margin-top:6px">Generador d’exercicis: construeix la figura, tria les dades i obté el full A4 amb la solució.</p>
 <a class="go" id="go2" href="triangles.html">Començar</a>
 <button class="cp" id="cp2" type="button">Copia l’enllaç</button>
 </div>
 </section>
-</div>
+</main>
 <footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
-<a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="62" height="22"></a>
+<a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" title="Llicència CC BY-NC-SA 4.0">CC BY-NC-SA</a>
 <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
 </footer>
 <script>
@@ -113,12 +122,15 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
     sw = FL.map(k => document.querySelector('input[name="' + k + '"]')),
     go = document.getElementById("go"),
     cp = document.getElementById("cp"),
-    hm = location.hash.slice(1).match(/^(arbre|riu|mirall|xemeneia|fanal|pati)-[abc]$/);
+    vr = [...document.querySelectorAll('input[name="variant"]')],
+    hm = location.hash.slice(1).match(/^(arbre|riu|mirall|xemeneia|fanal|pati)-([abc])$/);
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
   } catch (_) {}
   sw.forEach((s, i) => (s.checked = ON.includes(FL[i]) ? saved[FL[i]] !== 0 : saved[FL[i]] === 1)); /* default OFF, except ON[] */
+  const v0 = hm ? hm[2] : saved.variant; /* dataset: A by default; a scene hash on this page wins */
+  vr.forEach(r => (r.checked = r.value === (["a", "b", "c"].includes(v0) ? v0 : "a")));
   function upd() {
     const p = new URLSearchParams(),
       st = {};
@@ -126,13 +138,17 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#f8fafc;color:var(--
       st[FL[i]] = s.checked ? 1 : 0;
       if (s.checked) p.set(FL[i], "1");
     });
-    const q = p.toString();
-    go.href = "escenes.html" + (q ? "?" + q : "") + (hm ? "#" + hm[0] : ""); /* r147: initial_example=1 opens tab 0 first */
+    const q = p.toString(),
+      v = (vr.find(r => r.checked) || vr[0]).value;
+    st.variant = v;
+    /* escenes.html reads "#b" as dataset B without choosing a scene (readHash); a scene hash on this page keeps its scene */
+    go.href = "escenes.html" + (q ? "?" + q : "") + (hm ? "#" + hm[1] + "-" + v : v !== "a" ? "#" + v : ""); /* initial_example=1 opens tab 0 first */
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch (_) {}
   }
   sw.forEach(s => s.addEventListener("change", upd));
+  vr.forEach(r => r.addEventListener("change", upd));
   function copia(btn, a) {
     btn.addEventListener("click", () => {
       const t = new URL(a.getAttribute("href"), location.href).href,

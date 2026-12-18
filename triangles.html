@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resoldre triangles semblants</title>
-<meta name="description" content="Eina per al professorat de matemàtiques que construeix pas a pas figures de triangles semblants (Tales, papallona, mirall, encadenar, triangles paral·lels lliures), detecta els triangles, els angles rectes i les semblances, i dibuixa la figura amb longituds exactes. Després es trien les dades de l'alumne i un motor exacte comprova si l'exercici es pot resoldre amb Pitàgores i semblança. Finalment genera un full A4 editable amb l'enunciat i la solució redactada, per descarregar amb solució o sense.">
+<title>Tales i Pitàgores · Mesurar indirectament</title>
+<meta name="description" content="Eina per al professorat de matemàtiques que construeix pas a pas figures de triangles semblants (Tales, papallona, mirall, encadenar, triangles paral·lels lliures), detecta els triangles, els angles rectes i les semblances, i dibuixa la figura amb longituds exactes. Després es trien les dades de l’alumne i un motor exacte comprova si l’exercici es pot resoldre amb Pitàgores i semblança. Finalment genera un full A4 editable amb l’enunciat i la solució redactada, per descarregar amb solució o sense.">
 <meta name="author" content="David Arso Civil">
-<meta name="build" content="r153 · 2026-12-09">
+<meta name="build" content="r154 · 2026-12-18">
 <link rel="canonical" href="https://tales.step-quiz.net/triangles.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 /* VOICE: calm, exact teacher's tool. IDEA: a drafting table - the figure fills the desk, tools in a side drawer.
    PICTURE: the figure, filling the viewport. COLOUR: paper white / graphite, one blue accent, dark-grey unknowns.
    TYPE: Tinos (Times New Roman metrics). LAYOUT: one screen, no page scroll on desktop; side panel with accordions; bottom drawer with tables. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b2230,#e7e9ee);--mut:light-dark(#5c6576,#9aa2b2);--line:light-dark(#dde0e6,#2d323c);--acc:light-dark(#1d5fd1,#7fa8ff);--accs:light-dark(#e8effc,#1e2a44);--warn:light-dark(#b45309,#fbbf24);--unk:light-dark(#595959,#ddd);--err:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b2230,#e7e9ee);--mut:light-dark(#5c6576,#9aa2b2);--line:light-dark(#dde0e6,#2d323c);--acc:light-dark(#1d5fd1,#7fa8ff);--onacc:light-dark(#fff,#121418);--accs:light-dark(#e8effc,#1e2a44);--warn:light-dark(#b45309,#fbbf24);--unk:light-dark(#595959,#ddd);--err:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Tinos","Times New Roman",Times,serif;overflow-x:clip}
@@ -43,9 +43,9 @@ main.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding
 </style>
 <header class="top">
 <a class="home" href="index.html" title="Torna a l’índex">← Índex</a>
-<h1>Tales i Pitàgores <span>· generador d'exercicis</span></h1>
+<h1>Tales i Pitàgores <span>· generador d’exercicis</span></h1>
 <nav class="tabs" role="tablist" aria-label="Passos"><button role="tab" id="tabFig" aria-selected="true">1 · Figura</button><button role="tab" id="tabDat" aria-selected="false">2 · Dades</button><button role="tab" id="tabSh" aria-selected="false">3 · Full</button></nav>
-<span class="step" id="stepBadge">Pas 1 de 4 · figura</span>
+<span class="step" id="stepBadge">Pas 1 de 3 · figura</span>
 </header>
 <main class="app">
 <style>
@@ -127,13 +127,13 @@ ol.steps li:hover,ol.steps li.on{border-color:var(--acc);background:var(--accs)}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{padding:8px;text-align:center;font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
-.seg input:checked+label{background:var(--acc);color:#fff}
+.seg input:checked+label{background:var(--acc);color:var(--onacc)}
 .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-3px}
 select,input[type=number],input[type=text],button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px}
 button{cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
 .chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px;cursor:pointer}
@@ -171,7 +171,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="gSim" class="abc" hidden>
 <label>sobre la base<input type="number" id="sa" min="1" max="40"></label>
 <label>paral·lel<input type="number" id="sb" min="1" max="40"></label>
-<label>sobre l'obliqua<input type="number" id="sc" min="1" max="40"></label>
+<label>sobre l’obliqua<input type="number" id="sc" min="1" max="40"></label>
 </div>
 <div class="row"><label class="lab">Escala inicial<select id="scale"><option>1</option><option>2</option><option>3</option></select></label><button id="reset" style="align-self:end">Comença de nou</button></div>
 <p class="hint">Canviar el triangle de partida reinicia la construcció.</p>
@@ -184,7 +184,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </div>
 <div class="box" id="mvBox" hidden>
 <p class="hint" id="mvHelp"></p>
-<div class="row"><label class="lab" id="srcWrap">Triangle d'origen<select id="src"></select></label><label class="lab" id="nWrap">Vèrtex<select id="encSel"></select></label><label class="lab" id="kWrap">Raó<select id="kSel"></select></label></div>
+<div class="row"><label class="lab" id="srcWrap">Triangle d’origen<select id="src"></select></label><label class="lab" id="nWrap">Vèrtex<select id="encSel"></select></label><label class="lab" id="kWrap">Raó<select id="kSel"></select></label></div>
 <div class="nav"><button id="cPrev" aria-label="Opció anterior">‹</button><span id="cNum" aria-live="polite"></span><button id="cNext" aria-label="Opció següent">›</button></div>
 <div class="cinfo" id="cInfo"></div>
 <div class="row"><button id="cCancel">Cancel·la</button><button class="pri" id="cAdd">Afegeix</button></div>
@@ -192,10 +192,10 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </div></details>
 <details class="acc" open><summary>Construcció</summary><div class="accb">
 <ol class="cons" id="cons"></ol>
-<div class="row"><button id="undo">Desfés l'últim</button></div>
+<div class="row"><button id="undo">Desfés l’últim</button></div>
 </div></details>
-<details class="acc"><summary>A l'atzar</summary><div class="accb">
-<div class="row"><label class="lab">Moviments<select id="rN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button class="pri" id="rand" style="align-self:end">Construeix a l'atzar</button></div>
+<details class="acc"><summary>A l’atzar</summary><div class="accb">
+<div class="row"><label class="lab">Moviments<select id="rN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button class="pri" id="rand" style="align-self:end">Construeix a l’atzar</button></div>
 </div></details>
 <details class="acc"><summary>Opcions</summary><div class="accb">
 <label class="chk"><input type="checkbox" id="fracs"> Permet longituds fraccionàries</label>
@@ -213,7 +213,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="pDat" hidden>
 <div id="dStat" class="stat"></div>
 <details class="acc" open><summary>Tria de dades</summary><div class="accb">
-<p class="hint">Clica un tram a la figura per fer-lo dada o treure'l. Els costats sencers es marquen al calaix «Segments», sota la figura.</p>
+<p class="hint">Clica un tram a la figura per fer-lo dada o treure’l. Els costats sencers es marquen al calaix «Segments», sota la figura.</p>
 <button class="pri" id="dProp">Proposa dades mínimes</button>
 <label class="chk"><input type="checkbox" id="sideData" checked> La proposta pot incloure costats sencers</label>
 <div class="row"><button id="dClear">Cap dada</button><button id="dAll">Tots els trams</button></div>
@@ -231,14 +231,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <button id="dlNo" hidden>Descarrega sense solució</button>
 <button class="pri" id="dlSol" hidden>Descarrega amb solució</button>
 <button id="dlSvg" hidden>Descarrega la figura (SVG)</button>
-<div class="row" id="cpRow"><button id="cpNo">Copia l'HTML sense solució</button><button id="cpSol">Copia l'HTML amb solució</button></div>
+<div class="row" id="cpRow"><button id="cpNo">Copia l’HTML sense solució</button><button id="cpSol">Copia l’HTML amb solució</button></div>
 <button id="prNo" hidden>Imprimeix sense solució</button>
 <button id="prSol" hidden>Imprimeix amb solució</button>
-<button id="cpTxt">Copia el text de l'enunciat</button>
+<button id="cpTxt">Copia el text de l’enunciat</button>
 <p class="hint" id="dlMsg" aria-live="polite"></p>
 </div></details>
 <details class="acc" open><summary>Textos</summary><div class="accb">
-<p class="hint">Clica qualsevol text del full (títol, enunciat, preguntes, passos de la solució) i edita'l directament. Els textos editats queden marcats amb una ratlla taronja a l'esquerra.</p>
+<p class="hint">Clica qualsevol text del full (títol, enunciat, preguntes, passos de la solució) i edita’l directament. Els textos editats queden marcats amb una ratlla taronja a l’esquerra.</p>
 <button id="shRestore">Restaura els textos automàtics</button>
 </div></details>
 <details class="acc"><summary>Contingut</summary><div class="accb">
@@ -554,7 +554,7 @@ function panels(g,msgs){
   $('#sims').innerHTML=g.groups.length?g.groups.map((ids,gi)=>{let par=0,ang=0;
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)(g.tris[ids[i]].dirs===g.tris[ids[j]].dirs)?par++:ang++;
     return `<div class="grpbox"><b class="f">Forma ${gi+1}</b> · ${shapeTxt(g,g.tris[ids[0]])}<br>${ids.map(i=>`<span data-ti="${i}" class="hv">${NM.tri(g.tris[i])}</span>`).join(', ')}<br><span class="pill par">${par} parelles amb costats paral·lels</span>${ang?`<span class="pill">${ang} creuades${st.cross?'':' (desactivades)'}</span>`:''}</div>`}).join(''):'<p class="na">Encara no hi ha triangles semblants.</p>';
-  $('#stab').innerHTML='<tr><th>'+(NM.L?'Tram':'Tram (passa-hi el ratolí per veure\'l)')+'</th><th class="n">Longitud</th></tr>'+g.pieces.map((p,i)=>`<tr data-fm="${i}"><td><b>${NM.L?sname(g,p.a,p.b):'tram '+(i+1)}</b></td><td class="n">${lstr(p)}</td></tr>`).join('');
+  $('#stab').innerHTML='<tr><th>'+(NM.L?'Tram':'Tram (passa-hi el ratolí per veure’l)')+'</th><th class="n">Longitud</th></tr>'+g.pieces.map((p,i)=>`<tr data-fm="${i}"><td><b>${NM.L?sname(g,p.a,p.b):'tram '+(i+1)}</b></td><td class="n">${lstr(p)}</td></tr>`).join('');
 }
 function consList(){
   const K=k=>nmK(k),T=i=>'T'+(i+1),Lt=st.ptLet;
@@ -570,7 +570,7 @@ function consList(){
 }
 
 /* ===== move editor ===== */
-const HELP={tales:'Triangle encaixat: mateix vèrtex, costat oposat paral·lel.',pap:'Triangle girat 180° pel vèrtex (posició de papallona).',mir:'Simètric respecte d\'un costat (en mode rectangles, d\'un catet): surt un isòsceles.',enc:'Nou triangle amb el vèrtex en un extrem de la figura, allargant-ne una recta.',lli:'Triangle semblant sense cap vèrtex compartit: només costats paral·lels.'};
+const HELP={tales:'Triangle encaixat: mateix vèrtex, costat oposat paral·lel.',pap:'Triangle girat 180° pel vèrtex (posició de papallona).',mir:'Simètric respecte d’un costat (en mode rectangles, d’un catet): surt un isòsceles.',enc:'Nou triangle amb el vèrtex en un extrem de la figura, allargant-ne una recta.',lli:'Triangle semblant sense cap vèrtex compartit: només costats paral·lels.'};
 function openMv(t){st.mv=t;st.ci=0;
   document.querySelectorAll('#mvBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));
   $('#mvBox').hidden=false;$('#mvHelp').textContent=HELP[t];
@@ -596,7 +596,7 @@ function render(){
   else{
     g=geom(st.cons,true);letters(g);
     if(st.mode==='sim'){const{a,b,c}=st,an=[(a*a+c*c-b*b)/(2*a*c),(a*a+b*b-c*c)/(2*a*b),(b*b+c*c-a*a)/(2*b*c)].map(x=>Math.acos(x)*180/Math.PI);
-      if(an.some(x=>Math.abs(x-90)<10))msgs.push(['w','Un angle del triangle de partida s\'acosta a 90°: semblarà recte i pot confondre.'])}
+      if(an.some(x=>Math.abs(x-90)<10))msgs.push(['w','Un angle del triangle de partida s’acosta a 90°: semblarà recte i pot confondre.'])}
     if(legib(g)<LEG)msgs.push(['w','Hi ha punts o trams molt junts: la figura pot costar de llegir.']);
     if(!g.pieces.every(p=>!p.len||p.len.d===1n))msgs.push(['w','Hi ha longituds fraccionàries.']);
   }
@@ -770,7 +770,7 @@ const qeq1=x=>x.n===x.d;
 function sheetFig(D,solv){const{g,giv,gp,xn,C}=D,lab={};
   g.pieces.forEach((p,i)=>{if(!p.len)return;if(gp.has(i))lab[i]={t:qstr(p.len),c:'gv'};else if(solv)lab[i]={t:qstr(p.len),c:'sol'};else lab[i]=C.K.val([i])!==null?{t:U(xn[i]),c:'un'}:{t:'?',c:'bad'}});
   const r=figMarkup(g,null,{lab,dims:giv.filter(i=>!i.piece).map(i=>({a:i.a,b:i.b,t:qstr(i.len)})),hl:[],noHit:true},460);
-  return `<svg viewBox="${r.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figura de l'exercici">${r.body}</svg>`}
+  return `<svg viewBox="${r.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figura de l’exercici">${r.body}</svg>`}
 function listX(n){const a=Array.from({length:n},(_,i)=>'<i>'+U(i+1)+'</i>');if(n===1)return a[0];if(n<=5)return a.slice(0,-1).join(', ')+' i '+a[n-1];return a[0]+', '+a[1]+', …, '+a[n-1]}
 let AUTO={},STALE=0;
 function TX(key,auto){AUTO[key]=auto;const o=st.ov[key];if(o){if(o.auto===auto)return{h:o.html,ed:true};delete st.ov[key];STALE++}return{h:auto,ed:false}}
@@ -783,7 +783,7 @@ function buildSheet(D){
   const intro=['A la figura, totes les línies són segments rectes.'];
   if(hasRight)intro.push('Els angles marcats amb un quadradet són rectes.');
   intro.push(st.parMk?'Els segments marcats amb les mateixes fletxes són paral·lels.':'Els segments que a la figura es veuen paral·lels ho són.');
-  intro.push('Les longituds estan expressades en unitats (u)'+(giv.some(i=>!i.piece)?'; les cotes amb ralles indiquen la longitud d\'un costat sencer':'')+'.');
+  intro.push('Les longituds estan expressades en unitats (u)'+(giv.some(i=>!i.piece)?'; les cotes amb ralles indiquen la longitud d’un costat sencer':'')+'.');
   const qs=[`Troba les longituds ${listX(nU)} dels trams que no tenen mesura.`];
   if(o.qJust)qs.push(st.mode==='right'?'Per a cada longitud, indica quin triangle o quina parella de triangles has fet servir i si has aplicat el teorema de Pitàgores o la semblança de triangles.':'Per a cada longitud, indica quina parella de triangles semblants has fet servir i quina és la raó de semblança.');
   if(qTot)qs.push('Calcula la longitud total de tots els segments de la figura.');
@@ -796,7 +796,7 @@ function buildSheet(D){
   let extra='';
   if(qTot){const tot=g.pieces.reduce((a,p)=>qa(a,p.len),ZERO);extra+=ED('h3','toth','Longitud total')+ED('p','totp',`Sumant tots els trams: ${g.pieces.map(p=>qstr(p.len)).join(' + ')} = <b>${qstr(tot)} u</b>.`)}
   if(o.qSim)extra+=ED('h3','simh','Triangles semblants')+ED('p','simp','Dins de cada grup, tots els triangles són semblants entre ells:')+'<ul>'+g.groups.map(ids=>`<li>${ids.map(i=>NM.tri(g.tris[i])).join(', ')}</li>`).join('')+'</ul>';
-  const p2=`<article class="pg">${ED('h2','solh','Solució',' style="margin-top:0"')}`+(C.solved?'':'<p><b>Atenció:</b> amb aquestes dades l\'exercici no es pot resoldre del tot.</p>')+
+  const p2=`<article class="pg">${ED('h2','solh','Solució',' style="margin-top:0"')}`+(C.solved?'':'<p><b>Atenció:</b> amb aquestes dades l’exercici no es pot resoldre del tot.</p>')+
     `<ol>${N.map((x,i)=>ED('li','s'+i,`<span class="tg">${x.tag}</span> ${x.html}`)).join('')}</ol>${ED('h3','resh','Resultats')}<div class="res">${tab}`+(o.solFig?`<div class="fg">${sheetFig(D,true)}</div>`:'')+`</div>${extra}</article>`;
   const text=[strip(tH),strip(iH),...qH.map((q,i)=>(i+1)+'. '+strip(q))].join('\n\n');
   return{p1,p2,text,svg:sheetFig(D,false),title:strip(tH)||autoTitle()};
@@ -806,7 +806,7 @@ function renderSh(){
   if(!st.cons.length){$('#pages').innerHTML='';return}
   STALE=0;const D=dataCtx();SH=buildSheet(D);
   const ce=h=>h.replaceAll('{{CE}}','contenteditable="true" spellcheck="false"');
-  $('#shWarn').innerHTML=(D.C.solved?'':'<p class="ko2 note">L\'exercici encara no es pot resoldre amb les dades triades. Torna a «2 · Dades» i afegeix-ne.</p>')+(STALE?`<p class="wa2 note">S'han restaurat ${STALE} textos editats perquè la figura o les dades han canviat.</p>`:'');
+  $('#shWarn').innerHTML=(D.C.solved?'':'<p class="ko2 note">L’exercici encara no es pot resoldre amb les dades triades. Torna a «2 · Dades» i afegeix-ne.</p>')+(STALE?`<p class="wa2 note">S’han restaurat ${STALE} textos editats perquè la figura o les dades han canviat.</p>`:'');
   $('#pages').innerHTML=ce(SH.p1)+'<p class="solnote">Pàgina de la solució · només surt a la versió «amb solució»</p>'+ce(SH.p2);
   ['head','qJust','qTot','qSim','solFig'].forEach(k=>$('#sh_'+k).checked=st.sh[k]);
   $('#sh_qTot').disabled=!D.g.pieces.every(p=>p.len);
@@ -820,7 +820,7 @@ function docHtml(withSol){const S=buildSheet(dataCtx()),clean=h=>h.replaceAll(' 
 ${SHEET_CSS}
 @page{size:A4;margin:14mm}
 @media print{body{background:#fff;padding:0}.bar{display:none}.pg{box-shadow:none;margin:0;padding:0;max-width:none;aspect-ratio:auto;border-radius:0}.pg+.pg{break-before:page}.pg .fg svg{max-height:125mm}.pg .res .fg svg{max-height:95mm}li,tr{break-inside:avoid}}</style></head>
-<body><div class="bar"><button onclick="window.print()">Imprimeix o desa com a PDF</button><span>Mida A4. A la finestra d'impressió, tria «Desa com a PDF» si el vols en PDF.</span></div>
+<body><div class="bar"><button onclick="window.print()">Imprimeix o desa com a PDF</button><span>Mida A4. A la finestra d’impressió, tria «Desa com a PDF» si el vols en PDF.</span></div>
 ${clean(S.p1)}${withSol?clean(S.p2):''}</body></html>`}}
 function svgFile(){const css=SHEET_CSS.split('\n').filter(l=>/\.(ln|rt|dot|lt|lv|gv|un|sol|bad|dim)|text\{/.test(l)).join('\n').replace(/\.pg /g,'');
   return SH.svg.replace('role="img"','role="img" font-family="Tinos, Times New Roman, Times, serif"').replace(/^<svg([^>]*)>/,`<svg$1><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>`)}
@@ -833,17 +833,17 @@ function dlUI(){['#dlNo','#dlSol','#dlSvg','#prNo','#prSol'].forEach(s=>$(s).hid
   $('#dlMsg').textContent='Obre el fitxer descarregat al navegador i prem «Imprimeix o desa com a PDF» (o Ctrl+P).'}
 const shMsg=t=>{$('#dlMsg').textContent=t};
 async function saveFile(name,data){if(!DLS)return;try{await DLS.save({filename:name,data});shMsg('Fitxer desat: '+name)}catch(e){const c=e&&e.code;
-  shMsg(c==='declined'?'Descàrrega cancel·lada.':c==='rate_limited'?'Espera un moment i torna-ho a provar.':'No s\'ha pogut desar el fitxer.')}}
-async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);shMsg(ok)}catch(e){shMsg('No s\'ha pogut copiar: el navegador ho ha bloquejat.')}}
+  shMsg(c==='declined'?'Descàrrega cancel·lada.':c==='rate_limited'?'Espera un moment i torna-ho a provar.':'No s’ha pogut desar el fitxer.')}}
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);shMsg(ok)}catch(e){shMsg('No s’ha pogut copiar: el navegador ho ha bloquejat.')}}
 $('#dlNo').addEventListener('click',()=>{const d=docHtml(false);saveFile(d.name,d.html)});
 $('#dlSol').addEventListener('click',()=>{const d=docHtml(true);saveFile(d.name,d.html)});
 $('#dlSvg').addEventListener('click',()=>{if(SH)saveFile(safeName(SH.title)+' figura.svg',svgFile())});
 function printSheet(withSol){const w=window.open('','_blank');if(!w)return shMsg('El navegador ha bloquejat la finestra.');
   w.document.write(docHtml(withSol).html);w.document.close();w.onload=()=>w.print()}
 $('#prNo').addEventListener('click',()=>printSheet(false));$('#prSol').addEventListener('click',()=>printSheet(true));
-$('#cpNo').addEventListener('click',()=>copyTxt(docHtml(false).html,'HTML sense solució copiat. Enganxa\'l en un fitxer .html.'));
-$('#cpSol').addEventListener('click',()=>copyTxt(docHtml(true).html,'HTML amb solució copiat. Enganxa\'l en un fitxer .html.'));
-$('#cpTxt').addEventListener('click',()=>{const S=buildSheet(dataCtx());copyTxt(S.text,'Text de l\'enunciat copiat.')});
+$('#cpNo').addEventListener('click',()=>copyTxt(docHtml(false).html,'HTML sense solució copiat. Enganxa’l en un fitxer .html.'));
+$('#cpSol').addEventListener('click',()=>copyTxt(docHtml(true).html,'HTML amb solució copiat. Enganxa’l en un fitxer .html.'));
+$('#cpTxt').addEventListener('click',()=>{const S=buildSheet(dataCtx());copyTxt(S.text,'Text de l’enunciat copiat.')});
 $('#pages').addEventListener('input',e=>{const el=e.target.closest('[data-ed]');if(!el)return;const k=el.dataset.ed;st.ov[k]={auto:AUTO[k],html:el.innerHTML};el.classList.add('ed');$('#shRestore').disabled=false});
 $('#shRestore').addEventListener('click',()=>{st.ov={};render()});
 ['head','qJust','qTot','qSim','solFig'].forEach(k=>$('#sh_'+k).addEventListener('change',e=>{st.sh[k]=e.target.checked;render()}));
@@ -852,7 +852,7 @@ dlUI();
 function setTab(t){st.tab=t;closeMv();
   [['fig','Fig'],['dat','Dat'],['sh','Sh']].forEach(([k,n])=>{$('#tab'+n).setAttribute('aria-selected',t===k);$('#p'+n).hidden=t!==k});
   $('#figwrap').hidden=$('#drawer').hidden=t==='sh';$('#iSh').hidden=t!=='sh';$('#iFig').hidden=t!=='fig';$('#iDat').hidden=t!=='dat';
-  $('#stepBadge').textContent={fig:'Pas 1 de 4 · figura',dat:'Pas 2 de 4 · dades',sh:'Pas 3 de 4 · full A4'}[t];
+  $('#stepBadge').textContent={fig:'Pas 1 de 3 · figura',dat:'Pas 2 de 3 · dades',sh:'Pas 3 de 3 · full A4'}[t];
   renderDrawer();sync();render()}
 const PANES={fig:['tri','sim','trm'],dat:['steps','seg']},PDEF={tri:'Triangles',sim:'Semblances',trm:'Trams',steps:'Cadena de deducció',seg:'Segments'};
 function renderDrawer(){const d=st.drw[st.tab];if(!d)return;

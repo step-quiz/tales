@@ -1,8 +1,8 @@
 :root {
   /* r147 tab 0 (worked example): blue = heights, green = shadows, amber = sun rays and angles */
   --blu: #1f5fbf;
-  --grn: #138a5e;
-  --amb: #c47a00;
+  --grn: #117a54; /* 4.7:1 on the card (was #138a5e, 3.9:1) */
+  --amb: #9a5c00; /* 4.8:1 on the card (was #c47a00, 3.0:1) */
   --ambf: rgba(232, 150, 12, 0.16);
   --mute: #5b6476;
   --bg: #e9e4d6;
@@ -284,6 +284,54 @@ h1 {
 #zm button:active {
   background: #e3c872;
 }
+#pq {
+  display: none; /* app.js pqUpd(): only once the pink target mark has faded */
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font:
+    700 28px/1 "Barlow Condensed",
+    sans-serif;
+  background: #f5f1e5;
+  color: #d0247a;
+  border: 3px solid #1c1c1a;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #1c1c1a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#pq:active {
+  background: #e3c872;
+}
+#stage.flat #pq {
+  display: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.row #mission.fit.more::after {
+  /* the side card hides text below its fold: sticky cue at the bottom (app.js moreUpd) */
+  content: "▾ més";
+  position: sticky;
+  bottom: -12px;
+  display: block;
+  margin: -1.6em -16px -12px;
+  padding: 1.4em 16px 6px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--acc);
+  background: linear-gradient(to bottom, transparent, var(--card) 55%);
+  pointer-events: none;
+}
 #tb,
 #mb {
   display: none; /* r124: shown by app.js only with ?tour=1 / ?mides=1 (no flash while the scripts load) */
@@ -535,21 +583,17 @@ h1 {
   color: #1e293b;
 }
 .peu-cc {
+  /* licence badge drawn in CSS (no third-party image request) */
   flex: none;
   display: block;
-  background: #e2e8f0;
-  width: 62px;
+  padding: 0 7px;
   height: 22px;
-  overflow: hidden;
   border-radius: 4px;
-  line-height: 0;
-}
-.peu-cc img {
-  display: block;
-  width: 62px;
-  height: 22px;
-  border: 0;
-  font-size: 0;
+  background: #2f3a45;
+  color: #fff !important;
+  font: 700 10.5px/22px system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .peu-text {
   min-width: 0;

@@ -17,6 +17,7 @@ function setScene(i) {
   mbn.style.display = SHOW_MIDES && i !== 6 ? "block" : "none";
   stage.classList.remove("flat");
   semStep = 0;
+  pqbn.style.display = "none";
   document.getElementById("mission").scrollTop = 0;
   if (i === 6) semCard();
   else document.getElementById("mission").innerHTML =
@@ -83,6 +84,8 @@ function build(i, d) {
   texCache = new Map();
   occluders = [];
   XF = null;
+  RK = []; /* rocks registered by rock(): okz() reads them; a stale list moved tab 1's forest and meadow after other tabs */
+  seed = 1; /* rnd() starts every build from the same state, as on a fresh load */
   flowerList = [];
   flowerMeshes = [];
   fountainSpray = null;
@@ -144,7 +147,7 @@ function sceneFade() {
 }
 window.addEventListener("hashchange", () => {
   const s = readHash();
-  setScene(s === null ? sceneIdx : s);
+  setScene(s === null || (s === 6 && !SHOW_EX0) ? sceneIdx : s); /* tab 0 only with ?initial_example=1, as on load */
 });
 document.getElementById("tabs").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -262,9 +265,24 @@ function midesSet(v) {
       pinkMark.q.style.visibility = "hidden";
     }
   }
+  pqUpd();
   redraw = Math.max(redraw, 2);
 }
 mbn.addEventListener("click", () => midesSet(!midesOn));
+/* "?" button (bottom left of the stage): replays the pink target mark once it has faded; hidden while it shows, with Mides on and in tab 0 */
+const pqbn = document.getElementById("pq");
+function pqUpd() {
+  pqbn.style.display = pinkMark && pinkMark.off && !midesOn && sceneIdx !== 6 ? "block" : "none";
+}
+pqbn.addEventListener("click", () => {
+  if (!pinkMark || midesOn) return;
+  pinkMark.off = 0;
+  pinkMark.t0 = performance.now() - PINK_WAIT * 1000; /* no initial wait: the line starts drawing at once */
+  pinkMark.g.visible = true;
+  pinkMark.q.style.visibility = "";
+  pqbn.style.display = "none";
+  redraw = Math.max(redraw, 2);
+});
 if (SHOW_INDEX) document.querySelector(".top .idx").style.display = "block"; /* r130 */
 if (SHOW_EX0) document.getElementById("tab-6").style.display = "block"; /* r146-r147: tab 0 (worked example) */
 /* r124: Tour / Mides are hidden by CSS until setScene shows them (no flash before the scripts load) */
@@ -287,6 +305,7 @@ function pinkStep() {
     pinkMark.g.visible = false;
     pinkMark.q.style.visibility = "hidden";
     pinkMark.off = 1;
+    pqUpd();
     redraw = Math.max(redraw, 2);
     return;
   }
@@ -651,7 +670,14 @@ function cardFit() {
     side = b.left >= a.right && Math.abs(b.top - a.top) < 4;
   m.style.maxHeight = side ? a.height + "px" : "";
   m.classList.toggle("fit", side);
+  moreUpd();
 }
+function moreUpd() {
+  const m = document.getElementById("mission");
+  m.classList.toggle("more", m.classList.contains("fit") && m.scrollHeight - m.clientHeight - m.scrollTop > 4);
+}
+document.getElementById("mission").addEventListener("scroll", moreUpd, { passive: true });
+if (window.MutationObserver) new MutationObserver(moreUpd).observe(document.getElementById("mission"), { childList: true, subtree: true });
 window.addEventListener("resize", cardFit);
 if (window.ResizeObserver) new ResizeObserver(cardFit).observe(document.querySelector(".panel"));
 

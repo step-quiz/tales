@@ -308,3 +308,22 @@ Newest round last. Keep each entry to what a cold-start Claude needs: what chang
   fallback stack "Times New Roman", Times, serif) in page, sheet, exported HTML and SVG. Unknown-segment letters grey `#333` -> `#595959`
   (black at 65 %; dark theme on screen still `--unk` #ddd). Checked: check.mjs; sheet captured ("paral·lels" renders normally). Not checked: real print.
 - r153 (`meta build` = "r153 · 2026-12-09"; owner): `triangles.html`: unknown-segment letters (`#fig .un`, `.pg .un`, legend) no longer bold (weight 400, italic kept). Checked: check.mjs.
+- r154 (`meta build` = "r154 · 2026-12-18"; owner review of the r153 audit, 33 points: 23 yes / 10 no; first batch of the yes):
+  **B1** `build()` resets `RK = []` and `seed = 1`: tab 1's forest and meadow moved after tabs 2/5 (stale rock list read by `okz()`;
+  reproduced off-line: 47 of 139 background firs and 76–87 % of ~840 meadow cards changed); fresh loads unchanged. **B6** `hashchange`
+  to `#semafor-*` without `?initial_example=1` keeps the current scene (same guard as on load). **B5** `check.mjs`: storage / dialog /
+  network rules now scan `js/*.js` too, paths via `fileURLToPath`, plus doc-fact checks (README slugs + flags, "N classic scripts" in
+  CLAUDE.md/HANDOFF.md, HANDOFF header build, LICENSE files); negative-tested. **U1** side card: class `more` + sticky «▾ més» cue while
+  text hides below the fold (`moreUpd()`). **U6** `#pq` «?» button replays the pink target mark (`pqUpd()`). **U7** `#keys`
+  (screen-reader text, `aria-describedby="mission keys"`); `--grn` #117a54 / `--amb` #9a5c00 (≥4,7:1 on the card); index.html: one
+  `<main>` (was inside a `<section>`), subtitle #1a66c9. **U8 (part)** CC badge drawn in CSS on index/escenes (licensebuttons.net
+  dropped from the allowed hosts); fonts still from Google Fonts (cannot be fetched from the sandbox). **U3** index.html «Dades A·B·C»
+  → `escenes.html#b|#c` (bare variant, `readHash()`), remembered in `tales-flags.variant`. **U4 (names, owner)** site «Mesurar
+  indirectament»; columns «Triangles semblants. Esquema i resolució» (escenes) and «Tales i Pitàgores» (triangles.html, also its
+  `<title>`). **B3** «Pas N de 3». **B4** triangles dark mode: `--onacc` #121418 on #7fa8ff (2,35 → 7,86:1). **U5** ~30 straight
+  apostrophes → `’` in triangles.html texts. **D1/D3/D4/P1** README rewritten (all slugs/flags, 2n–4t ESO), CLAUDE.md/HANDOFF.md facts
+  (24 scripts, ~11 500 lines, tab 6 row, header v87), `LICENSE` (MIT) + `LICENSE-content` (CC BY-NC-SA 4.0), triangles notes
+  rewritten for the repo file (§11, §13). Checked: `check.mjs` all pass; DOM/UI of index, escenes (card, keys, button logic) and
+  triangles in headless Chrome with an inert three.js stand-in (the sandbox cannot load three.js: **3D not seen**, owner to check
+  tab 1 after tab 2, the «?» replay and the «▾ més» cue on a projector). Still pending from the audit: C1, C2, C3, C4, C6, D2, U2,
+  U4 visual identity, U8 fonts, U1 wider card on 4:3.

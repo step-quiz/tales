@@ -6,8 +6,11 @@
 import fs from 'fs';
 import vm from 'vm';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const file = process.argv[2] || new URL('../escenes.html', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: the latter breaks on Windows drive letters and on paths with spaces (%20)
+const here = f => fileURLToPath(new URL(f, import.meta.url));
+const file = process.argv[2] || here('../escenes.html');
 const html = fs.readFileSync(file, 'utf8');
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); else console.log('ok  ', msg); };
@@ -63,12 +66,15 @@ for (const [k, [arr, f, exp]] of Object.entries(EXPECT)) {
 }
 
 ok(!/\b(?:let|const|var|function)\s+claude\b|\bclaude\s*=/.test(js), 'no identifier named claude');
-ok(!/localStorage|sessionStorage|indexedDB|window\.storage|window\.fs\b|api\.anthropic\.com/.test(html), 'no storage / forbidden APIs');
+// html AND js (the scripts live in js/*.js since r112: checking the markup alone missed them)
+ok(!/localStorage|sessionStorage|indexedDB|window\.storage|window\.fs\b|api\.anthropic\.com/.test(html + js), 'no storage / forbidden APIs (escenes.html + js/*.js)');
+ok(!/\b(?:alert|confirm|prompt)\s*\(/.test(html + js), 'no alert / confirm / prompt (escenes.html + js/*.js)');
+ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|importScripts)\b/.test(js) && !/https?:\/\//.test(js.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), 'js/*.js: no network calls and no URLs outside comments');
 const hosts = [...html.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map(m => m[1]);
 // the 3rd host is the page's own canonical URL (<link rel="canonical">, r110), not a dependency
 const allowed = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com', 'https://tales.step-quiz.net',
-  // r123 author footer: licence links + the CC badge image (no scripts)
-  'https://creativecommons.org', 'https://licensebuttons.net', 'https://opensource.org'];
+  // author footer: licence links only (the CC badge is drawn in CSS since r154: no third-party image)
+  'https://creativecommons.org', 'https://opensource.org'];
 ok(hosts.every(h => allowed.includes(h)), 'external hosts allowed: ' + [...new Set(hosts)].join(', '));
 ok(/three\.js\/r128\/three\.min\.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1\/ey98U3t2vZ0qQ=="/.test(html), 'three.js r128 with SRI');
 const bs = html.match(/<meta name="build" content="([^"]+)"/);
@@ -79,7 +85,7 @@ ok(!/flatShading/.test(js), 'no flatShading');
 // r120/r121: index.html = the start page (flags: Apple-style switches, all OFF by default, remembered in localStorage
 // "tales-flags": the project's only storage, owner request r121); it opens escenes.html with ?tour/?mides/?distractors
 {
-  const ix = fs.readFileSync(new URL('../index.html', import.meta.url).pathname, 'utf8'),
+  const ix = fs.readFileSync(here('../index.html'), 'utf8'),
     ib = (ix.match(/<meta name="build" content="r(\d+)/) || [])[1];
   ok(/escenes\.html/.test(ix), 'index.html (start page) links escenes.html');
   ok(ib === buildNum, 'index.html build equals escenes.html (r' + ib + ')');
@@ -90,9 +96,9 @@ ok(!/flatShading/.test(js), 'no flatShading');
 }
 // r150: triangles.html = second sub-project (similar-triangle exercise generator), one self-contained file linked from index.html
 {
-  const tr = fs.readFileSync(new URL('../triangles.html', import.meta.url).pathname, 'utf8'),
+  const tr = fs.readFileSync(here('../triangles.html'), 'utf8'),
     tb = (tr.match(/<meta name="build" content="r(\d+)/) || [])[1],
-    ix2 = fs.readFileSync(new URL('../index.html', import.meta.url).pathname, 'utf8');
+    ix2 = fs.readFileSync(here('../index.html'), 'utf8');
   ok(/href="triangles\.html"/.test(ix2), 'index.html links triangles.html');
   ok(tb === buildNum, 'triangles.html build equals escenes.html (r' + tb + ')');
   ok(!/claude/i.test(tr), 'triangles.html: no "claude" anywhere (no viewer API, no identifier)');
@@ -100,6 +106,19 @@ ok(!/flatShading/.test(js), 'no flatShading');
   const th = [...tr.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map(m => m[1]);
   ok(th.every(h => ['https://fonts.googleapis.com', 'https://tales.step-quiz.net'].includes(h)), 'triangles.html: external hosts allowed: ' + [...new Set(th)].join(', '));
   tr.match(/<script>([\s\S]*?)<\/script>/g).forEach((b, i) => { try { new Function(b.replace(/^<script>|<\/script>$/g, '')); ok(true, 'triangles.html: script ' + i + ' parses'); } catch (e) { ok(false, 'triangles.html: script ' + i + ' parse error ' + e.message); } });
+}
+// r154: documents that state derived facts must not drift from the code
+{
+  const rd = f => (fs.existsSync(here(f)) ? fs.readFileSync(here(f), 'utf8') : '');
+  const readme = rd('../README.md'), cl = rd('../CLAUDE.md'), ho = rd('../HANDOFF.md');
+  const slugs = ((js.match(/const SLUGS\s*=\s*\[([^\]]*)\]/) || [])[1] || '').match(/[a-z]+/g) || [];
+  const flags = [...new Set([...js.matchAll(/URLQ\.get\("(\w+)"\)|URLQ\.has\("(\w+)"\)/g)].map(m => m[1] || m[2]))];
+  ok(slugs.length === 7 && slugs.every(sl => readme.includes(sl)), 'README names every scene slug (' + slugs.join(', ') + ')');
+  ok(flags.length > 0 && flags.every(f => readme.includes(f)), 'README names every URL flag (' + flags.join(', ') + ')');
+  const n = tags.length, said = [...(cl + ho).matchAll(/(\d+) classic (?:`?<script|scripts)/g)].map(m => +m[1]);
+  ok(said.length > 0 && said.every(x => x === n), 'CLAUDE.md / HANDOFF.md state ' + n + ' classic scripts (found: ' + said.join(', ') + ')');
+  ok(new RegExp('build r' + buildNum + '\\b').test(ho), 'HANDOFF.md header names build r' + buildNum);
+  ok(fs.existsSync(here('../LICENSE')) && fs.existsSync(here('../LICENSE-content')), 'LICENSE (code, MIT) and LICENSE-content (CC BY-NC-SA 4.0) present');
 }
 if (fails.length) { console.log('\nFAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('\nall static checks passed');

@@ -1,17 +1,16 @@
-# Technical notes — "Tales i Pitàgores" exercise generator (artifact, current version)
+# Technical notes — "Tales i Pitàgores" exercise generator (`triangles.html`)
 
-Audience: a cold-start Claude instance (or engineer) that must understand, maintain, extend or deploy the tool.
-Artifact: `https://claude.ai/artifact/MJtAinPmJhCZQe9ZgwJErX` (slug `a475f34f-fdc5-4b5a-8d45-48443575ae74`), version `1796830368-5527`, declared capability `downloads`.
-Source: one self-contained file, `index.html` (~80 KB, ~880 lines, vanilla HTML/CSS/JS, no build, no framework, no dependencies except an optional Google Font).
-UI language: Catalan (the teacher's mother tongue). Code identifiers and these notes are in English.
+Audience: a cold-start Claude instance (or engineer) that must understand, maintain or extend the tool.
+Source: one self-contained file, `triangles.html` in the `tales` repo (~80 KB, ~890 lines, vanilla HTML/CSS/JS, no build, no framework,
+no dependency except the Google Font Tinos). Second sub-project of the site «Mesurar indirectament», linked from `index.html`
+(right column «Tales i Pitàgores»). It shares the build number with `escenes.html` (`<meta name="build">`, enforced by `tools/check.mjs`)
+but none of `style.css` / `js/*.js`. UI language: Catalan (typographic `’`); code identifiers and these notes: English.
+Repo rules that apply here (see `CLAUDE.md`): no `claude` string anywhere, no browser storage, no alert/confirm/prompt; downloads are
+native Blob + `<a download>`, plus «Imprimeix» buttons (`window.print()` on a generated page). Code wins over this document.
+
+History: the tool began as a claude.ai artifact and was ported in tales r150 (see `CHANGELOG.md` r150–r153); §1 keeps that decision log.
 
 ---
-
-> **Repo port (tales r150).** In the `tales` repo this tool is the file `triangles.html` (second sub-project, linked from `index.html`).
-> It is the artifact's `index.html` with these changes only: `<meta name="claude:search">` -> `description`/`author`/`build`/`canonical`;
-> a "← Índex" link in the header; §13.2 applied **without the artifact branch** (no `window.claude` anywhere: repo rule; downloads are
-> always native Blob + `<a download>`, plus "Imprimeix" buttons; the clipboard row stays hidden). §13.3–13.5 (deployment layout) are
-> superseded by `CLAUDE.md`/`HANDOFF.md` of the repo. Code wins over this document.
 
 
 ## 0. TL;DR for a successor
@@ -61,10 +60,10 @@ Pending (step 4 of the original plan): final polish, optional `.ggb` export, and
 
 ---
 
-## 2. File structure (`index.html`)
+## 2. File structure (`triangles.html`)
 
 ```
-<head>   meta (incl. <meta name="claude:search">), Google Font link, root tokens (light-dark()), reduced-motion rule
+<head>   meta (description, author, build, canonical), Google Font link, root tokens (light-dark()), reduced-motion rule
 <body>
   <style> layout (100dvh app grid on ≥900px)                 </style>
   <header class="top">  title · tabs (#tabFig #tabDat #tabSh) · #stepBadge
@@ -352,21 +351,21 @@ Two modes:
 ### 10.4 Export
 - `docHtml(withSol)` returns a standalone A4 HTML file: `@page { size: A4; margin: 14mm }`, a page break before the solution, a print button, and the same `SHEET_CSS` as the preview.
 - `svgFile()` returns a standalone SVG of the student figure with inline styles and a white background.
-- **Inside claude.ai,** `window.print()` and `<a download>` are blocked. Files are saved with the artifact **`downloads` capability**:
-  - `window.claude.use('downloads')` returns a namespace (or `null`);
-  - `save({filename, data})` asks the viewer to confirm;
-  - error codes handled: `declined`, `rate_limited`, `host_unavailable`, and a generic fallback.
-
-  If the capability is unavailable, the buttons are hidden and «Copia l'HTML sense/amb solució» (clipboard) is shown instead.
+- Saving: `DLS.save({filename, data})` = Blob + `<a download>` (no viewer API); `saveFile()` reports in `#dlMsg`. Its `declined` /
+  `rate_limited` branches are artifact-era leftovers that a Blob download never raises (harmless). «Imprimeix sense/amb solució»
+  (`printSheet`) opens the exported page in a new window and prints it. The clipboard row (`#cpRow`) stays hidden; «Copia el text de
+  l’enunciat» remains.
 - Checked: `full.pdf` rendered from the exported HTML gives exactly **2 A4 pages**.
 
 ---
 
-## 11. Platform rules followed (claude.ai artifacts)
+## 11. Repo rules followed
 
-- Never use `claude` as a variable or function name; `window.claude` belongs to the viewer. The code only reads `window.claude.use` defensively.
-- Before each publish, the page was tested in headless Chrome (Playwright, `/usr/bin/google-chrome --no-sandbox`) with `add_init_script("window.claude = {};")`. The tests drove every button, the move types, random builds in both modes, the tabs, the edits and the clipboard export, and checked that `console.error` and `pageerror` were empty.
-- Publishing used `publish_files` (patch mode, `as: index.html`). The `downloads` capability was declared with `declare_capabilities` before the code that uses it was published.
+- No `claude` string anywhere in the file, no storage, no dialogs, external hosts limited to Google Fonts and the canonical URL
+  (all enforced by `tools/check.mjs`, which also parses every `<script>` block).
+- Catalan text uses the typographic apostrophe `’` (r154 replaced ~30 straight ones in UI strings and sheet texts).
+- Dark mode: text on the accent colour uses `--onacc` (`#fff` light, `#121418` dark): white on `#7fa8ff` was 2.35:1 (r154).
+- The step badge reads «Pas N de 3» (three tabs: figura, dades, full A4).
 
 ---
 
@@ -377,89 +376,12 @@ Two modes:
 - **Label placement** is greedy. Very dense figures (5 moves) can still have touching labels; random builds already filter at legibility 0.05.
 - **Unlettered prose.** Two congruent triangles can receive the same length-based name. Hover highlighting solves this on screen but not on paper.
 - **Minimal data set.** `propose` is inclusion-minimal and randomised, not of minimum cardinality. There is no difficulty selector yet.
-- **Not done (step 4 of the plan):** `.ggb` export (a ZIP containing `geogebra.xml`; the points and segments are already exact) and a repo ZIP.
+- **Declined by the owner (audit r153→r154):** `.ggb` export (it was step 4 of the original plan).
 
 ---
 
-## 13. Deploying as a standalone page (vanilla HTML project, e.g. GitHub + Cloudflare Pages)
+## 13. Deployment
 
-### 13.1 What changes outside claude.ai
-| Feature | Inside claude.ai | Standalone site |
-|---|---|---|
-| `window.claude.use('downloads')` | available (declared capability) | **absent**, so the download buttons hide and the clipboard fallback shows |
-| `window.print()` | blocked | works |
-| `<a download>` / Blob URLs | blocked | work |
-| Google Font | allowed by the CSP | works (or self-host) |
-| `<meta name="claude:search">` | used by the artifact index | harmless; can be kept or replaced by `<meta name="description">` |
-
-The file works unchanged as a static page. Only the export block should get a **native fallback**, so that the download buttons also work on the site.
-
-### 13.2 Patch: native downloads plus a direct print button (keeps the artifact behaviour)
-In the step-3 script block, replace `dlUI`, the `try{…api.use('downloads')…}` line and `saveFile` with:
-
-```js
-let DLS=null;
-const NATIVE={save:async({filename,data})=>{               // standalone site: Blob + <a download>
-  const type=filename.endsWith('.svg')?'image/svg+xml':'text/html';
-  const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);return{status:'saved'}}};
-const inArtifact=!!(window.claude&&typeof window.claude.use==='function');
-function dlUI(){['#dlNo','#dlSol','#dlSvg'].forEach(s=>$(s).hidden=!DLS);$('#cpRow').hidden=!!DLS;
-  $('#dlMsg').textContent=DLS?'Obre el fitxer descarregat al navegador i prem «Imprimeix o desa com a PDF» (o Ctrl+P).':'Aquesta vista no permet descarregar fitxers: copia l\'HTML.'}
-if(inArtifact){try{Promise.resolve(window.claude.use('downloads')).then(d=>{DLS=d||null;dlUI()}).catch(()=>{})}catch(e){}}
-else DLS=NATIVE;
-async function saveFile(name,data){if(!DLS)return;try{await DLS.save({filename:name,data});shMsg('Fitxer desat: '+name)}catch(e){const c=e&&e.code;
-  shMsg(c==='declined'?'Descàrrega cancel·lada.':c==='rate_limited'?'Espera un moment i torna-ho a provar.':'No s\'ha pogut desar el fitxer.')}}
-```
-
-Optional: a direct «Imprimeix» button on the site (print only the sheet). Add `<button id="prNo">Imprimeix sense solució</button><button id="prSol">Imprimeix amb solució</button>` in `#pSh` and:
-
-```js
-function printSheet(withSol){const w=window.open('','_blank');if(!w)return shMsg('El navegador ha bloquejat la finestra.');
-  w.document.write(docHtml(withSol).html);w.document.close();w.onload=()=>w.print()}
-if(!inArtifact){$('#prNo').addEventListener('click',()=>printSheet(false));$('#prSol').addEventListener('click',()=>printSheet(true))}
-else{$('#prNo').hidden=$('#prSol').hidden=true}
-```
-
-`docHtml` must be called after `dlUI()` is defined; both live in the same block, so the order above is fine. Keep the rule: no identifier named `claude`.
-
-### 13.3 Suggested repository layout
-```
-<repo root>/
-  index.html                 ← site home (optional link to the tool)
-  tales/
-    index.html               ← this tool (renamed from the artifact's index.html)
-  docs/
-    TECHNICAL_NOTES_tales_pitagores_generator.md
-```
-The tool is a single self-contained file. No other assets are needed, and no build step either.
-
-### 13.4 Upload and publish (teacher's workflow)
-1. Put the files in a ZIP whose **root is the repository root** (`tales/index.html`, `docs/…`), and upload it to the repo's `_upload/` folder. Alternatively, add the files directly.
-2. If editing locally or in Codespaces:
-   ```bash
-   git pull
-   mkdir -p tales docs
-   cp /path/to/index.html tales/index.html
-   cp /path/to/TECHNICAL_NOTES_tales_pitagores_generator.md docs/
-   git add tales/index.html docs/TECHNICAL_NOTES_tales_pitagores_generator.md
-   git commit -m "Add Tales i Pitàgores exercise generator"
-   git push
-   ```
-   Never put `[skip ci]`, `[ci skip]` or `[cf-pages-skip]` in commit messages, because Cloudflare Pages would not deploy.
-3. **Cloudflare Pages** (first time only): Workers & Pages → Create → Pages → Connect to Git → choose the repo.
-   - Framework preset **None**.
-   - Build command **empty**.
-   - Build output directory **`/`** (or the folder that holds the site).
-   - Save and deploy.
-
-   Every later push to the production branch redeploys automatically. The tool will be served at `https://<project>.pages.dev/tales/`.
-4. **Verify** on the published URL:
-   - the three tabs work;
-   - the figure fills the screen without page scroll on desktop;
-   - «Descarrega amb solució» saves an `.html` file that prints as 2 A4 pages;
-   - the console shows no errors.
-
-### 13.5 Keeping the artifact and the site in sync
-The artifact remains the place to iterate with Claude. The §13.2 patch is **dual-mode**: inside claude.ai it still uses the `downloads` capability, and on a plain site it falls back to native Blob downloads and printing. Applying it once to the artifact source therefore makes the same `index.html` valid in both places. After that, updating the site means copying the artifact's current `index.html` to `tales/index.html` and committing it.
+Same as the rest of the repo (`CLAUDE.md` → Deployment): Cloudflare Pages (canonical) and GitHub Pages (mirror) serve `triangles.html`
+as a static file. The artifact-era deployment notes (artifact/site feature table, the native-download patch, suggested layout,
+sync workflow) were removed in r154: the patch is applied, and the artifact is no longer the source.
